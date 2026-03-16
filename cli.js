@@ -5212,11 +5212,21 @@ function createWebServer({ htmlPath, assetsDir, webDir, host, port, openBrowser 
 
 // 打开 Web UI
 function cmdStart(options = {}) {
-    const webDir = path.join(__dirname, 'web-ui');
+    // Support both new src/ structure and legacy root structure for zero breaking changes
+    const webDirLegacy = path.join(__dirname, 'web-ui');
+    const webDirSrc = path.join(__dirname, 'src', 'web-ui');
+    const webDir = fs.existsSync(webDirSrc) ? webDirSrc : webDirLegacy;
     const newHtmlPath = path.join(webDir, 'index.html');
     const legacyHtmlPath = path.join(__dirname, 'web-ui.html');
-    const htmlPath = fs.existsSync(newHtmlPath) ? newHtmlPath : legacyHtmlPath;
-    const assetsDir = path.join(__dirname, 'res');
+    const srcHtmlPath = path.join(__dirname, 'src', 'web-ui.html');
+    
+    let htmlPath = newHtmlPath;
+    if (!fs.existsSync(newHtmlPath)) {
+        htmlPath = fs.existsSync(srcHtmlPath) ? srcHtmlPath : legacyHtmlPath;
+    }
+    const assetsDirLegacy = path.join(__dirname, 'res');
+    const assetsDirSrc = path.join(__dirname, 'src', 'res');
+    const assetsDir = fs.existsSync(assetsDirSrc) ? assetsDirSrc : assetsDirLegacy;
     if (!fs.existsSync(htmlPath)) {
         console.error('错误: Web UI 页面不存在（尝试路径: web-ui/index.html, web-ui.html）');
         process.exit(1);
@@ -5235,7 +5245,7 @@ function cmdStart(options = {}) {
     });
 
     const stopWatch = watchPathsForRestart(
-        [webDir, path.join(__dirname, 'web-ui.html')],
+        [webDir, path.join(__dirname, 'web-ui.html'), path.join(__dirname, 'src', 'web-ui.html')],
         async (info) => {
             const fileLabel = info && info.filename ? info.filename : (info && info.target ? path.basename(info.target) : 'unknown');
             console.log(`\n~ 侦测到前端变更 (${fileLabel})，重启中...`);
