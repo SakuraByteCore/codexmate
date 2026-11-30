@@ -387,6 +387,10 @@
     padding: 10px 16px;
 }
 
+#settings-panel-about .settings-card-action {
+    min-height: 44px;
+}
+
 /* ---- 危险操作 ---- */
 .settings-card--destructive {
     background: linear-gradient(135deg, rgba(250, 112, 154, 0.04) 0%, rgba(254, 225, 64, 0.04) 100%);

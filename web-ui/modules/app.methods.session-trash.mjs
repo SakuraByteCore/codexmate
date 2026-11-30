@@ -1,3 +1,5 @@
+const SETTINGS_TABS = ['general', 'data', 'about'];
+
 export function createSessionTrashMethods(options = {}) {
     const {
         api,
@@ -213,10 +215,7 @@ export function createSessionTrashMethods(options = {}) {
         },
 
         normalizeSettingsTab(tab) {
-            if (tab === 'general' || tab === 'data') {
-                return tab;
-            }
-            return 'general';
+            return SETTINGS_TABS.includes(tab) ? tab : 'general';
         },
 
         async onSettingsTabClick(tab) {
@@ -227,7 +226,7 @@ export function createSessionTrashMethods(options = {}) {
             if (!event) {
                 return;
             }
-            const tabs = ['general', 'data'];
+            const tabs = SETTINGS_TABS;
             const currentTab = this.normalizeSettingsTab(tab || this.settingsTab);
             const currentIndex = Math.max(0, tabs.indexOf(currentTab));
             let nextIndex = currentIndex;

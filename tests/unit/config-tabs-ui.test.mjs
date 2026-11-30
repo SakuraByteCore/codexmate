@@ -543,7 +543,8 @@ test('web ui script defines provider mode metadata for codex only', () => {
     assert.match(appScript, /sessionTrashHasMoreItems\(\)/);
     assert.match(appScript, /sessionTrashHiddenCount\(\)/);
     assert.match(appScript, /normalizeSettingsTab\(tab\)/);
-    assert.match(appScript, /tab === 'general' \|\| tab === 'data'/);
+    assert.match(appScript, /const SETTINGS_TABS = \['general', 'data', 'about'\]/);
+    assert.match(appScript, /return SETTINGS_TABS\.includes\(tab\) \? tab : 'general'/);
     assert.match(appScript, /switchSettingsTab\(tab,\s*options = \{\}\)/);
     assert.match(appScript, /loadSessionTrash\(options = \{\}\)/);
     assert.match(appScript, /loadMoreSessionTrashItems\(\)/);

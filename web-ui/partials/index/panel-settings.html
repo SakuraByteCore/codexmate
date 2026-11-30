@@ -32,6 +32,16 @@
                                 :class="['segmented-option', { active: settingsTab === 'data' }]"
                                 @click="onSettingsTabClick('data')"
                                 @keydown="onSettingsTabKeydown($event, 'data')">{{ t('settings.tab.data') }}</button>
+                            <button
+                                id="settings-tab-about"
+                                type="button"
+                                role="tab"
+                                aria-controls="settings-panel-about"
+                                :aria-selected="settingsTab === 'about'"
+                                :tabindex="settingsTab === 'about' ? 0 : -1"
+                                :class="['segmented-option', { active: settingsTab === 'about' }]"
+                                @click="onSettingsTabClick('about')"
+                                @keydown="onSettingsTabKeydown($event, 'about')">{{ t('settings.tab.about') }}</button>
                         </div>
                     </div>
 
@@ -267,6 +277,41 @@
                                 <button class="settings-card-action settings-card-action--danger" @click="resetConfig" :disabled="resetConfigLoading || loading || !!initError">
                                     {{ resetConfigLoading ? t('settings.reset.loading') : t('settings.reset.button') }}
                                 </button>
+                            </section>
+                        </div>
+                    </div>
+
+                    <div
+                        v-show="settingsTab === 'about'"
+                        id="settings-panel-about"
+                        role="tabpanel"
+                        aria-labelledby="settings-tab-about">
+                        <div class="settings-grid">
+                            <section class="settings-card" aria-labelledby="settings-about-update-title">
+                                <div class="settings-card-main">
+                                    <div class="settings-card-content">
+                                        <h2 id="settings-about-update-title" class="settings-card-title">Codex Mate · {{ t('settings.about.update') }}</h2>
+                                        <p class="settings-card-hint">{{ t('settings.about.currentVersion', { version: appVersion ? 'v' + appVersion : '—' }) }}</p>
+                                        <div role="status">
+                                            <p v-if="appVersionStatusLoading" class="settings-card-hint">{{ t('side.update.checking') }}</p>
+                                            <p v-else-if="appVersionStatusError" class="settings-card-hint form-error">{{ appVersionStatusError }}</p>
+                                            <template v-else-if="appVersionStatusChecked">
+                                                <p class="settings-card-hint">{{ t('settings.about.latestVersion', { version: 'v' + appLatestVersion }) }}</p>
+                                                <p class="settings-card-hint">{{ t(isAppUpdateAvailable() ? 'side.update.available' : 'side.update.upToDate') }}</p>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="settings-card-actions">
+                                    <button id="settings-about-check-update" type="button" class="settings-card-action"
+                                        :disabled="appVersionStatusLoading"
+                                        @click="loadAppVersionStatus({ force: true, silent: true })">
+                                        {{ t(appVersionStatusError ? 'side.update.retry' : 'side.update.check') }}
+                                    </button>
+                                    <button v-if="!appVersionStatusLoading && !appVersionStatusError && isAppUpdateAvailable()"
+                                        id="settings-about-view-update" type="button" class="settings-card-action"
+                                        @click="openAppUpdateModal($event.currentTarget)">{{ t('settings.about.viewUpdate') }}</button>
+                                </div>
                             </section>
                         </div>
                     </div>

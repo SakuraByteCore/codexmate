@@ -147,6 +147,25 @@ test('web UI preferences load from local backend without writing localStorage fa
     assert.deepStrictEqual(apiCalls.map((call) => call.action), ['get-web-ui-preferences']);
 });
 
+test('About is saved in navigation preferences and restored for a fresh settings view', async () => {
+    const calls = [];
+    const original = createContext(calls, createMemoryStorage());
+    original.mainTab = 'settings';
+    for (const tab of ['general', 'about', 'data', 'about']) {
+        await original.onSettingsTabClick(tab);
+        assert.strictEqual(original.settingsTab, tab);
+    }
+    await waitForApiCall(calls, 'set-web-ui-preferences');
+    const saved = calls.findLast(call => call.action === 'set-web-ui-preferences')?.params.preferences;
+    assert.strictEqual(saved?.navigation.settingsTab, 'about');
+    const fresh = createContext([], createMemoryStorage(), saved);
+    await fresh.loadWebUiPreferences();
+    assert.strictEqual(fresh.mainTab, 'settings');
+    assert.strictEqual(fresh.settingsTab, 'about');
+    fresh.applyWebUiPreferences({ navigation: { mainTab: 'settings', settingsTab: 'unknown' } });
+    assert.strictEqual(fresh.settingsTab, 'general');
+});
+
 test('web UI preferences migrate legacy localStorage once and clear migrated keys', async () => {
     const storage = createMemoryStorage();
     storage.setItem('codexmateShareCommandPrefix', 'codexmate');
