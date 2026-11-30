@@ -61,7 +61,7 @@
                     <div class="card-list">
                         <div class="card" v-for="(model, index) in editingPiProvider.form.models" :key="index">
                             <div class="input-with-toggle">
-                                <input class="form-input" type="text" v-model="model.id" autocomplete="off" spellcheck="false" placeholder="claude-sonnet-4" :disabled="!isToolConfigWriteAllowed('pi')">
+                                <input class="form-input" type="text" :value="model.id" @input="updatePiModelId(model, $event.target.value)" autocomplete="off" spellcheck="false" placeholder="claude-sonnet-4" :disabled="!isToolConfigWriteAllowed('pi')">
                                 <button type="button" class="btn-tool input-toggle-btn" @click="editingPiProvider.form.models.splice(index, 1)" :disabled="!isToolConfigWriteAllowed('pi')">{{ t('pi.providers.models.remove') }}</button>
                             </div>
                         </div>

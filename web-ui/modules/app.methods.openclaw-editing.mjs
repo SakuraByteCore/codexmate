@@ -145,6 +145,34 @@ export function createOpenclawEditingMethods() {
             this.showMessage('已写入', 'success');
         },
 
+        fillOpenclawProviderPreset() {
+            if (!this.isToolConfigWriteAllowed('openclaw') || this.openclawFileLoading || this.openclawSaving || this.openclawApplying) return;
+            const providerName = 'openai-api';
+            const parsed = this.parseOpenclawContent(this.openclawEditing.content, { allowEmpty: true });
+            if (!parsed.ok) {
+                this.showMessage(parsed.error, 'error');
+                return;
+            }
+            if (Object.hasOwn(parsed.data.models?.providers || {}, providerName)) {
+                this.showMessage(this.t('config.providerTemplate.duplicate', { name: providerName }), 'info');
+                return;
+            }
+            this.openclawQuick = {
+                ...this.getOpenclawQuickDefaults(),
+                fromProviderPreset: true,
+                providerName,
+                baseUrl: 'https://api.openai.com/v1',
+                apiType: 'openai-responses',
+                modelId: 'gpt-5.4-mini',
+                setPrimary: false,
+                overrideProvider: false,
+                overrideModels: false
+            };
+            this.openclawAccordionStep = 1;
+            this.validateProviderName();
+            this.validateModelId();
+        },
+
         applyOpenclawQuickToText() {
             const parsed = this.parseOpenclawContent(this.openclawEditing.content, { allowEmpty: true });
             if (!parsed.ok) {
@@ -273,6 +301,7 @@ export function createOpenclawEditingMethods() {
             providers[providerName] = provider;
             models.providers = providers;
             config.models = models;
+            if (this.openclawQuick.fromProviderPreset) this.openclawEditing.fromProviderPreset = true;
 
             if (this.openclawQuick.setPrimary) {
                 const agents = ensureObject(config.agents);

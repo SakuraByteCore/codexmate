@@ -1,0 +1,23 @@
+// Existing native Claude presets; credentials and proxy routes are not part of the catalog.
+export const CLAUDE_PROVIDER_PRESETS = Object.freeze([
+    { name: 'Anthropic API', baseUrl: 'https://api.anthropic.com', model: 'claude-sonnet-4-6' },
+    { name: 'DeepSeek', baseUrl: 'https://api.deepseek.com/anthropic', model: 'deepseek-flash' },
+    { name: 'Zhipu GLM', baseUrl: 'https://open.bigmodel.cn/api/anthropic', model: 'glm-5' },
+    { name: 'Z.ai GLM', baseUrl: 'https://api.z.ai/api/anthropic', model: 'glm-5' },
+    { name: 'Qwen Coder', baseUrl: 'https://coding.dashscope.aliyuncs.com/apps/anthropic', model: 'qwen3-coder' },
+    { name: 'Kimi k2', baseUrl: 'https://api.moonshot.cn/anthropic', model: 'kimi-k2.5' },
+    { name: 'Kimi For Coding', baseUrl: 'https://api.kimi.com/coding/', model: 'kimi-k2.5' },
+    { name: 'KAT-Coder', baseUrl: 'https://vanchin.streamlake.ai/api/gateway/v1/endpoints/${ENDPOINT_ID}/claude-code-proxy', model: 'KAT-Coder-Pro V1' },
+    { name: 'Longcat', baseUrl: 'https://api.longcat.chat/anthropic', model: 'LongCat-Flash-Chat' },
+    { name: 'MiniMax', baseUrl: 'https://api.minimaxi.com/anthropic', model: 'MiniMax-M2.7' },
+    { name: 'MiniMax en', baseUrl: 'https://api.minimax.io/anthropic', model: 'MiniMax-M2.7' },
+    { name: 'DouBaoSeed', baseUrl: 'https://ark.cn-beijing.volces.com/api/coding', model: 'doubao-seed-2-0-code-preview-latest' },
+    { name: 'BaiLing', baseUrl: 'https://api.tbox.cn/api/anthropic', model: 'Ling-2.5-1T' },
+    { name: 'ModelScope', baseUrl: 'https://api-inference.modelscope.cn', model: 'ZhipuAI/GLM-5' },
+    { name: 'AiHubMix', baseUrl: 'https://aihubmix.com', model: 'glm-4.7' },
+    { name: 'DMXAPI', baseUrl: 'https://www.dmxapi.cn', model: 'glm-4.7' },
+    { name: 'PackyCode', baseUrl: 'https://www.packyapi.com', model: 'glm-4.7' },
+    { name: 'AnyRouter', baseUrl: 'https://anyrouter.top', model: 'claude-opus-4-7[1m]' },
+    { name: 'Xiaomi MiMo', baseUrl: 'https://api.xiaomimimo.com/anthropic', model: 'mimo-v2.5-pro' },
+    { name: 'Xiaomi Token Plan', baseUrl: 'https://token-plan-cn.xiaomimimo.com/anthropic', model: 'mimo-v2.5-pro' },
+]);

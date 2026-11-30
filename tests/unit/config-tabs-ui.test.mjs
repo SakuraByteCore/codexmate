@@ -43,7 +43,8 @@ test('config template keeps expected config tabs in top and side navigation', ()
     assert.match(html, /<script src="\/res\/vue\.runtime\.global\.prod\.js"><\/script>/);
     assert.doesNotMatch(html, /<script src="\/res\/vue\.global\.prod\.js"><\/script>/);
     assert.match(html, /quickSwitchProvider\(\$event\.target\.value\)/);
-    assert.match(html, /newProvider\.model = tpl\.model \|\| ''/);
+    assert.match(html, /@click="openCodexProviderPreset\(tpl\)"/);
+    assert.match(bundledScript, /openCodexProviderPreset\(preset\) \{[\s\S]*?model: preset\.model \|\| ''/);
     assert.match(html, /onMainTabPointerDown\('sessions', \$event\)/);
     assert.match(html, /onConfigTabPointerDown\('codex', \$event\)/);
     assert.match(html, /onMainTabClick\('sessions', \$event\)/);

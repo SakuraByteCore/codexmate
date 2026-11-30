@@ -333,6 +333,17 @@ export function createProvidersMethods(options = {}) {
             this.showAddModal = true;
         },
 
+        openCodexProviderPreset(preset) {
+            if (!this.isToolConfigWriteAllowed('codex')) return;
+            this.openAddProviderModal();
+            Object.assign(this.newProvider, {
+                name: preset.name,
+                url: preset.url,
+                model: preset.model || '',
+                useTransform: !!preset.useTransform
+            });
+        },
+
         openAddProviderModal() {
             this.newProvider = {
                 name: nextCodexProviderName(this.providersList),

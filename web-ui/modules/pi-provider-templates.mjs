@@ -11,7 +11,12 @@ export const PI_PROVIDER_TEMPLATE_GROUPS = [
         id: 'apiKey',
         i18nKey: 'pi.picker.group.apiKey',
         templates: [
-            { id: 'openai', name: 'OpenAI', baseUrl: 'https://api.openai.com/v1', api: 'openai-responses' },
+            {
+                id: 'openai', name: 'OpenAI', baseUrl: 'https://api.openai.com/v1', api: 'openai-responses',
+                models: [
+                    { id: 'gpt-5.4-mini', name: 'GPT-5.4 mini', reasoning: true, input: ['text', 'image'], contextWindow: 400000, maxTokens: 128000 }
+                ]
+            },
             { id: 'anthropic', name: 'Anthropic', baseUrl: 'https://api.anthropic.com', api: 'anthropic-messages' },
             { id: 'google-gemini', name: 'Google Gemini', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', api: 'google-generative-ai' },
             { id: 'deepseek', name: 'DeepSeek', baseUrl: 'https://api.deepseek.com', api: 'openai-completions' },

@@ -551,6 +551,7 @@ export function createStartupClaudeMethods(options = {}) {
         },
 
         openClaudeConfigModal() {
+            this.claudeAddFromPreset = false;
             this.newClaudeConfig = {
                 name: nextClaudeConfigName(this.claudeConfigs),
                 apiKey: '',

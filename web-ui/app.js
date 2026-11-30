@@ -471,6 +471,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 currentClaudeConfig: '',
                 currentClaudeModel: '',
                 claudeCustomModelDraft: '',
+                claudeProviderPresetQuery: '',
+                claudeAddFromPreset: false,
                 editingConfig: { name: '', apiKey: '', baseUrl: '', model: '', targetApi: 'responses' },
                 claudeConfigs: {
                     '智谱GLM': {
