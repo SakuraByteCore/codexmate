@@ -3,6 +3,7 @@
 // 所以 catalog 仅按 baseUrl 的 host/path 命中。
 
 const DEFAULT_OPENAI_CODEX_CATALOG = Object.freeze([
+    'gpt-5.4-mini',
     'gpt-5-codex',
     'gpt-5',
     'gpt-5-mini',
@@ -46,6 +47,19 @@ export function getCodexModelCatalogForProvider(provider) {
 // model 字段为可选首选项（添加后由前端写入内存字典 currentModels[name]）。
 // useTransform=true 表示该服务需通过内建 OpenAI bridge 转发。
 export const CODEX_PROVIDER_TEMPLATES = Object.freeze([
+    {
+        label: 'OpenAI API',
+        name: 'openai-api',
+        url: 'https://api.openai.com/v1',
+        model: 'gpt-5.4-mini'
+    },
+    {
+        label: 'Groq',
+        name: 'groq',
+        url: 'https://api.groq.com/openai/v1',
+        model: 'openai/gpt-oss-120b',
+        useTransform: true
+    },
     {
         label: 'MuAPI',
         name: 'muapi',

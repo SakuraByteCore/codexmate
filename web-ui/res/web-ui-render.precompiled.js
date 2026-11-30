@@ -1550,8 +1550,9 @@ return function render(_ctx, _cache) {
                                   key: tpl.name,
                                   type: "button",
                                   class: "btn-mini",
-                                  onClick: $event => {_ctx.newProvider.name = tpl.name; _ctx.newProvider.url = tpl.url; _ctx.newProvider.model = tpl.model || ''; _ctx.newProvider.useTransform = !!tpl.useTransform; _ctx.showAddProviderKey = false; _ctx.showAddModal = true}
-                                }, _toDisplayString(tpl.label), 9 /* TEXT, PROPS */, ["onClick"]))
+                                  disabled: !_ctx.isToolConfigWriteAllowed('codex'),
+                                  onClick: $event => (_ctx.openCodexProviderPreset(tpl))
+                                }, _toDisplayString(tpl.label) + " · " + _toDisplayString(_ctx.t(tpl.useTransform ? 'config.providerTemplate.bridge' : 'config.providerTemplate.direct')), 9 /* TEXT, PROPS */, ["disabled", "onClick"]))
                               }), 128 /* KEYED_FRAGMENT */))
                             ])
                           ]))
@@ -2167,111 +2168,36 @@ return function render(_ctx, _cache) {
                         _createElementVNode("div", { class: "selector-header" }, [
                           _createElementVNode("span", { class: "selector-title" }, _toDisplayString(_ctx.t('claude.presetProviders')), 1 /* TEXT */)
                         ]),
+                        _withDirectives(_createElementVNode("input", {
+                          type: "search",
+                          class: "form-input",
+                          "onUpdate:modelValue": $event => ((_ctx.claudeProviderPresetQuery) = $event),
+                          placeholder: _ctx.t('pi.picker.searchPlaceholder'),
+                          "aria-label": _ctx.t('pi.picker.searchPlaceholder'),
+                          autocomplete: "off"
+                        }, null, 8 /* PROPS */, ["onUpdate:modelValue", "placeholder", "aria-label"]), [
+                          [_vModelText, _ctx.claudeProviderPresetQuery]
+                        ]),
                         _createElementVNode("div", {
                           class: "btn-group",
-                          style: {"flex-wrap":"wrap","gap":"8px","margin-top":"0"}
+                          style: {"flex-wrap":"wrap","gap":"8px"}
                         }, [
-                          _createElementVNode("button", {
-                            type: "button",
-                            class: "btn-mini",
-                            onClick: $event => {_ctx.newClaudeConfig.name = 'Claude Official'; _ctx.newClaudeConfig.apiKey = ''; _ctx.newClaudeConfig.baseUrl = 'https://api.anthropic.com'; _ctx.newClaudeConfig.model = 'claude-sonnet-4'; _ctx.showAddClaudeConfigKey = false; _ctx.showClaudeConfigModal = true}
-                          }, "Claude Official", 8 /* PROPS */, ["onClick"]),
-                          _createElementVNode("button", {
-                            type: "button",
-                            class: "btn-mini",
-                            onClick: $event => {_ctx.newClaudeConfig.name = 'DeepSeek'; _ctx.newClaudeConfig.apiKey = ''; _ctx.newClaudeConfig.baseUrl = 'https://api.deepseek.com/anthropic'; _ctx.newClaudeConfig.model = 'DeepSeek-V3.2'; _ctx.showAddClaudeConfigKey = false; _ctx.showClaudeConfigModal = true}
-                          }, "DeepSeek", 8 /* PROPS */, ["onClick"]),
-                          _createElementVNode("button", {
-                            type: "button",
-                            class: "btn-mini",
-                            onClick: $event => {_ctx.newClaudeConfig.name = 'Zhipu GLM'; _ctx.newClaudeConfig.apiKey = ''; _ctx.newClaudeConfig.baseUrl = 'https://open.bigmodel.cn/api/anthropic'; _ctx.newClaudeConfig.model = 'glm-5'; _ctx.showAddClaudeConfigKey = false; _ctx.showClaudeConfigModal = true}
-                          }, "Zhipu GLM", 8 /* PROPS */, ["onClick"]),
-                          _createElementVNode("button", {
-                            type: "button",
-                            class: "btn-mini",
-                            onClick: $event => {_ctx.newClaudeConfig.name = 'Z.ai GLM'; _ctx.newClaudeConfig.apiKey = ''; _ctx.newClaudeConfig.baseUrl = 'https://api.z.ai/api/anthropic'; _ctx.newClaudeConfig.model = 'glm-5'; _ctx.showAddClaudeConfigKey = false; _ctx.showClaudeConfigModal = true}
-                          }, "Z.ai GLM", 8 /* PROPS */, ["onClick"]),
-                          _createElementVNode("button", {
-                            type: "button",
-                            class: "btn-mini",
-                            onClick: $event => {_ctx.newClaudeConfig.name = 'Qwen Coder'; _ctx.newClaudeConfig.apiKey = ''; _ctx.newClaudeConfig.baseUrl = 'https://coding.dashscope.aliyuncs.com/apps/anthropic'; _ctx.newClaudeConfig.model = 'qwen3-coder'; _ctx.showAddClaudeConfigKey = false; _ctx.showClaudeConfigModal = true}
-                          }, "Qwen Coder", 8 /* PROPS */, ["onClick"]),
-                          _createElementVNode("button", {
-                            type: "button",
-                            class: "btn-mini",
-                            onClick: $event => {_ctx.newClaudeConfig.name = 'Kimi k2'; _ctx.newClaudeConfig.apiKey = ''; _ctx.newClaudeConfig.baseUrl = 'https://api.moonshot.cn/anthropic'; _ctx.newClaudeConfig.model = 'kimi-k2.5'; _ctx.showAddClaudeConfigKey = false; _ctx.showClaudeConfigModal = true}
-                          }, "Kimi k2", 8 /* PROPS */, ["onClick"]),
-                          _createElementVNode("button", {
-                            type: "button",
-                            class: "btn-mini",
-                            onClick: $event => {_ctx.newClaudeConfig.name = 'Kimi For Coding'; _ctx.newClaudeConfig.apiKey = ''; _ctx.newClaudeConfig.baseUrl = 'https://api.kimi.com/coding/'; _ctx.newClaudeConfig.model = 'kimi-k2.5'; _ctx.showAddClaudeConfigKey = false; _ctx.showClaudeConfigModal = true}
-                          }, "Kimi For Coding", 8 /* PROPS */, ["onClick"]),
-                          _createElementVNode("button", {
-                            type: "button",
-                            class: "btn-mini",
-                            onClick: $event => {_ctx.newClaudeConfig.name = 'KAT-Coder'; _ctx.newClaudeConfig.apiKey = ''; _ctx.newClaudeConfig.baseUrl = 'https://vanchin.streamlake.ai/api/gateway/v1/endpoints/${ENDPOINT_ID}/claude-code-proxy'; _ctx.newClaudeConfig.model = 'KAT-Coder-Pro V1'; _ctx.showAddClaudeConfigKey = false; _ctx.showClaudeConfigModal = true}
-                          }, "KAT-Coder", 8 /* PROPS */, ["onClick"]),
-                          _createElementVNode("button", {
-                            type: "button",
-                            class: "btn-mini",
-                            onClick: $event => {_ctx.newClaudeConfig.name = 'Longcat'; _ctx.newClaudeConfig.apiKey = ''; _ctx.newClaudeConfig.baseUrl = 'https://api.longcat.chat/anthropic'; _ctx.newClaudeConfig.model = 'LongCat-Flash-Chat'; _ctx.showAddClaudeConfigKey = false; _ctx.showClaudeConfigModal = true}
-                          }, "Longcat", 8 /* PROPS */, ["onClick"]),
-                          _createElementVNode("button", {
-                            type: "button",
-                            class: "btn-mini",
-                            onClick: $event => {_ctx.newClaudeConfig.name = 'MiniMax'; _ctx.newClaudeConfig.apiKey = ''; _ctx.newClaudeConfig.baseUrl = 'https://api.minimaxi.com/anthropic'; _ctx.newClaudeConfig.model = 'MiniMax-M2.7'; _ctx.showAddClaudeConfigKey = false; _ctx.showClaudeConfigModal = true}
-                          }, "MiniMax", 8 /* PROPS */, ["onClick"]),
-                          _createElementVNode("button", {
-                            type: "button",
-                            class: "btn-mini",
-                            onClick: $event => {_ctx.newClaudeConfig.name = 'MiniMax en'; _ctx.newClaudeConfig.apiKey = ''; _ctx.newClaudeConfig.baseUrl = 'https://api.minimax.io/anthropic'; _ctx.newClaudeConfig.model = 'MiniMax-M2.7'; _ctx.showAddClaudeConfigKey = false; _ctx.showClaudeConfigModal = true}
-                          }, "MiniMax en", 8 /* PROPS */, ["onClick"]),
-                          _createElementVNode("button", {
-                            type: "button",
-                            class: "btn-mini",
-                            onClick: $event => {_ctx.newClaudeConfig.name = 'DouBaoSeed'; _ctx.newClaudeConfig.apiKey = ''; _ctx.newClaudeConfig.baseUrl = 'https://ark.cn-beijing.volces.com/api/coding'; _ctx.newClaudeConfig.model = 'doubao-seed-2-0-code-preview-latest'; _ctx.showAddClaudeConfigKey = false; _ctx.showClaudeConfigModal = true}
-                          }, "DouBaoSeed", 8 /* PROPS */, ["onClick"]),
-                          _createElementVNode("button", {
-                            type: "button",
-                            class: "btn-mini",
-                            onClick: $event => {_ctx.newClaudeConfig.name = 'BaiLing'; _ctx.newClaudeConfig.apiKey = ''; _ctx.newClaudeConfig.baseUrl = 'https://api.tbox.cn/api/anthropic'; _ctx.newClaudeConfig.model = 'Ling-2.5-1T'; _ctx.showAddClaudeConfigKey = false; _ctx.showClaudeConfigModal = true}
-                          }, "BaiLing", 8 /* PROPS */, ["onClick"]),
-                          _createElementVNode("button", {
-                            type: "button",
-                            class: "btn-mini",
-                            onClick: $event => {_ctx.newClaudeConfig.name = 'ModelScope'; _ctx.newClaudeConfig.apiKey = ''; _ctx.newClaudeConfig.baseUrl = 'https://api-inference.modelscope.cn'; _ctx.newClaudeConfig.model = 'ZhipuAI/GLM-5'; _ctx.showAddClaudeConfigKey = false; _ctx.showClaudeConfigModal = true}
-                          }, "ModelScope", 8 /* PROPS */, ["onClick"]),
-                          _createElementVNode("button", {
-                            type: "button",
-                            class: "btn-mini",
-                            onClick: $event => {_ctx.newClaudeConfig.name = 'AiHubMix'; _ctx.newClaudeConfig.apiKey = ''; _ctx.newClaudeConfig.baseUrl = 'https://aihubmix.com'; _ctx.newClaudeConfig.model = 'glm-4.7'; _ctx.showAddClaudeConfigKey = false; _ctx.showClaudeConfigModal = true}
-                          }, "AiHubMix", 8 /* PROPS */, ["onClick"]),
-                          _createElementVNode("button", {
-                            type: "button",
-                            class: "btn-mini",
-                            onClick: $event => {_ctx.newClaudeConfig.name = 'DMXAPI'; _ctx.newClaudeConfig.apiKey = ''; _ctx.newClaudeConfig.baseUrl = 'https://www.dmxapi.cn'; _ctx.newClaudeConfig.model = 'glm-4.7'; _ctx.showAddClaudeConfigKey = false; _ctx.showClaudeConfigModal = true}
-                          }, "DMXAPI", 8 /* PROPS */, ["onClick"]),
-                          _createElementVNode("button", {
-                            type: "button",
-                            class: "btn-mini",
-                            onClick: $event => {_ctx.newClaudeConfig.name = 'PackyCode'; _ctx.newClaudeConfig.apiKey = ''; _ctx.newClaudeConfig.baseUrl = 'https://www.packyapi.com'; _ctx.newClaudeConfig.model = 'glm-4.7'; _ctx.showAddClaudeConfigKey = false; _ctx.showClaudeConfigModal = true}
-                          }, "PackyCode", 8 /* PROPS */, ["onClick"]),
-                          _createElementVNode("button", {
-                            type: "button",
-                            class: "btn-mini",
-                            onClick: $event => {_ctx.newClaudeConfig.name = 'AnyRouter'; _ctx.newClaudeConfig.apiKey = ''; _ctx.newClaudeConfig.baseUrl = 'https://anyrouter.top'; _ctx.newClaudeConfig.model = 'claude-opus-4-7[1m]'; _ctx.showAddClaudeConfigKey = false; _ctx.showClaudeConfigModal = true}
-                          }, "AnyRouter", 8 /* PROPS */, ["onClick"]),
-                          _createElementVNode("button", {
-                            type: "button",
-                            class: "btn-mini",
-                            onClick: $event => {_ctx.newClaudeConfig.name = 'Xiaomi MiMo'; _ctx.newClaudeConfig.apiKey = ''; _ctx.newClaudeConfig.baseUrl = 'https://api.xiaomimimo.com/anthropic'; _ctx.newClaudeConfig.model = 'mimo-v2.5-pro'; _ctx.showAddClaudeConfigKey = false; _ctx.showClaudeConfigModal = true}
-                          }, "Xiaomi MiMo", 8 /* PROPS */, ["onClick"]),
-                          _createElementVNode("button", {
-                            type: "button",
-                            class: "btn-mini",
-                            onClick: $event => {_ctx.newClaudeConfig.name = 'Xiaomi Token Plan'; _ctx.newClaudeConfig.apiKey = ''; _ctx.newClaudeConfig.baseUrl = 'https://token-plan-cn.xiaomimimo.com/anthropic'; _ctx.newClaudeConfig.model = 'mimo-v2.5-pro'; _ctx.showAddClaudeConfigKey = false; _ctx.showClaudeConfigModal = true}
-                          }, "Xiaomi Token Plan", 8 /* PROPS */, ["onClick"])
-                        ])
+                          (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.matchingClaudeProviderPresets(), (preset) => {
+                            return (_openBlock(), _createElementBlock("button", {
+                              key: preset.name,
+                              type: "button",
+                              class: "btn-mini",
+                              disabled: !_ctx.isToolConfigWriteAllowed('claude'),
+                              onClick: $event => (_ctx.openClaudeProviderPreset(preset))
+                            }, _toDisplayString(preset.name), 9 /* TEXT, PROPS */, ["disabled", "onClick"]))
+                          }), 128 /* KEYED_FRAGMENT */))
+                        ]),
+                        (!_ctx.matchingClaudeProviderPresets().length)
+                          ? (_openBlock(), _createElementBlock("div", {
+                              key: 0,
+                              class: "config-template-hint"
+                            }, _toDisplayString(_ctx.t('pi.picker.empty')), 1 /* TEXT */))
+                          : _createCommentVNode("v-if", true)
                       ]),
                       _createElementVNode("div", { class: "selector-section" }, [
                         _createElementVNode("div", { class: "selector-header" }, [
@@ -3196,6 +3122,15 @@ return function render(_ctx, _cache) {
                         disabled: _ctx.opencodeSaving || _ctx.opencodeLoading || !_ctx.isToolConfigWriteAllowed('opencode')
                       }, _toDisplayString(_ctx.opencodeSaving ? _ctx.t('common.saving') : _ctx.t('opencode.saveConfig')), 9 /* TEXT, PROPS */, ["onClick", "disabled"])
                     ])
+                  ]),
+                  _createElementVNode("div", { class: "form-group" }, [
+                    _createElementVNode("button", {
+                      type: "button",
+                      class: "btn-tool btn-tool-compact",
+                      onClick: _ctx.insertOpencodeProviderPreset,
+                      disabled: _ctx.opencodeLoading || _ctx.opencodeSaving || _ctx.opencodeApplying || !_ctx.isToolConfigWriteAllowed('opencode')
+                    }, _toDisplayString(_ctx.t('config.providerTemplate.fillDraft', { name: 'DeepSeek API' })), 9 /* TEXT, PROPS */, ["onClick", "disabled"]),
+                    _createElementVNode("div", { class: "config-template-hint" }, _toDisplayString(_ctx.t('opencode.preset.hint')), 1 /* TEXT */)
                   ]),
                   _createElementVNode("input", {
                     ref: "opencodeImportInput",
@@ -4178,17 +4113,16 @@ return function render(_ctx, _cache) {
                           key: index
                         }, [
                           _createElementVNode("div", { class: "input-with-toggle" }, [
-                            _withDirectives(_createElementVNode("input", {
+                            _createElementVNode("input", {
                               class: "form-input",
                               type: "text",
-                              "onUpdate:modelValue": $event => ((model.id) = $event),
+                              value: model.id,
+                              onInput: $event => (_ctx.updatePiModelId(model, $event.target.value)),
                               autocomplete: "off",
                               spellcheck: "false",
                               placeholder: "claude-sonnet-4",
                               disabled: !_ctx.isToolConfigWriteAllowed('pi')
-                            }, null, 8 /* PROPS */, ["onUpdate:modelValue", "disabled"]), [
-                              [_vModelText, model.id]
-                            ]),
+                            }, null, 40 /* PROPS, NEED_HYDRATION */, ["value", "onInput", "disabled"]),
                             _createElementVNode("button", {
                               type: "button",
                               class: "btn-tool input-toggle-btn",
@@ -12167,7 +12101,7 @@ return function render(_ctx, _cache) {
                 class: "btn btn-confirm",
                 onClick: _ctx.addClaudeConfig,
                 disabled: !_ctx.canSubmitClaudeConfig('add')
-              }, _toDisplayString(_ctx.t('common.add')), 9 /* TEXT, PROPS */, ["onClick", "disabled"])
+              }, _toDisplayString(_ctx.t(_ctx.claudeAddFromPreset ? 'common.save' : 'common.add')), 9 /* TEXT, PROPS */, ["onClick", "disabled"])
             ])
           ])
         ], 8 /* PROPS */, ["onClick"]))
@@ -12754,6 +12688,14 @@ return function render(_ctx, _cache) {
                     ]))
                   ], 8 /* PROPS */, ["onClick"]),
                   _withDirectives(_createElementVNode("div", { class: "accordion-content" }, [
+                    _createElementVNode("div", { class: "form-group" }, [
+                      _createElementVNode("button", {
+                        type: "button",
+                        class: "btn-mini",
+                        onClick: _ctx.fillOpenclawProviderPreset,
+                        disabled: _ctx.openclawFileLoading || _ctx.openclawSaving || _ctx.openclawApplying || !_ctx.isToolConfigWriteAllowed('openclaw')
+                      }, _toDisplayString(_ctx.t('config.providerTemplate.fillDraft', { name: 'OpenAI API' })), 9 /* TEXT, PROPS */, ["onClick", "disabled"])
+                    ]),
                     _createElementVNode("div", { class: "form-group" }, [
                       _createElementVNode("label", { class: "form-label" }, _toDisplayString(_ctx.t('field.providerName')), 1 /* TEXT */),
                       _withDirectives(_createElementVNode("input", {

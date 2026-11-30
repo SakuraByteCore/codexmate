@@ -1,3 +1,14 @@
+const OPENCODE_DEEPSEEK_PRESET = {
+    id: 'deepseek-api',
+    name: 'DeepSeek API',
+    npm: '@ai-sdk/openai-compatible',
+    options: {
+        baseURL: 'https://api.deepseek.com/v1',
+        apiKey: '{env:DEEPSEEK_API_KEY}'
+    },
+    models: { 'deepseek-flash': { name: 'DeepSeek Flash' } }
+};
+
 function normalizeOpencodeProviderName(value) {
     const name = typeof value === 'string' ? value.trim().toLowerCase() : '';
     return /^[a-z0-9_.-]+$/.test(name) ? name : '';
@@ -29,6 +40,29 @@ export function createOpencodeConfigMethods(options = {}) {
     const { api, modelCatalog = {} } = options;
 
     return {
+        insertOpencodeProviderPreset() {
+            if (!this.isToolConfigWriteAllowed('opencode') || this.opencodeLoading || this.opencodeSaving || this.opencodeApplying) return;
+            let config;
+            try {
+                config = summarizeOpencodeDraft(this.opencodeContent);
+            } catch (error) {
+                this.showMessage(error.message, 'error');
+                return;
+            }
+            const { id, ...preset } = OPENCODE_DEEPSEEK_PRESET;
+            const providers = config.provider;
+            if (providers !== undefined && (!providers || typeof providers !== 'object' || Array.isArray(providers))) {
+                this.showMessage(this.t('opencode.preset.invalidProviders'), 'error');
+                return;
+            }
+            if ((providers && Object.hasOwn(providers, id)) || (this.opencodeProviders || []).some(provider => provider.name === id)) {
+                this.showMessage(this.t('config.providerTemplate.duplicate', { name: id }), 'info');
+                return;
+            }
+            config.provider = { ...providers, [id]: preset };
+            this.opencodeContent = JSON.stringify(config, null, 2) + '\n';
+        },
+
         opencodeProviderCatalog() {
             const configured = Array.isArray(this.opencodeProviders)
                 ? this.opencodeProviders.map(item => item && item.name).filter(Boolean)

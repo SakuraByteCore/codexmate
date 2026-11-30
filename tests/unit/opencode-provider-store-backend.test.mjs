@@ -5,6 +5,13 @@ import path from 'path';
 import http from 'http';
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
+import toml from '@iarna/toml';
+import { CODEX_PROVIDER_TEMPLATES } from '../../web-ui/logic.codex.mjs';
+import { createProvidersMethods } from '../../web-ui/modules/app.methods.providers.mjs';
+import { createStartupClaudeMethods } from '../../web-ui/modules/app.methods.startup-claude.mjs';
+import { createClaudeConfigMethods } from '../../web-ui/modules/app.methods.claude-config.mjs';
+import { createPiConfigMethods } from '../../web-ui/modules/app.methods.pi-config.mjs';
+import { createOpencodeConfigMethods } from '../../web-ui/modules/app.methods.opencode-config.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -263,5 +270,178 @@ test('opencode projection cleanup does not delete pre-existing native provider e
         assert.strictEqual(opencodeConfig.provider.anthropic.options.apiKey, 'sk-user-native');
         assert(opencodeConfig.provider.openai, 'new selected provider should be projected');
         assert.deepStrictEqual(opencodeConfig.disabled_providers, ['anthropic'], 'pre-existing native disabled provider entry must be preserved');
+    });
+});
+
+const presetContext = {
+    t: key => key,
+    isToolConfigWriteAllowed: () => true,
+    showMessage() {}
+};
+
+function seedConfig(file, text) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text, { mode: 0o600 });
+    return fs.readFileSync(file, 'utf8');
+}
+
+test('Codex direct and bridge presets save without switching provider, model or official login', async () => {
+    await withCodexMateServer(async ({ api, home }) => {
+        assert.equal((await api('set-tool-config-permission', { target: 'codex', allowWrite: true })).success, true);
+        const configPath = path.join(home, '.codex', 'config.toml');
+        const authPath = path.join(home, '.codex', 'auth.json');
+        const config = seedConfig(configPath, 'model = "existing-model"\nmodel_provider = "openai"\nunrelated = true\n');
+        const auth = seedConfig(authPath, '{"auth_mode":"chatgpt","tokens":{"access_token":"test-placeholder"}}\n');
+        const vm = { ...createProvidersMethods({ api }), ...presetContext, currentProvider: 'openai', providersList: [] };
+        const presets = CODEX_PROVIDER_TEMPLATES.filter(({ name }) => ['openai-api', 'groq'].includes(name));
+        for (const preset of presets) {
+            vm.openCodexProviderPreset(preset);
+            assert.equal(vm.newProvider.model, preset.model);
+            assert.equal(vm.newProvider.key, '');
+            vm.closeAddModal();
+            assert.equal(vm.showAddModal, false);
+            assert.equal(fs.readFileSync(configPath, 'utf8'), config);
+        }
+        for (const preset of presets) {
+            vm.openCodexProviderPreset(preset);
+            vm.newProvider.key = 'test-placeholder';
+            await vm.addProvider();
+            const next = toml.parse(fs.readFileSync(configPath, 'utf8'));
+            const added = next.model_providers[preset.name];
+            assert.equal(added.wire_api, 'responses');
+            assert.equal(added.models[0].id, preset.model);
+            if (preset.useTransform) {
+                assert.equal(added.codexmate_bridge, 'openai');
+                assert.equal(new URL(added.base_url).pathname, '/bridge/openai/groq/v1');
+            } else {
+                assert.equal(added.base_url, preset.url);
+                assert.equal(added.codexmate_bridge, undefined);
+            }
+            assert.equal(next.model_provider, 'openai');
+            assert.equal(next.model, 'existing-model');
+            assert.equal(next.unrelated, true);
+            assert.equal(vm.currentProvider, 'openai');
+            assert.equal(fs.readFileSync(authPath, 'utf8'), auth);
+        }
+    });
+});
+
+test('Claude preset saves a preference without applying it or syncing the bridge', async () => {
+    await withCodexMateServer(async ({ api, home }) => {
+        assert.equal((await api('set-tool-config-permission', { target: 'claude', allowWrite: true })).success, true);
+        const settingsPath = path.join(home, '.claude', 'settings.json');
+        const settings = seedConfig(settingsPath, '{"env":{"ANTHROPIC_AUTH_TOKEN":"test-placeholder","ANTHROPIC_MODEL":"existing-model"},"unrelated":true}\n');
+        const calls = [];
+        const trackedApi = (action, params) => { calls.push(action); return api(action, params); };
+        const pending = [];
+        const vm = {
+            ...createStartupClaudeMethods({ api: trackedApi }), ...createClaudeConfigMethods({ api: trackedApi }), ...presetContext,
+            claudeConfigs: { active: { apiKey: 'test-placeholder', baseUrl: 'https://example.test', model: 'existing-model', targetApi: 'responses' } },
+            currentClaudeConfig: 'active', claudeProviderPresetQuery: 'API.DEEPSEEK.COM',
+            persistWebUiPreferences(preferences) { pending.push(trackedApi('set-web-ui-preferences', { preferences })); },
+            refreshClaudeModelContext() {}
+        };
+        const presets = vm.matchingClaudeProviderPresets();
+        assert.equal(presets.length, 1);
+        vm.openClaudeProviderPreset(presets[0]);
+        assert.equal(vm.newClaudeConfig.apiKey, '');
+        vm.closeClaudeConfigModal();
+        assert.deepEqual(calls, []);
+        vm.openClaudeProviderPreset(presets[0]);
+        vm.newClaudeConfig.apiKey = 'test-placeholder';
+        await vm.addClaudeConfig();
+        assert.equal((await Promise.all(pending))[0].success, true);
+        assert.deepEqual(calls, ['set-web-ui-preferences']);
+        const { preferences } = await api('get-web-ui-preferences');
+        assert.equal(preferences.currentClaudeConfig, 'active');
+        assert.equal(preferences.claudeConfigs.active.model, 'existing-model');
+        assert.equal(preferences.claudeConfigs.DeepSeek.model, 'deepseek-flash');
+        assert.equal(fs.readFileSync(settingsPath, 'utf8'), settings);
+
+        vm.openClaudeConfigModal();
+        vm.newClaudeConfig = { name: 'manual', apiKey: 'test-placeholder', baseUrl: 'https://example.test/manual', model: 'manual-model', targetApi: 'responses' };
+        await vm.addClaudeConfig();
+        await Promise.all(pending);
+        assert.equal(vm.currentClaudeConfig, 'manual');
+        assert.equal(readJson(settingsPath).env.ANTHROPIC_MODEL, 'manual-model');
+    });
+});
+
+test('Pi preset persists model metadata, supports manual fallback and keeps defaults and other fields', async () => {
+    await withCodexMateServer(async ({ api, home }) => {
+        assert.equal((await api('set-tool-config-permission', { target: 'pi', allowWrite: true })).success, true);
+        const modelsPath = path.join(home, '.pi', 'agent', 'models.json');
+        const settingsPath = path.join(home, '.pi', 'agent', 'settings.json');
+        const baseline = { providers: { active: { custom: { field: true }, models: [{ id: 'existing-model' }] } }, unrelated: true };
+        const models = seedConfig(modelsPath, JSON.stringify(baseline));
+        const settings = seedConfig(settingsPath, '{"defaultProvider":"active","defaultModel":"existing-model","unrelated":true}\n');
+        const vm = {
+            ...createPiConfigMethods({ api: (action, params) => action === 'fetch-pi-remote-models'
+                ? { error: 'mock discovery unavailable' } : api(action, params) }), ...presetContext,
+            piProviders: baseline.providers
+        };
+        await vm.loadPiSettings();
+        vm.startAddPiProvider();
+        vm.selectPiProviderTemplate('openai');
+        vm.closePiProviderEditor();
+        assert.equal(fs.readFileSync(modelsPath, 'utf8'), models);
+
+        vm.startAddPiProvider();
+        vm.selectPiProviderTemplate('openai');
+        await vm.fetchPiRemoteModels();
+        assert.equal(vm.piRemoteModelError, 'mock discovery unavailable');
+        const model = vm.editingPiProvider.form.models[0];
+        vm.addPiRemoteModel('manual-model');
+        await vm.savePiProvider();
+        const persisted = readJson(modelsPath);
+        const id = Object.keys(persisted.providers).find(name => name !== 'active');
+        const provider = persisted.providers[id];
+        assert.equal(provider.api, 'openai-responses');
+        assert.deepEqual(provider.models[0], model);
+        assert.deepEqual([model.contextWindow, model.maxTokens, model.reasoning, model.input], [400000, 128000, true, ['text', 'image']]);
+        assert.equal(provider.models[1].id, 'manual-model');
+        delete persisted.providers[id];
+        assert.deepEqual(persisted, baseline);
+        assert.equal(fs.readFileSync(settingsPath, 'utf8'), settings);
+        assert.equal(vm.piActiveModel, 'existing-model');
+
+        vm.selectPiProviderTemplate('openai');
+        const other = vm.editingPiProvider.form.models[0];
+        vm.updatePiModelId(other, 'different-model');
+        assert.equal(other.name, 'different-model');
+        assert.equal(other.reasoning, false);
+        assert.notEqual(other.maxTokens, 128000);
+        assert.equal(model.id, 'gpt-5.4-mini');
+    });
+});
+
+test('OpenCode preset can be discarded or saved as a native provider without updating selection or the library', async () => {
+    await withCodexMateServer(async ({ api, home, xdg }) => {
+        assert.equal((await api('set-tool-config-permission', { target: 'opencode', allowWrite: true })).success, true);
+        const selected = await api('update-opencode-selection', {
+            provider: 'openai', model: 'gpt-4.1', apiKey: 'test-placeholder', agent: 'build', applyToCoreAgents: true
+        });
+        assert.equal(selected.success, true, selected.error);
+        const configPath = path.join(xdg, 'opencode', 'opencode.jsonc');
+        const storePath = path.join(home, '.codexmate', 'opencode', 'providers.json');
+        const original = fs.readFileSync(configPath, 'utf8');
+        const store = fs.readFileSync(storePath, 'utf8');
+        const vm = { ...createOpencodeConfigMethods({ api }), ...presetContext };
+        await vm.loadOpencodeConfig();
+        vm.insertOpencodeProviderPreset();
+        assert.equal(fs.readFileSync(configPath, 'utf8'), original);
+        await vm.loadOpencodeConfig();
+        assert.equal(Object.hasOwn(JSON.parse(vm.opencodeContent).provider, 'deepseek-api'), false);
+        vm.insertOpencodeProviderPreset();
+        await vm.saveOpencodeConfig();
+        const persisted = readJson(configPath);
+        const provider = persisted.provider['deepseek-api'];
+        assert.equal(provider.npm, '@ai-sdk/openai-compatible');
+        assert.equal(provider.options.baseURL, 'https://api.deepseek.com/v1');
+        delete persisted.provider['deepseek-api'];
+        assert.deepEqual(persisted, JSON.parse(original));
+        assert.equal(vm.opencodeProvider, 'openai');
+        assert.equal(vm.opencodeModel, 'gpt-4.1');
+        assert.equal(fs.readFileSync(storePath, 'utf8'), store);
     });
 });

@@ -225,7 +225,7 @@ export function createOpenclawPersistMethods(options = {}) {
             }
         },
 
-        persistOpenclawConfig({ closeModal = true } = {}) {
+        persistOpenclawConfig({ closeModal = true, select = !this.openclawEditing.fromProviderPreset } = {}) {
             if (!this.openclawEditing.name || !this.openclawEditing.name.trim()) {
                 this.showMessage('请输入名称', 'error');
                 return '';
@@ -246,7 +246,7 @@ export function createOpenclawPersistMethods(options = {}) {
             this.openclawConfigs[name] = {
                 content: this.openclawEditing.content
             };
-            this.currentOpenclawConfig = name;
+            if (select) this.currentOpenclawConfig = name;
             if (this.saveOpenclawConfigs() === false) {
                 if (hadPreviousConfig) {
                     this.openclawConfigs[name] = previousConfig;
@@ -286,7 +286,7 @@ export function createOpenclawPersistMethods(options = {}) {
             }
             this.openclawApplying = true;
             try {
-                const name = this.persistOpenclawConfig({ closeModal: false });
+                const name = this.persistOpenclawConfig({ closeModal: false, select: true });
                 if (!name) return;
                 const config = this.openclawConfigs[name];
                 const res = await api('apply-openclaw-config', {

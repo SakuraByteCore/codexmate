@@ -170,6 +170,7 @@ export function createPiConfigMethods({ api: apiClient }) {
             return '';
         },
         resetPiEditorTransientState() {
+            this.piRemoteModelsLoading = false;
             this.piRemoteModels = [];
             this.piRemoteModelError = '';
             this.piRemoteChecked = {};
@@ -227,12 +228,11 @@ export function createPiConfigMethods({ api: apiClient }) {
                     api: template.api || 'openai-completions',
                     apiKey: '',
                     configJsonDraft: '',
-                    models: []
+                    models: (template.models || []).map(model => ({ ...model, input: [...model.input] }))
                 },
                 extras: {},
                 original: null
             };
-            this.fetchPiRemoteModels();
         },
         resetPiProviderTemplateSelection() {
             this.piSelectedProviderTemplate = '';
@@ -347,13 +347,7 @@ export function createPiConfigMethods({ api: apiClient }) {
         },
         resetPiProviderEditing() {
             this.editingPiProvider = null;
-            this.piRemoteModels = [];
-            this.piRemoteModelError = '';
-            this.piRemoteChecked = {};
-            this.piCatalogFillError = '';
-            this.piCatalogFillIndex = -1;
-            this.piModelSearch = '';
-            this.piEditorJsonError = '';
+            this.resetPiEditorTransientState();
         },
         closePiProviderEditor() {
             const editor = this.editingPiProvider;
@@ -363,6 +357,17 @@ export function createPiConfigMethods({ api: apiClient }) {
             if (wasNew) this.piSelectedProviderTemplate = '';
             this.showAddPiProviderModal = false;
             this.piProviderPickerQuery = '';
+        },
+        updatePiModelId(model, id) {
+            if (id === model.id) return;
+            const preset = PI_PROVIDER_TEMPLATE_GROUPS.flatMap(group => group.templates)
+                .find(template => template.id === this.piSelectedProviderTemplate);
+            const original = preset?.models?.find(entry => entry.id === model.id);
+            if (this.editingPiProvider?.isNew && original) {
+                Object.assign(model, this.piCreateModelRecord(id));
+            } else {
+                model.id = id;
+            }
         },
         removePiProviderModel(index) {
             if (!this.editingPiProvider) return;

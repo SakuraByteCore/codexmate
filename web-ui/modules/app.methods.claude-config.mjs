@@ -1,3 +1,4 @@
+import { CLAUDE_PROVIDER_PRESETS } from './claude-provider-presets.mjs';
 import { nextClaudeConfigName } from './provider-default-names.mjs';
 
 function normalizeClaudeText(value) {
@@ -152,8 +153,8 @@ export function createClaudeConfigMethods(options = {}) {
             this.onClaudeModelChange();
         },
 
-        saveClaudeConfigs() {
-            if (typeof this.normalizeStoredClaudeConfigs === 'function') {
+        saveClaudeConfigs({ syncBridge = true } = {}) {
+            if (syncBridge && typeof this.normalizeStoredClaudeConfigs === 'function') {
                 this.normalizeStoredClaudeConfigs();
             }
             if (typeof this.persistWebUiPreferences === 'function') {
@@ -162,7 +163,7 @@ export function createClaudeConfigMethods(options = {}) {
                     currentClaudeConfig: this.currentClaudeConfig || ''
                 });
             }
-            this.syncClaudeBridgeProviders();
+            if (syncBridge) this.syncClaudeBridgeProviders();
         },
 
         rememberDeletedClaudeSettingsImport(config) {
@@ -288,6 +289,7 @@ export function createClaudeConfigMethods(options = {}) {
         },
 
         openCloneClaudeConfigModal(name, config) {
+            this.claudeAddFromPreset = false;
             this.newClaudeConfig = {
                 name: '',
                 apiKey: config.apiKey || '',
@@ -429,9 +431,14 @@ export function createClaudeConfigMethods(options = {}) {
 
             this.claudeConfigs[name] = this.mergeClaudeConfig({}, this.newClaudeConfig);
 
-            this.currentClaudeConfig = name;
-            this.saveClaudeConfigs();
+            const saveOnly = this.claudeAddFromPreset;
+            if (!saveOnly) this.currentClaudeConfig = name;
+            this.saveClaudeConfigs({ syncBridge: !saveOnly });
             this.closeClaudeConfigModal();
+            if (saveOnly) {
+                this.showMessage(this.t('toast.operation.success'), 'success');
+                return;
+            }
             await this.applyClaudeConfig(name);
         },
 
@@ -530,7 +537,21 @@ export function createClaudeConfigMethods(options = {}) {
             }
         },
 
+        matchingClaudeProviderPresets() {
+            const query = (this.claudeProviderPresetQuery || '').trim().toLowerCase();
+            return CLAUDE_PROVIDER_PRESETS.filter(({ name, baseUrl, model }) =>
+                [name, baseUrl, model].some(value => value.toLowerCase().includes(query)));
+        },
+
+        openClaudeProviderPreset(preset) {
+            if (!this.isToolConfigWriteAllowed('claude')) return;
+            this.openClaudeConfigModal();
+            Object.assign(this.newClaudeConfig, preset);
+            this.claudeAddFromPreset = true;
+        },
+
         closeClaudeConfigModal() {
+            this.claudeAddFromPreset = false;
             this.showClaudeConfigModal = false;
             this.showAddClaudeConfigKey = false;
             this.newClaudeConfig = {

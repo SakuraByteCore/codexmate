@@ -118,6 +118,10 @@
                                         <button type="button" class="btn-tool btn-tool-compact" @click="saveOpencodeConfig" :disabled="opencodeSaving || opencodeLoading || !isToolConfigWriteAllowed('opencode')">{{ opencodeSaving ? t('common.saving') : t('opencode.saveConfig') }}</button>
                                     </div>
                                 </div>
+                                <div class="form-group">
+                                    <button type="button" class="btn-tool btn-tool-compact" @click="insertOpencodeProviderPreset" :disabled="opencodeLoading || opencodeSaving || opencodeApplying || !isToolConfigWriteAllowed('opencode')">{{ t('config.providerTemplate.fillDraft', { name: 'DeepSeek API' }) }}</button>
+                                    <div class="config-template-hint">{{ t('opencode.preset.hint') }}</div>
+                                </div>
                                 <input ref="opencodeImportInput" class="sr-only" type="file" accept=".json,.jsonc,.opencode" @change="handleOpencodeImportChange">
                                 <div v-if="opencodeImportFileName" class="config-template-hint">{{ t('opencode.parsedFile', { file: opencodeImportFileName }) }}</div>
                                 <div v-if="opencodeError || opencodeImportError" class="config-template-hint error-text">{{ opencodeError || opencodeImportError }}</div>
