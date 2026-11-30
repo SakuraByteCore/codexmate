@@ -124,32 +124,28 @@ export function createInstallMethods(options = {}) {
             if (this.appVersionStatusLoading) return false;
             this.appVersionStatusLoading = true;
             this.appVersionStatusError = '';
+            this.appVersionStatusChecked = false;
+            this.appLatestVersion = '';
+            this.appVersionStatusSource = '';
+            this.appVersionStatusCheckedAt = '';
             try {
                 const res = await api('version-status', options.force ? { force: true } : {});
-                if (res && res.currentVersion && !this.appVersion) {
-                    this.appVersion = this.normalizePackageVersion(res.currentVersion) || String(res.currentVersion || '');
+                if (!this.appVersion) {
+                    this.appVersion = this.normalizePackageVersion(res?.currentVersion);
                 }
-                if (res && res.latestVersion) {
-                    this.appLatestVersion = this.normalizePackageVersion(res.latestVersion) || String(res.latestVersion || '');
+                if (res?.error) throw new Error(res.error);
+                const latestVersion = this.normalizePackageVersion(res?.latestVersion);
+                if (!latestVersion || !this.normalizePackageVersion(this.appVersion)) {
+                    throw new Error(this.t('side.update.checkFailed'));
                 }
-                if (res && typeof res.source === 'string') {
-                    this.appVersionStatusSource = res.source;
-                }
-                if (res && typeof res.checkedAt === 'string') {
-                    this.appVersionStatusCheckedAt = res.checkedAt;
-                }
-                if (res && res.error) {
-                    this.appVersionStatusError = res.error;
-                    this.appVersionStatusChecked = true;
-                    if (!options.silent) this.showMessage(res.error, 'error');
-                    return false;
-                }
+                this.appLatestVersion = latestVersion;
+                this.appVersionStatusSource = typeof res.source === 'string' ? res.source : '';
+                this.appVersionStatusCheckedAt = typeof res.checkedAt === 'string' ? res.checkedAt : '';
                 this.appVersionStatusChecked = true;
                 return true;
             } catch (e) {
                 const message = e && e.message ? e.message : this.t('side.update.checkFailed');
                 this.appVersionStatusError = message;
-                this.appVersionStatusChecked = true;
                 if (!options.silent) this.showMessage(message, 'error');
                 return false;
             } finally {

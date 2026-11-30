@@ -8222,7 +8222,18 @@ return function render(_ctx, _cache) {
                   class: _normalizeClass(['segmented-option', { active: _ctx.settingsTab === 'data' }]),
                   onClick: $event => (_ctx.onSettingsTabClick('data')),
                   onKeydown: $event => (_ctx.onSettingsTabKeydown($event, 'data'))
-                }, _toDisplayString(_ctx.t('settings.tab.data')), 43 /* TEXT, CLASS, PROPS, NEED_HYDRATION */, ["aria-selected", "tabindex", "onClick", "onKeydown"])
+                }, _toDisplayString(_ctx.t('settings.tab.data')), 43 /* TEXT, CLASS, PROPS, NEED_HYDRATION */, ["aria-selected", "tabindex", "onClick", "onKeydown"]),
+                _createElementVNode("button", {
+                  id: "settings-tab-about",
+                  type: "button",
+                  role: "tab",
+                  "aria-controls": "settings-panel-about",
+                  "aria-selected": _ctx.settingsTab === 'about',
+                  tabindex: _ctx.settingsTab === 'about' ? 0 : -1,
+                  class: _normalizeClass(['segmented-option', { active: _ctx.settingsTab === 'about' }]),
+                  onClick: $event => (_ctx.onSettingsTabClick('about')),
+                  onKeydown: $event => (_ctx.onSettingsTabKeydown($event, 'about'))
+                }, _toDisplayString(_ctx.t('settings.tab.about')), 43 /* TEXT, CLASS, PROPS, NEED_HYDRATION */, ["aria-selected", "tabindex", "onClick", "onKeydown"])
               ], 8 /* PROPS */, ["aria-label"])
             ]),
             _withDirectives(_createElementVNode("div", {
@@ -8577,6 +8588,66 @@ return function render(_ctx, _cache) {
               ])
             ], 512 /* NEED_PATCH */), [
               [_vShow, _ctx.settingsTab === 'data']
+            ]),
+            _withDirectives(_createElementVNode("div", {
+              id: "settings-panel-about",
+              role: "tabpanel",
+              "aria-labelledby": "settings-tab-about"
+            }, [
+              _createElementVNode("div", { class: "settings-grid" }, [
+                _createElementVNode("section", {
+                  class: "settings-card",
+                  "aria-labelledby": "settings-about-update-title"
+                }, [
+                  _createElementVNode("div", { class: "settings-card-main" }, [
+                    _createElementVNode("div", { class: "settings-card-content" }, [
+                      _createElementVNode("h2", {
+                        id: "settings-about-update-title",
+                        class: "settings-card-title"
+                      }, "Codex Mate · " + _toDisplayString(_ctx.t('settings.about.update')), 1 /* TEXT */),
+                      _createElementVNode("p", { class: "settings-card-hint" }, _toDisplayString(_ctx.t('settings.about.currentVersion', { version: _ctx.appVersion ? 'v' + _ctx.appVersion : '—' })), 1 /* TEXT */),
+                      _createElementVNode("div", { role: "status" }, [
+                        (_ctx.appVersionStatusLoading)
+                          ? (_openBlock(), _createElementBlock("p", {
+                              key: 0,
+                              class: "settings-card-hint"
+                            }, _toDisplayString(_ctx.t('side.update.checking')), 1 /* TEXT */))
+                          : (_ctx.appVersionStatusError)
+                            ? (_openBlock(), _createElementBlock("p", {
+                                key: 1,
+                                class: "settings-card-hint form-error"
+                              }, _toDisplayString(_ctx.appVersionStatusError), 1 /* TEXT */))
+                            : (_ctx.appVersionStatusChecked)
+                              ? (_openBlock(), _createElementBlock(_Fragment, { key: 2 }, [
+                                  _createElementVNode("p", { class: "settings-card-hint" }, _toDisplayString(_ctx.t('settings.about.latestVersion', { version: 'v' + _ctx.appLatestVersion })), 1 /* TEXT */),
+                                  _createElementVNode("p", { class: "settings-card-hint" }, _toDisplayString(_ctx.t(_ctx.isAppUpdateAvailable() ? 'side.update.available' : 'side.update.upToDate')), 1 /* TEXT */)
+                                ], 64 /* STABLE_FRAGMENT */))
+                              : _createCommentVNode("v-if", true)
+                      ])
+                    ])
+                  ]),
+                  _createElementVNode("div", { class: "settings-card-actions" }, [
+                    _createElementVNode("button", {
+                      id: "settings-about-check-update",
+                      type: "button",
+                      class: "settings-card-action",
+                      disabled: _ctx.appVersionStatusLoading,
+                      onClick: $event => (_ctx.loadAppVersionStatus({ force: true, silent: true }))
+                    }, _toDisplayString(_ctx.t(_ctx.appVersionStatusError ? 'side.update.retry' : 'side.update.check')), 9 /* TEXT, PROPS */, ["disabled", "onClick"]),
+                    (!_ctx.appVersionStatusLoading && !_ctx.appVersionStatusError && _ctx.isAppUpdateAvailable())
+                      ? (_openBlock(), _createElementBlock("button", {
+                          key: 0,
+                          id: "settings-about-view-update",
+                          type: "button",
+                          class: "settings-card-action",
+                          onClick: $event => (_ctx.openAppUpdateModal($event.currentTarget))
+                        }, _toDisplayString(_ctx.t('settings.about.viewUpdate')), 9 /* TEXT, PROPS */, ["onClick"]))
+                      : _createCommentVNode("v-if", true)
+                  ])
+                ])
+              ])
+            ], 512 /* NEED_PATCH */), [
+              [_vShow, _ctx.settingsTab === 'about']
             ])
           ], 512 /* NEED_PATCH */), [
             [_vShow, _ctx.mainTab === 'settings']

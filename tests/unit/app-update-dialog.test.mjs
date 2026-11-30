@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { createInstallMethods } from '../../web-ui/modules/app.methods.install.mjs';
 import { captureCurrentBundledAppOptions, withGlobalOverrides } from './helpers/web-ui-app-options.mjs';
 const require = createRequire(import.meta.url);
 const { readBundledWebUiHtml } = require('../../web-ui/source-bundle.cjs');
@@ -95,4 +96,49 @@ test('both version entrances share the handler and the dialog keeps manual copy 
     assert.match(html, /@click="copyInstallCommand\(appUpdateCommand\(\)\)"/);
     assert.match(html, /v-if="showAppUpdateModal"[^>]*@click.self="closeAppUpdateModal"/);
     assert.match(html, /@click="closeAppUpdateModal">\{\{ t\('common.close'\) \}\}/);
+});
+
+
+test('About checks explicitly, preserves the current version, and drops stale update results on failure', async () => {
+    const calls = [];
+    let complete;
+    const ctx = createUpdateContext({ ...createInstallMethods({ api(action, params) {
+        calls.push([action, params]);
+        return new Promise(resolve => { complete = resolve; });
+    } }), appVersion: '0.1.35', appLatestVersion: '0.1.36', appVersionStatusChecked: true,
+    appVersionStatusSource: 'npm', appVersionStatusCheckedAt: 'yesterday',
+    showMessage: () => assert.fail('About already shows errors inline'),
+    openAppUpdateModal: () => assert.fail('checking must not open the update dialog') });
+    const check = () => ctx.loadAppVersionStatus({ force: true, silent: true });
+    const pending = check();
+    assert.equal(ctx.appVersionStatusKind(), 'loading');
+    assert.equal(await check(), false);
+    assert.deepEqual(calls, [['version-status', { force: true }]]);
+    complete({ error: 'offline' });
+    assert.equal(await pending, false);
+    assert.equal(ctx.appVersion, '0.1.35');
+    assert.equal(ctx.appLatestVersion, '');
+    assert.equal(ctx.appVersionStatusCheckedAt, '');
+    assert.equal(ctx.appVersionStatusSource, '');
+    assert.equal(ctx.appVersionStatusKind(), 'error');
+    assert.equal(ctx.appVersionStatusError, 'offline');
+    assert.equal(ctx.isAppUpdateAvailable(), false);
+
+    for (const [latestVersion, expectedStatus] of [['0.1.35', 'current'], ['v0.1.36', 'available'], ['', 'error']]) {
+        const retry = check();
+        complete({ latestVersion });
+        assert.equal(await retry, expectedStatus !== 'error');
+        assert.equal(ctx.appVersionStatusKind(), expectedStatus);
+        assert.equal(ctx.showAppUpdateModal, false);
+    }
+});
+
+test('About renders a separate forced check and a conditional manual update entry', () => {
+    const html = readBundledWebUiHtml();
+    const check = html.match(/<button id="settings-about-check-update"[^>]*>/)?.[0];
+    const view = html.match(/<button v-if="[^"]*"\s+id="settings-about-view-update"[^>]*>/)?.[0];
+    assert.match(check ?? '', /:disabled="appVersionStatusLoading"/);
+    assert.match(check ?? '', /@click="loadAppVersionStatus\(\{ force: true, silent: true \}\)"/);
+    assert.match(view ?? '', /!appVersionStatusLoading && !appVersionStatusError && isAppUpdateAvailable\(\)/);
+    assert.match(view ?? '', /@click="openAppUpdateModal\(\$event.currentTarget\)"/);
 });

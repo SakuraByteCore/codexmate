@@ -118,7 +118,7 @@
             : vm.pluginsActiveId;
         const pluginsActiveId = typeof pluginsActiveIdSource === 'string' ? pluginsActiveIdSource.trim() : '';
         const snapshot = {
-            settingsTab: settingsTab === 'data' ? 'data' : 'general',
+            settingsTab: settingsTab === 'data' || settingsTab === 'about' ? settingsTab : 'general',
             mainTab: resolveSelectableMainTab(mainTab),
             configMode: configModeSet && configModeSet.has(configMode) ? configMode : 'codex',
             modelTestTarget: vm.modelTestTarget === 'pi' ? 'pi' : 'codex',

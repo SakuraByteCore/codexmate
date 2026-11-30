@@ -1166,7 +1166,7 @@ function normalizeSessionTimelineStylePreference(value) {
 
 function normalizeSettingsTabPreference(value) {
     const normalized = typeof value === 'string' ? value.trim().toLowerCase() : '';
-    return normalized === 'data' ? 'data' : 'general';
+    return normalized === 'data' || normalized === 'about' ? normalized : 'general';
 }
 
 function normalizeMainTabPreference(value) {
