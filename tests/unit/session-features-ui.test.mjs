@@ -170,3 +170,22 @@ test('index catalog time and coverage follow source selection without claiming f
         }
     } finally { harness.unmount(); }
 });
+
+
+test('index result views keep flat order and group by catalog identity, not title or session ID', () => {
+    const base = { sessionId: 'same-id', title: 'Same title', source: 'pi', cwd: '/project' };
+    const session = (key, filePath) => ({ ...base, key, filePath });
+    const left = session('a', '/logs/first');
+    const right = session('b', '/logs/second');
+    const hits = [{ session: left, nodeId: 'first' }, { session: right, nodeId: 'first' }, { session: left, nodeId: 'second' }];
+    const rows = sessionFeaturesMixin.computed.indexResultRows;
+    assert.deepEqual(rows.call({ indexResults: null, indexResultView: 'sessions' }), []);
+    const indexResults = { results: hits };
+    const flat = rows.call({ indexResults, indexResultView: 'messages' });
+    assert.deepEqual(flat.flatMap(row => row.hits), hits);
+    assert.equal(new Set(flat.map(row => row.key)).size, 3);
+    const grouped = rows.call({ indexResults, indexResultView: 'sessions' });
+    assert.deepEqual(grouped.map(row => row.session.filePath), ['/logs/first', '/logs/second']);
+    assert.deepEqual(grouped.map(row => row.hits), [[hits[0], hits[2]], [hits[1]]]);
+    assert.deepEqual(indexResults.results, hits);
+});

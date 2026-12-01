@@ -58,6 +58,67 @@ async function checkEvidence({ page, api, originals, codexFile }) {
     console.log('PASS evidence: real Enter/Space, three sessions/two sources, source round-trip, hash failure/recovery, original node, identical download and reload');
 }
 
+async function checkIndexGroups({ page, actions, navigate }) {
+    const indexTab = page.getByRole('button', { name: '全文索引', exact: true });
+    const input = page.locator('.feature-search-form input').first();
+    const messages = page.getByRole('button', { name: '按消息', exact: true });
+    const sessions = page.getByRole('button', { name: '按会话', exact: true });
+    const groups = page.locator('.index-result-group');
+    const search = async query => { await input.fill(query); await input.press('Enter'); await messages.waitFor(); };
+    await indexTab.click();
+    await page.locator('.session-source-pill[data-source="all"]').click();
+    await page.locator('.feature-index-time').filter({ hasText: /\d{4}-\d{2}-\d{2}T/ }).waitFor();
+    await search('evidence needle');
+    assert.equal(await messages.getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.index-message-row').count(), 4);
+    const searchCount = () => actions.filter(action => action === 'session-index-search').length;
+    const before = searchCount();
+    await sessions.focus(); await page.keyboard.press('Enter');
+    await groups.first().waitFor();
+    assert.equal(await sessions.getAttribute('aria-pressed'), 'true');
+    assert.equal(await groups.count(), 3);
+    const pi = groups.filter({ hasText: '已返回 2 条命中' });
+    assert.equal(await pi.count(), 1);
+    const summary = pi.locator(':scope > summary');
+    assert.match(await summary.innerText(), /pi/);
+    assert.equal(await pi.locator('.feature-excerpt').first().isVisible(), false);
+    await summary.focus(); await page.keyboard.press('Space');
+    const hits = pi.locator('.feature-record');
+    assert.equal(await hits.count(), 2);
+    const secondSnippet = page.locator('.feature-excerpt').filter({ hasText: 'pi-group-second' });
+    const hit = hits.filter({ has: secondSnippet });
+    await hit.locator('details > summary').click();
+    await hit.locator('details pre').filter({ hasText: 'evidence needle pi-group-first' }).waitFor();
+    const choice = hit.getByRole('checkbox', { name: '加入证据包' });
+    await choice.check();
+    await hit.getByRole('button', { name: '查看原文' }).click();
+    await page.locator('.feature-focus pre').filter({ hasText: 'pi-group-second' }).waitFor();
+    assert.equal(await page.locator('.evidence-basket li').count(), 1);
+    await messages.click();
+    assert.equal(await messages.getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.index-message-row').count(), 4);
+    assert.equal(await page.locator('.index-message-row').filter({ has: secondSnippet }).getByRole('checkbox').isChecked(), true);
+    await sessions.click(); await groups.first().waitFor();
+    assert.equal(searchCount(), before, 'view switching uses the same response');
+    const fits = await page.locator('section.session-features').evaluate(panel =>
+        [panel, ...panel.querySelectorAll('.index-result-views, .index-result-group > summary')].every(el => el.scrollWidth <= el.clientWidth + 1));
+    assert.equal(fits, true, 'view controls and group labels fit inside the panel');
+    await page.reload();
+    if (!(await indexTab.isVisible())) await navigate('sessions');
+    if (!(await input.isVisible())) await indexTab.click();
+    await input.waitFor();
+    assert.equal(await input.inputValue(), '', 'reload does not restore the search query');
+    await page.locator('.feature-index-time').filter({ hasText: /\d{4}-\d{2}-\d{2}T/ }).waitFor();
+    await search('indexlimitfixture');
+    assert.equal(await sessions.getAttribute('aria-pressed'), 'true');
+    assert.match(await groups.locator('summary').first().innerText(), /已返回 100 条命中/);
+    await page.getByText('已达结果上限；会话分组只统计已返回的命中。', { exact: true }).waitFor();
+    await messages.click();
+    assert.equal(await page.locator('.index-message-row').count(), 100);
+    assert.equal(await page.getByText('结果未完整覆盖当前范围；最多展示 100 条命中').isVisible(), true);
+    console.log('PASS grouped index: keyboard, exact node, selection round trip, reload, result limit and width');
+}
+
 async function checkPricing({ page, api, navigate, originals, piFile }) {
     await navigate('usage'); const pricing = page.locator('#usage-price-reference');
     await pricing.locator('summary').click(); await pricing.locator('tbody tr').first().waitFor();
@@ -120,11 +181,16 @@ async function main() {
         { type: 'event_msg', timestamp: date + 'T12:00:03Z', payload: { type: 'token_count', info: { total_token_usage: { input_tokens: input, output_tokens: output, cached_input_tokens: cached, total_tokens: input + output } } } }
     ]);
     const codexFile = path.join(home, '.codex/sessions/one.jsonl');
+    const indexOnly = process.env.WORKBENCH_ACCEPTANCE_FOCUS === 'index';
+    const piSearchFixture = (id, text) => ({ type: 'message', id, message: { role: 'user', content: [{ type: 'text', text }] } });
     const originals = new Map([[codexFile, codex({ id: 'codex-one', cwd: first, date: today, input: 100, output: 10, cached: 40 })],
         [path.join(home, '.codex/sessions/two.jsonl'), codex({ id: 'codex-two', cwd: second, date: older, input: 30, output: 5, cached: 0 })],
         [path.join(home, '.pi/agent/sessions/fixture/pi.jsonl'), jsonl([
             { type: 'session', id: 'pi-one', cwd: first, timestamp: today + 'T12:00:00Z' },
-            { type: 'message', id: 'pi-user', timestamp: today + 'T12:00:01Z', message: { role: 'user', content: [{ type: 'text', text: 'evidence needle pi-one' }] } },
+            { type: 'message', id: 'pi-user', timestamp: today + 'T12:00:01Z', message: { role: 'user', content: [{ type: 'text', text: indexOnly ? 'grouping fixture title' : 'evidence needle pi-one' }] } },
+            ...(indexOnly ? [piSearchFixture('pi-group-first', 'evidence needle pi-group-first'),
+                piSearchFixture('pi-group-second', 'evidence needle pi-group-second'),
+                ...Array.from({ length: 101 }, (_, i) => piSearchFixture('pi-limit-' + i, 'indexlimitfixture ' + i))] : []),
             { type: 'message', id: 'pi-reply', timestamp: today + 'T12:00:02Z', message: { role: 'assistant', model: 'unknown-price-fixture', content: [{ type: 'text', text: 'unverified reply' }], usage: { input: 10, output: 5, cacheRead: 20, cacheWrite: 3 } } }
         ])]]);
     for (const [file, text] of originals) { await fs.mkdir(path.dirname(file), { recursive: true }); await fs.writeFile(file, text); }
@@ -157,7 +223,9 @@ async function main() {
             await page.goto(base + '/?token=' + TOKEN); const navigate = tab => page.locator(width === 1440 ? '#side-tab-' + tab : '#tab-' + tab).click();
             try {
                 await navigate('sessions');
-                if (process.env.WORKBENCH_ACCEPTANCE_FOCUS === 'handoff') {
+                if (indexOnly) {
+                    await checkIndexGroups({ page, actions, navigate });
+                } else if (process.env.WORKBENCH_ACCEPTANCE_FOCUS === 'handoff') {
                     await checkHandoffUi({ page, api, width });
                 } else if (process.env.WORKBENCH_ACCEPTANCE_FOCUS === 'stories') {
                     await page.locator('.session-features .feature-tabs button').filter({ hasText: '项目工作台' }).click();
@@ -169,7 +237,7 @@ async function main() {
                     }
                     if (!['collections', 'artifacts', 'handoff'].includes(process.env.WORKBENCH_ACCEPTANCE_FOCUS)) await checkGit({ page, navigate, first, second });
                 }
-                if (!['collections', 'artifacts', 'handoff'].includes(process.env.WORKBENCH_ACCEPTANCE_FOCUS)) await checkStories({ page, api, first, second, width });
+                if (!['collections', 'artifacts', 'handoff', 'index'].includes(process.env.WORKBENCH_ACCEPTANCE_FOCUS)) await checkStories({ page, api, first, second, width });
             } catch (error) {
                 console.error('PAGE_ERRORS', errors); console.error('LAST_ACTIONS', actions.slice(-15)); console.error('FEATURE_ACTIONS', actions.filter(action => /session-project|session-stor/.test(action))); console.error('VM_STATE', await page.evaluate(() => { const vm = document.querySelector('#app')?.__vue_app__?._instance?.proxy || document.querySelector('#app')?._vnode?.component?.proxy; return vm ? { view: vm.featureView, sequence: vm.featureRequestSeq, busy: vm.featureBusy, project: vm.projectSelected, report: vm.projectReport, error: vm.featureError, git: vm.projectGitCommit, stories: vm.stories, storyError: vm.storyError } : 'no-vm'; }));
                 console.error('VISIBLE_STATE', (await page.locator('#app').innerText()).slice(-6500)); throw error;
@@ -177,7 +245,7 @@ async function main() {
             assert.deepEqual(errors, [], 'no runtime errors'); assert.equal(actions.some(action => /model-test|session-diagnostics-start/.test(action) || (process.env.WORKBENCH_ACCEPTANCE_FOCUS !== 'handoff' && action === 'thread-handoff-create')), false, 'no model calls, automatic handoff or MCP start');
             await page.close(); console.log('PASS loaded desktop/compact entry', width);
         }
-        if (!['collections', 'artifacts', 'handoff'].includes(process.env.WORKBENCH_ACCEPTANCE_FOCUS)) {
+        if (!['collections', 'artifacts', 'handoff', 'index'].includes(process.env.WORKBENCH_ACCEPTANCE_FOCUS)) {
             if (process.env.WORKBENCH_ACCEPTANCE_FOCUS === 'stories') {
                 const result = await api('session-index-search', { query: 'evidence needle', role: 'user' });
                 await api('session-collection-save', { name: '重启恢复专题', goal: '', references: result.results, revision: '' });

@@ -38,13 +38,30 @@
             <p class="feature-meta">{{ t('features.coverage', { scanned: indexResults.scanned, total: indexResults.candidates }) }}</p>
             <p v-if="!indexResults.complete" class="feature-hint">{{ t('features.partial') }}</p>
             <p v-if="!indexResults.results.length" class="feature-empty">{{ t('features.empty') }}</p>
-            <article v-for="result in indexResults.results" :key="result.session.key + result.nodeId" class="feature-record">
-                <header class="feature-record-heading"><h4>{{ result.session.title || result.session.sessionId }}</h4><span class="feature-source">{{ result.session.source }}</span></header>
-                <small class="feature-path" :title="result.session.cwd">{{ result.session.cwd }}</small>
-                <pre class="feature-excerpt">{{ result.snippet }}</pre>
-                <div class="feature-record-actions"><button type="button" class="btn-mini" @click="openIndexedMessage(result)">{{ t('features.source') }}</button><label class="evidence-select"><input type="checkbox" :checked="isEvidenceSelected(result)" @change="toggleEvidence(result)">{{ t('evidence.select') }}</label></div>
-                <details class="feature-disclosure"><summary>{{ t('features.context') }}</summary><pre>{{ result.before }}</pre><pre>{{ result.after }}</pre></details>
-            </article>
+            <template v-else>
+                <div class="feature-actions index-result-views" role="group" :aria-label="t('features.resultView')">
+                    <button type="button" class="btn-mini" :aria-pressed="indexResultView === 'messages'" @click="setIndexResultView('messages')">{{ t('features.byMessage') }}</button>
+                    <button type="button" class="btn-mini" :aria-pressed="indexResultView === 'sessions'" @click="setIndexResultView('sessions')">{{ t('features.bySession') }}</button>
+                </div>
+                <p v-if="indexResultView === 'sessions' && indexResults.truncated" class="feature-hint">{{ t('features.groupedTruncated') }}</p>
+                <component v-for="row in indexResultRows" :key="row.key" :is="indexResultView === 'sessions' ? 'details' : 'div'" :class="indexResultView === 'sessions' ? 'feature-disclosure index-result-group' : 'index-message-row'">
+                    <summary v-if="indexResultView === 'sessions'">
+                        <strong>{{ row.session.title || row.session.sessionId }}</strong>
+                        <span class="feature-source">{{ row.session.source }}</span>
+                        <span class="feature-meta">{{ t('features.returnedMatches', { count: row.hits.length }) }}</span>
+                        <span v-if="row.session.cwd" class="index-group-path" :title="row.session.cwd">{{ row.session.cwd }}</span>
+                    </summary>
+                    <article v-for="result in row.hits" :key="result.nodeId" class="feature-record">
+                        <template v-if="indexResultView === 'messages'">
+                            <header class="feature-record-heading"><h4>{{ result.session.title || result.session.sessionId }}</h4><span class="feature-source">{{ result.session.source }}</span></header>
+                            <small class="feature-path" :title="result.session.cwd">{{ result.session.cwd }}</small>
+                        </template>
+                        <pre class="feature-excerpt">{{ result.snippet }}</pre>
+                        <div class="feature-record-actions"><button type="button" class="btn-mini" @click="openIndexedMessage(result)">{{ t('features.source') }}</button><label class="evidence-select"><input type="checkbox" :checked="isEvidenceSelected(result)" @change="toggleEvidence(result)">{{ t('evidence.select') }}</label></div>
+                        <details class="feature-disclosure"><summary>{{ t('features.context') }}</summary><pre>{{ result.before }}</pre><pre>{{ result.after }}</pre></details>
+                    </article>
+                </component>
+            </template>
         </template>
     </div>
     <details class="feature-disclosure evidence-collections" :open="collectionsOpen" @toggle="toggleCollections($event)">

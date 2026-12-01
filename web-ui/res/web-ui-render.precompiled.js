@@ -1,5 +1,5 @@
 window.__CODEXMATE_WEB_UI_RENDER__ = (() => {
-const { toDisplayString: _toDisplayString, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, createTextVNode: _createTextVNode, createElementVNode: _createElementVNode, normalizeClass: _normalizeClass, withModifiers: _withModifiers, withKeys: _withKeys, renderList: _renderList, Fragment: _Fragment, vModelSelect: _vModelSelect, withDirectives: _withDirectives, vModelText: _vModelText, vModelCheckbox: _vModelCheckbox, vShow: _vShow, Teleport: _Teleport, createBlock: _createBlock, vModelDynamic: _vModelDynamic, normalizeStyle: _normalizeStyle, isMemoSame: _isMemoSame, withMemo: _withMemo, resolveComponent: _resolveComponent, createVNode: _createVNode } = Vue
+const { toDisplayString: _toDisplayString, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, createTextVNode: _createTextVNode, createElementVNode: _createElementVNode, normalizeClass: _normalizeClass, withModifiers: _withModifiers, withKeys: _withKeys, renderList: _renderList, Fragment: _Fragment, vModelSelect: _vModelSelect, withDirectives: _withDirectives, vModelText: _vModelText, vModelCheckbox: _vModelCheckbox, vShow: _vShow, Teleport: _Teleport, createBlock: _createBlock, vModelDynamic: _vModelDynamic, normalizeStyle: _normalizeStyle, resolveDynamicComponent: _resolveDynamicComponent, withCtx: _withCtx, isMemoSame: _isMemoSame, withMemo: _withMemo, resolveComponent: _resolveComponent, createVNode: _createVNode } = Vue
 
 return function render(_ctx, _cache) {
   const _component_session_message_actions = _resolveComponent("session-message-actions")
@@ -4883,43 +4883,96 @@ return function render(_ctx, _cache) {
                                       key: 1,
                                       class: "feature-empty"
                                     }, _toDisplayString(_ctx.t('features.empty')), 1 /* TEXT */))
-                                  : _createCommentVNode("v-if", true),
-                                (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.indexResults.results, (result) => {
-                                  return (_openBlock(), _createElementBlock("article", {
-                                    key: result.session.key + result.nodeId,
-                                    class: "feature-record"
-                                  }, [
-                                    _createElementVNode("header", { class: "feature-record-heading" }, [
-                                      _createElementVNode("h4", null, _toDisplayString(result.session.title || result.session.sessionId), 1 /* TEXT */),
-                                      _createElementVNode("span", { class: "feature-source" }, _toDisplayString(result.session.source), 1 /* TEXT */)
-                                    ]),
-                                    _createElementVNode("small", {
-                                      class: "feature-path",
-                                      title: result.session.cwd
-                                    }, _toDisplayString(result.session.cwd), 9 /* TEXT, PROPS */, ["title"]),
-                                    _createElementVNode("pre", { class: "feature-excerpt" }, _toDisplayString(result.snippet), 1 /* TEXT */),
-                                    _createElementVNode("div", { class: "feature-record-actions" }, [
-                                      _createElementVNode("button", {
-                                        type: "button",
-                                        class: "btn-mini",
-                                        onClick: $event => (_ctx.openIndexedMessage(result))
-                                      }, _toDisplayString(_ctx.t('features.source')), 9 /* TEXT, PROPS */, ["onClick"]),
-                                      _createElementVNode("label", { class: "evidence-select" }, [
-                                        _createElementVNode("input", {
-                                          type: "checkbox",
-                                          checked: _ctx.isEvidenceSelected(result),
-                                          onChange: $event => (_ctx.toggleEvidence(result))
-                                        }, null, 40 /* PROPS, NEED_HYDRATION */, ["checked", "onChange"]),
-                                        _createTextVNode(_toDisplayString(_ctx.t('evidence.select')), 1 /* TEXT */)
-                                      ])
-                                    ]),
-                                    _createElementVNode("details", { class: "feature-disclosure" }, [
-                                      _createElementVNode("summary", null, _toDisplayString(_ctx.t('features.context')), 1 /* TEXT */),
-                                      _createElementVNode("pre", null, _toDisplayString(result.before), 1 /* TEXT */),
-                                      _createElementVNode("pre", null, _toDisplayString(result.after), 1 /* TEXT */)
-                                    ])
-                                  ]))
-                                }), 128 /* KEYED_FRAGMENT */))
+                                  : (_openBlock(), _createElementBlock(_Fragment, { key: 2 }, [
+                                      _createElementVNode("div", {
+                                        class: "feature-actions index-result-views",
+                                        role: "group",
+                                        "aria-label": _ctx.t('features.resultView')
+                                      }, [
+                                        _createElementVNode("button", {
+                                          type: "button",
+                                          class: "btn-mini",
+                                          "aria-pressed": _ctx.indexResultView === 'messages',
+                                          onClick: $event => (_ctx.setIndexResultView('messages'))
+                                        }, _toDisplayString(_ctx.t('features.byMessage')), 9 /* TEXT, PROPS */, ["aria-pressed", "onClick"]),
+                                        _createElementVNode("button", {
+                                          type: "button",
+                                          class: "btn-mini",
+                                          "aria-pressed": _ctx.indexResultView === 'sessions',
+                                          onClick: $event => (_ctx.setIndexResultView('sessions'))
+                                        }, _toDisplayString(_ctx.t('features.bySession')), 9 /* TEXT, PROPS */, ["aria-pressed", "onClick"])
+                                      ], 8 /* PROPS */, ["aria-label"]),
+                                      (_ctx.indexResultView === 'sessions' && _ctx.indexResults.truncated)
+                                        ? (_openBlock(), _createElementBlock("p", {
+                                            key: 0,
+                                            class: "feature-hint"
+                                          }, _toDisplayString(_ctx.t('features.groupedTruncated')), 1 /* TEXT */))
+                                        : _createCommentVNode("v-if", true),
+                                      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.indexResultRows, (row) => {
+                                        return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.indexResultView === 'sessions' ? 'details' : 'div'), {
+                                          key: row.key,
+                                          class: _normalizeClass(_ctx.indexResultView === 'sessions' ? 'feature-disclosure index-result-group' : 'index-message-row')
+                                        }, {
+                                          default: _withCtx(() => [
+                                            (_ctx.indexResultView === 'sessions')
+                                              ? (_openBlock(), _createElementBlock("summary", { key: 0 }, [
+                                                  _createElementVNode("strong", null, _toDisplayString(row.session.title || row.session.sessionId), 1 /* TEXT */),
+                                                  _createElementVNode("span", { class: "feature-source" }, _toDisplayString(row.session.source), 1 /* TEXT */),
+                                                  _createElementVNode("span", { class: "feature-meta" }, _toDisplayString(_ctx.t('features.returnedMatches', { count: row.hits.length })), 1 /* TEXT */),
+                                                  (row.session.cwd)
+                                                    ? (_openBlock(), _createElementBlock("span", {
+                                                        key: 0,
+                                                        class: "index-group-path",
+                                                        title: row.session.cwd
+                                                      }, _toDisplayString(row.session.cwd), 9 /* TEXT, PROPS */, ["title"]))
+                                                    : _createCommentVNode("v-if", true)
+                                                ]))
+                                              : _createCommentVNode("v-if", true),
+                                            (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(row.hits, (result) => {
+                                              return (_openBlock(), _createElementBlock("article", {
+                                                key: result.nodeId,
+                                                class: "feature-record"
+                                              }, [
+                                                (_ctx.indexResultView === 'messages')
+                                                  ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
+                                                      _createElementVNode("header", { class: "feature-record-heading" }, [
+                                                        _createElementVNode("h4", null, _toDisplayString(result.session.title || result.session.sessionId), 1 /* TEXT */),
+                                                        _createElementVNode("span", { class: "feature-source" }, _toDisplayString(result.session.source), 1 /* TEXT */)
+                                                      ]),
+                                                      _createElementVNode("small", {
+                                                        class: "feature-path",
+                                                        title: result.session.cwd
+                                                      }, _toDisplayString(result.session.cwd), 9 /* TEXT, PROPS */, ["title"])
+                                                    ], 64 /* STABLE_FRAGMENT */))
+                                                  : _createCommentVNode("v-if", true),
+                                                _createElementVNode("pre", { class: "feature-excerpt" }, _toDisplayString(result.snippet), 1 /* TEXT */),
+                                                _createElementVNode("div", { class: "feature-record-actions" }, [
+                                                  _createElementVNode("button", {
+                                                    type: "button",
+                                                    class: "btn-mini",
+                                                    onClick: $event => (_ctx.openIndexedMessage(result))
+                                                  }, _toDisplayString(_ctx.t('features.source')), 9 /* TEXT, PROPS */, ["onClick"]),
+                                                  _createElementVNode("label", { class: "evidence-select" }, [
+                                                    _createElementVNode("input", {
+                                                      type: "checkbox",
+                                                      checked: _ctx.isEvidenceSelected(result),
+                                                      onChange: $event => (_ctx.toggleEvidence(result))
+                                                    }, null, 40 /* PROPS, NEED_HYDRATION */, ["checked", "onChange"]),
+                                                    _createTextVNode(_toDisplayString(_ctx.t('evidence.select')), 1 /* TEXT */)
+                                                  ])
+                                                ]),
+                                                _createElementVNode("details", { class: "feature-disclosure" }, [
+                                                  _createElementVNode("summary", null, _toDisplayString(_ctx.t('features.context')), 1 /* TEXT */),
+                                                  _createElementVNode("pre", null, _toDisplayString(result.before), 1 /* TEXT */),
+                                                  _createElementVNode("pre", null, _toDisplayString(result.after), 1 /* TEXT */)
+                                                ])
+                                              ]))
+                                            }), 128 /* KEYED_FRAGMENT */))
+                                          ]),
+                                          _: 2 /* DYNAMIC */
+                                        }, 1032 /* PROPS, DYNAMIC_SLOTS */, ["class"]))
+                                      }), 128 /* KEYED_FRAGMENT */))
+                                    ], 64 /* STABLE_FRAGMENT */))
                               ], 64 /* STABLE_FRAGMENT */))
                             : _createCommentVNode("v-if", true)
                         ]))

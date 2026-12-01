@@ -3,6 +3,11 @@ import { sessionEvidenceMixin } from './session-evidence.mjs';
 import { usagePricingMixin } from './usage-pricing.mjs';
 import { sessionGitMixin } from './session-git.mjs';
 import { contextWindowReference } from '../logic.context-window.mjs';
+const INDEX_RESULT_VIEW_KEY = 'codexmateSessionIndexResultView';
+function readIndexResultView() {
+    try { return globalThis.localStorage?.getItem(INDEX_RESULT_VIEW_KEY) === 'sessions' ? 'sessions' : 'messages'; }
+    catch (_) { return 'messages'; }
+}
 const SessionMessageActions = {
     props: { message: { type: Object, required: true } },
     render() {
@@ -29,10 +34,23 @@ export const sessionFeaturesMixin = {
         return { featureView: '', featureBusy: false, featureError: '', bookmarks: [], bookmarkRevision: '',
             bookmarkQuery: '', bookmarkTag: '', bookmarkProject: '', bookmarkEditor: null,
             selectedContextIds: [], featureFocus: null, featureRequestSeq: 0,
-            indexReport: null, indexResults: null, indexQuery: '', indexTimer: null, handoffDraftEvidence: [], handoffUnverified: [], projectReport: null, projectSelected: '', projectAlias: '', projectPrompt: null, contextWindowInput: '', contextSelectedModel: '', contextFeatureSettings: null, contextSettingsRevision: '', diagnosticsReport: null, diagnosticsMarkdown: '', diagnosticsRemote: false,
+            indexReport: null, indexResults: null, indexQuery: '', indexTimer: null, indexResultView: readIndexResultView(), handoffDraftEvidence: [], handoffUnverified: [], projectReport: null, projectSelected: '', projectAlias: '', projectPrompt: null, contextWindowInput: '', contextSelectedModel: '', contextFeatureSettings: null, contextSettingsRevision: '', diagnosticsReport: null, diagnosticsMarkdown: '', diagnosticsRemote: false,
             diagnosticsTargets: [], diagnosticsSelected: [], diagnosticsTimer: null };
     },
     computed: {
+        indexResultRows() {
+            const hits = this.indexResults?.results || [];
+            if (this.indexResultView === 'messages') {
+                return hits.map(hit => ({ key: `message:${hit.session.key}:${hit.nodeId}`, session: hit.session, hits: [hit] }));
+            }
+            const sessions = new Map();
+            for (const hit of hits) {
+                const key = `session:${hit.session.key}`;
+                if (!sessions.has(key)) sessions.set(key, { key, session: hit.session, hits: [] });
+                sessions.get(key).hits.push(hit);
+            }
+            return [...sessions.values()];
+        },
         indexCatalogTime() {
             const timestamp = this.indexReport?.updatedAt;
             const parsed = typeof timestamp === 'string' ? Date.parse(timestamp) : NaN;
@@ -161,6 +179,12 @@ export const sessionFeaturesMixin = {
         async cancelSessionIndex() {
             try { await this.featureCall('session-index-cancel'); await this.pollSessionIndex(); }
             catch (error) { this.featureError = this.featureErrorText(error); }
+        },
+        setIndexResultView(view) {
+            if (view !== 'messages' && view !== 'sessions') return;
+            this.indexResultView = view;
+            try { globalThis.localStorage?.setItem(INDEX_RESULT_VIEW_KEY, view); }
+            catch (_) { /* Keep the view usable when browser storage is disabled. */ }
         },
         async searchSessionIndex() {
             if (this.featureBusy) return;
