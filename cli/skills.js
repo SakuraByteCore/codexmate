@@ -30,6 +30,9 @@ const MAX_UPLOAD_SIZE = 200 * 1024 * 1024;
 const MAX_SKILLS_ZIP_UPLOAD_SIZE = 20 * 1024 * 1024;
 const MAX_SKILLS_ZIP_ENTRY_COUNT = 2000;
 const MAX_SKILLS_ZIP_UNCOMPRESSED_BYTES = 512 * 1024 * 1024;
+const SKILLS_BACKUP_FORMAT = 'codexmate-skills-backup';
+const SKILLS_BACKUP_MANIFEST = `${SKILLS_BACKUP_FORMAT}.json`;
+const MAX_SKILLS_BACKUP_MANIFEST_BYTES = 2 * 1024 * 1024;
 
 function getCodexSkillsDir() {
     const joinPath = (basePath, ...segments) => {
@@ -753,6 +756,83 @@ function resolveSkillNameFromImportedDirectory(skillDir, extractionRoot, fallbac
     return normalizeCodexSkillName(candidate);
 }
 
+function readSkillsBackupEntries(extractionRoot) {
+    const topLevel = fs.readdirSync(extractionRoot, { withFileTypes: true });
+    if (!topLevel.some((entry) => entry.name === SKILLS_BACKUP_MANIFEST && entry.isFile())) return null;
+    const manifestPath = path.join(extractionRoot, SKILLS_BACKUP_MANIFEST);
+    if (fs.statSync(manifestPath).size > MAX_SKILLS_BACKUP_MANIFEST_BYTES) return null;
+    let manifest;
+    try {
+        manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    } catch (error) {
+        if (error instanceof SyntaxError) return null;
+        throw error;
+    }
+    if (manifest?.format !== SKILLS_BACKUP_FORMAT || manifest.version !== 1
+        || !Array.isArray(manifest.skills) || !manifest.skills.length) return null;
+
+    const directories = new Set(topLevel.filter((entry) => entry.isDirectory()).map((entry) => entry.name));
+    const names = new Set();
+    for (const item of manifest.skills) {
+        const { name } = normalizeCodexSkillName(item?.name);
+        if (!name || name !== item.name || names.has(name) || !directories.has(name)
+            || typeof item.hasSkillFile !== 'boolean') return null;
+        const sourcePath = path.join(extractionRoot, name);
+        if (path.relative(extractionRoot, sourcePath) !== name) return null;
+        const entries = fs.readdirSync(sourcePath, { withFileTypes: true });
+        // v1 export copies regular contents, never archived links. Validate before touching the target.
+        const pending = entries.map((entry) => ({ entry, parent: sourcePath }));
+        while (pending.length) {
+            const { entry, parent } = pending.pop();
+            if (entry.isFile()) continue;
+            if (!entry.isDirectory()) return null;
+            const directory = path.join(parent, entry.name);
+            for (const child of fs.readdirSync(directory, { withFileTypes: true })) {
+                pending.push({ entry: child, parent: directory });
+            }
+        }
+        names.add(name);
+    }
+    return names;
+}
+
+function restoreSkillsBackup(extractionRoot, target, targetRoot) {
+    const names = readSkillsBackupEntries(extractionRoot);
+    if (!names) return { error: '不是有效的 v1 Skills 备份', backupError: 'invalid' };
+    if (isPathInside(targetRoot, extractionRoot)) return { error: '目标路径不能位于备份解压目录内' };
+
+    const imported = [];
+    const skipped = [];
+    const failed = [];
+    ensureDir(targetRoot);
+    for (const name of names) {
+        const destination = path.join(targetRoot, name);
+        let created = false;
+        try {
+            // Reserve the name without replacing an existing directory, file or symlink.
+            fs.mkdirSync(destination, { mode: 0o700 });
+            created = true;
+            copyDirRecursive(path.join(extractionRoot, name), destination, { dereferenceSymlinks: false });
+            imported.push({ name, path: destination });
+        } catch (error) {
+            if (!created && error.code === 'EEXIST') {
+                skipped.push({ name });
+                continue;
+            }
+            let message = error.message;
+            if (created) {
+                try {
+                    removeDirectoryRecursive(destination);
+                } catch (cleanupError) {
+                    message += `；清理未完成：${cleanupError.message}`;
+                }
+            }
+            failed.push({ name, error: message });
+        }
+    }
+    return { success: failed.length === 0, imported, skipped, failed, targetApp: target.app, targetLabel: target.label, root: targetRoot };
+}
+
 async function importSkillsFromZipFile(zipPath, options = {}) {
     const getPathApi = (basePath) => {
         const base = typeof basePath === 'string' ? basePath.trim() : '';
@@ -776,12 +856,16 @@ async function importSkillsFromZipFile(zipPath, options = {}) {
         }
         targetRoot = resolveCopyTargetRoot(target.dir);
         const targetPathApi = getPathApi(targetRoot);
+        if (options.restoreBackup === true && fs.statSync(zipPath).size > MAX_SKILLS_ZIP_UPLOAD_SIZE) {
+            return { error: '备份文件过大（>20MB）', backupError: 'tooLarge' };
+        }
         await inspectZipArchiveLimits(zipPath, {
             maxEntryCount: MAX_SKILLS_ZIP_ENTRY_COUNT,
             maxUncompressedBytes: MAX_SKILLS_ZIP_UNCOMPRESSED_BYTES
         });
 
         await extractUploadZip(zipPath, extractionRoot);
+        if (options.restoreBackup === true) return restoreSkillsBackup(extractionRoot, target, targetRoot);
         const discovery = collectSkillDirectoriesFromRoot(extractionRoot, MAX_SKILLS_ZIP_ENTRY_COUNT);
         const discoveredDirs = discovery.results;
         if (discoveredDirs.length === 0) {
@@ -951,7 +1035,7 @@ async function exportSkills(params = {}) {
     const exported = [];
     const failed = [];
     const manifest = {
-        format: 'codexmate-skills-backup',
+        format: SKILLS_BACKUP_FORMAT,
         version: 1,
         createdAt: new Date().toISOString(),
         targetApp: target.app,
@@ -980,6 +1064,7 @@ async function exportSkills(params = {}) {
                 continue;
             }
 
+            const targetPath = path.join(stagingRoot, normalizedName.name);
             try {
                 const lstat = fs.lstatSync(sourcePath);
                 if (!lstat.isDirectory() && !lstat.isSymbolicLink()) {
@@ -992,7 +1077,6 @@ async function exportSkills(params = {}) {
                     failed.push({ name: normalizedName.name, error: '来源 skill 无法读取' });
                     continue;
                 }
-                const targetPath = path.join(stagingRoot, normalizedName.name);
                 const visitedRealPaths = new Set([sourceDirForCopy]);
                 copyDirRecursive(sourceDirForCopy, targetPath, {
                     dereferenceSymlinks: true,
@@ -1009,6 +1093,7 @@ async function exportSkills(params = {}) {
                     hasSkillFile: fs.existsSync(path.join(targetPath, 'SKILL.md'))
                 });
             } catch (e) {
+                if (includeAll) fs.rmSync(targetPath, { recursive: true, force: true });
                 failed.push({
                     name: normalizedName.name,
                     error: e && e.message ? e.message : '导出失败'
@@ -1038,9 +1123,22 @@ async function exportSkills(params = {}) {
             } catch (_) {}
         }
         if (includeAll) {
-            fs.writeFileSync(path.join(stagingRoot, 'codexmate-skills-backup.json'), JSON.stringify(manifest, null, 2), 'utf8');
+            fs.writeFileSync(path.join(stagingRoot, SKILLS_BACKUP_MANIFEST), JSON.stringify(manifest, null, 2), 'utf8');
         }
         await zipLib.archiveFolder(stagingRoot, zipFilePath);
+        let restoreWarning = '';
+        if (includeAll) {
+            try {
+                if (fs.statSync(zipFilePath).size > MAX_SKILLS_ZIP_UPLOAD_SIZE
+                    || fs.statSync(path.join(stagingRoot, SKILLS_BACKUP_MANIFEST)).size > MAX_SKILLS_BACKUP_MANIFEST_BYTES) {
+                    restoreWarning = '备份超过网页导入限制';
+                } else {
+                    await inspectZipArchiveLimits(zipFilePath);
+                }
+            } catch (error) {
+                restoreWarning = error.message;
+            }
+        }
         const artifact = registerDownloadArtifact(zipFilePath, {
             fileName: zipFileName,
             deleteAfterDownload: true
@@ -1055,7 +1153,8 @@ async function exportSkills(params = {}) {
             targetApp: target.app,
             targetLabel: target.label,
             root: target.dir,
-            backup: includeAll ? manifest : null
+            backup: includeAll ? manifest : null,
+            ...(restoreWarning ? { restoreWarning } : {})
         };
     } catch (e) {
         return {

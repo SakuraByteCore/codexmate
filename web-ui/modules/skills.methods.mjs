@@ -7,6 +7,46 @@ function showUnsupportedSkillsTargetMessage(vm, app) {
     vm.showMessage(`不支持的 Skills 安装目标：${String(app)}`, 'error');
 }
 
+const MAX_SKILLS_ZIP_SIZE = 20 * 1024 * 1024;
+
+async function restoreSkillsFromBackup(event) {
+    const input = event.target;
+    const file = input.files?.[0];
+    const targetApp = input.dataset.targetApp;
+    delete input.dataset.targetApp;
+    input.value = '';
+    if (!file) return;
+    if (targetApp !== this.skillsTargetApp) {
+        this.showMessage(this.t('market.backup.targetChanged'), 'error');
+        return;
+    }
+    if (this.loading || this.initError || this.skillsMarketBusy) return;
+    if (file.size > MAX_SKILLS_ZIP_SIZE) {
+        this.showMessage(this.t('market.backup.tooLarge'), 'error');
+        return;
+    }
+    this.skillsZipImporting = true;
+    let refresh = false;
+    try {
+        const result = await this.uploadSkillsZipStream(file, { targetApp, restoreBackup: true });
+        if (result.error || !Array.isArray(result.imported) || !Array.isArray(result.skipped) || !Array.isArray(result.failed)) {
+            const key = result.backupError === 'invalid' ? 'invalid'
+                : result.backupError === 'tooLarge' ? 'tooLarge' : 'importFailed';
+            this.showMessage(this.t(`market.backup.${key}`), 'error');
+            return;
+        }
+        const counts = { restored: result.imported.length, skipped: result.skipped.length, failed: result.failed.length };
+        this.showMessage(this.t('market.backup.result', counts), counts.failed ? 'error' : counts.skipped ? 'info' : 'success');
+        refresh = counts.restored > 0 || counts.failed > 0;
+        if (refresh) await this.refreshSkillsList({ silent: true });
+    } catch (error) {
+        this.showMessage(this.t('market.backup.importFailed'), 'error');
+    } finally {
+        this.skillsZipImporting = false;
+        if (refresh) await this.scanImportableSkills({ silent: true });
+    }
+}
+
 export function createSkillsMethods({ api }) {
     return {
         normalizeSkillsTargetApp(app) {
@@ -24,6 +64,8 @@ export function createSkillsMethods({ api }) {
             this.skillsMarketSelectedNames = [];
             this.skillsKeyword = '';
             this.skillsStatusFilter = 'all';
+            const backupInput = this.$refs?.skillsBackupImportInput;
+            if (backupInput) delete backupInput.dataset.targetApp;
             this.skillsRootPath = '';
             this.skillsList = [];
             this.skillsImportList = [];
@@ -299,15 +341,19 @@ export function createSkillsMethods({ api }) {
             }
         },
 
-        triggerSkillsZipImport() {
-            const input = this.$refs.skillsZipImportInput;
+        triggerSkillsZipImport(mode) {
+            const isBackup = mode === 'backup';
+            if (isBackup && (this.loading || this.initError || this.skillsMarketBusy)) return;
+            const input = isBackup ? this.$refs.skillsBackupImportInput : this.$refs.skillsZipImportInput;
             if (input) {
                 input.value = '';
+                if (isBackup) input.dataset.targetApp = this.skillsTargetApp;
                 input.click();
             }
         },
 
-        handleSkillsZipImportChange(event) {
+        handleSkillsZipImportChange(event, mode) {
+            if (mode === 'backup') return restoreSkillsFromBackup.call(this, event);
             const file = event && event.target && event.target.files ? event.target.files[0] : null;
             if (file) {
                 void this.importSkillsFromZipFile(file);
@@ -321,11 +367,12 @@ export function createSkillsMethods({ api }) {
             }
         },
 
-        async uploadSkillsZipStream(file) {
+        async uploadSkillsZipStream(file, { targetApp = this.skillsTargetApp, restoreBackup = false } = {}) {
             const fileName = (file && typeof file.name === 'string' && file.name.trim())
                 ? file.name.trim()
-                : `${this.skillsTargetApp}-skills.zip`;
-            const response = await fetch(`/api/import-skills-zip?targetApp=${encodeURIComponent(this.skillsTargetApp)}`, {
+                : `${targetApp}-skills.zip`;
+            const mode = restoreBackup ? '&mode=backup' : '';
+            const response = await fetch(`/api/import-skills-zip?targetApp=${encodeURIComponent(targetApp)}${mode}`, {
                 method: 'POST',
                 headers: authorizationHeaders({
                     'x-codexmate-file-name': encodeURIComponent(fileName)
@@ -350,8 +397,7 @@ export function createSkillsMethods({ api }) {
 
         async importSkillsFromZipFile(file) {
             if (this.skillsDeleting || this.skillsScanningImports || this.skillsZipImporting || this.skillsImporting || this.skillsExporting || this.skillsBackingUp) return;
-            const maxSize = 20 * 1024 * 1024;
-            if (file.size > maxSize) {
+            if (file.size > MAX_SKILLS_ZIP_SIZE) {
                 this.showMessage('ZIP 文件过大，限制 20MB', 'error');
                 this.resetSkillsZipImportInput();
                 return;
@@ -441,12 +487,8 @@ export function createSkillsMethods({ api }) {
             this.skillsBackingUp = true;
             try {
                 const res = await api('backup-skills', { targetApp: this.skillsTargetApp });
-                if (res && res.error) {
-                    this.showMessage(res.error, 'error');
-                    return;
-                }
-                if (!res || !res.fileName) {
-                    this.showMessage('备份失败：未生成压缩包', 'error');
+                if (res?.error || !res?.fileName) {
+                    this.showMessage(this.t('market.backup.exportFailed'), 'error');
                     return;
                 }
                 const link = document.createElement('a');
@@ -456,9 +498,12 @@ export function createSkillsMethods({ api }) {
                 link.click();
                 document.body.removeChild(link);
                 const count = Array.isArray(res.exported) ? res.exported.length : 0;
-                this.showMessage(`已备份 ${this.skillsTargetLabel} 的 ${count} 个 skill`, 'success');
+                const failed = Array.isArray(res.failed) ? res.failed.length : 0;
+                const summary = this.t(failed ? 'market.backup.exportPartial' : 'market.backup.exportResult', { count, failed });
+                const message = res.restoreWarning ? `${summary} ${this.t('market.backup.exportLimited')}` : summary;
+                this.showMessage(message, failed || res.restoreWarning ? 'error' : 'success');
             } catch (e) {
-                this.showMessage('备份 skill 失败', 'error');
+                this.showMessage(this.t('market.backup.exportFailed'), 'error');
             } finally {
                 this.skillsBackingUp = false;
             }
