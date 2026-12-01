@@ -116,7 +116,18 @@
 .feature-disclosure > summary { width: fit-content; max-width: 100%; min-height: 44px; display: list-item; align-content: center; cursor: pointer; color: var(--color-text-secondary); font-size: var(--font-size-secondary); overflow-wrap: anywhere; }
 .feature-disclosure[open] > summary { color: var(--color-text-primary); }
 .feature-record { padding: var(--spacing-md) 0; overflow-wrap: anywhere; min-width: 0; }
-.feature-record + .feature-record { border-top: 1px solid var(--color-border-soft); }
+.feature-record + .feature-record, .index-message-row + .index-message-row { border-top: 1px solid var(--color-border-soft); }
+.index-result-views { margin-bottom: var(--spacing-sm); }
+.index-result-views button { min-width: 44px; }
+.session-features .index-result-views button[aria-pressed="true"] {
+    background: var(--color-brand-light);
+    color: var(--color-brand-dark);
+}
+.index-result-group > summary { width: auto; }
+.index-result-group > summary .feature-source,
+.index-result-group > summary .feature-meta { display: inline; margin-inline-start: var(--spacing-xs); }
+.index-group-path { display: block; color: var(--color-text-muted); }
+.index-result-group > .feature-record { margin-inline-start: var(--spacing-md); }
 .feature-record-heading { margin-bottom: 8px; }
 .feature-record-heading h4 { min-width: 0; overflow-wrap: anywhere; }
 .feature-record pre, .feature-focus pre, .feature-code { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 240px; overflow: auto; line-height: 1.6; }
