@@ -561,6 +561,8 @@ const ja = Object.freeze({
     'prompts.editor.preview': 'プレビュー',
     'prompts.editor.previewUnavailable': 'プレビュー用コンポーネント（marked / DOMPurify）が読み込まれていません。ページを再読み込みしてください',
     'prompts.editor.previewEmpty': 'プレビューする内容がありません',
+    'prompts.editor.outline': 'ドキュメントの目次',
+    'prompts.editor.outlineEmpty': '見出しがありません',
     'prompts.editor.changeAxis': '変更ナビゲーション軸',
     'prompts.editor.changeAxisTick': '{line} 行目（+{added} / -{removed}）',
     'prompts.tokenCount.hint': '約 {count} トークン',

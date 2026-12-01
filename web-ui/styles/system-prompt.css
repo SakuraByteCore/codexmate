@@ -1,14 +1,13 @@
 .sys-prompt-controls {
-    display: flex;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    align-items: start;
     gap: 8px;
-    flex-wrap: wrap;
     margin: 8px 0 4px;
 }
 
 .sys-prompt-control-group {
     display: flex;
-    flex: 1 1 180px;
     min-width: 0;
     flex-direction: column;
     gap: 4px;
@@ -21,4 +20,10 @@
 
 .sys-prompt-select {
     min-width: 0;
+}
+
+@media (max-width: 767.98px) {
+    .sys-prompt-controls {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }

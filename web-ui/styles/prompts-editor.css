@@ -72,41 +72,61 @@
     display: none;
 }
 
-.prompts-split-collapse-btn {
-    position: absolute;
-    top: 10px;
-    left: calc(50% - 13px);
-    z-index: 5;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border: 1px solid var(--color-border-soft);
-    border-radius: var(--radius-sm);
-    background: rgba(255, 255, 255, 0.95);
+.prompts-editor-group--reading .btn-mini:is([aria-expanded="true"], [aria-pressed="true"]) {
+    color: var(--color-brand-dark);
+    background: var(--color-brand-light);
+}
+
+.prompts-outline {
+    display: none;
+    min-width: 0;
+    min-height: 0;
+    padding: 12px 8px;
+    overflow: auto;
+    background: var(--color-surface-alt);
+    border-inline-end: 1px solid var(--color-border-soft);
+}
+
+.prompts-outline-title {
+    padding: 4px 8px;
     color: var(--color-text-secondary);
+    font-size: var(--font-size-caption);
+    font-weight: var(--font-weight-secondary);
+}
+
+.prompts-outline-item {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 4px 8px;
+    padding-inline-start: calc(8px + 8px * var(--outline-depth));
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: var(--color-text-secondary);
+    background: transparent;
+    font: inherit;
+    font-size: var(--font-size-caption);
+    text-align: start;
+    overflow-wrap: anywhere;
     cursor: pointer;
 }
 
-.prompts-split-collapse-btn:hover {
+.prompts-outline-item:hover,
+.prompts-outline-item:focus-visible {
+    background: var(--color-brand-light);
     color: var(--color-text-primary);
 }
 
-.prompts-split-collapse-icon {
-    display: block;
-    width: 14px;
-    height: 14px;
-}
+@media (min-width: 768px) {
+    .prompts-editor-frame--outline {
+        display: grid;
+        grid-template-columns: clamp(128px, 16vw, 208px) minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+    }
 
-.prompts-split-collapse-btn--collapsed {
-    left: auto;
-    right: 8px;
-}
-
-.prompts-split-collapse-btn--collapsed .prompts-split-collapse-icon {
-    transform: rotate(180deg);
+    .prompts-editor-frame--outline .prompts-outline {
+        display: block;
+    }
 }
 
 .prompts-edit-pane {
@@ -320,11 +340,13 @@
     }
 
     .prompts-editor-frame--split.prompts-editor-frame--mobile-preview .prompts-preview-pane {
+        display: block;
+        border-left: 0;
         height: auto;
         min-height: 75vh;
     }
 
-    .prompts-split-collapse-btn {
+    .prompts-editor-group--reading {
         display: none;
     }
 
@@ -378,4 +400,82 @@
     max-height: 320px;
     overflow: auto;
     margin-block: 8px;
+}
+
+/* Keep the shared panel top offset and sub-tab sizing; only style their contents. */
+.prompts-file-badge {
+    margin-inline-start: 6px;
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-alt);
+    color: inherit;
+    font-size: var(--font-size-caption);
+}
+
+.prompts-target-card,
+#panel-prompts .prompts-editor {
+    border: 1px solid var(--color-border-soft);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-card);
+}
+
+.prompts-target-card {
+    padding: 12px 16px;
+}
+
+#panel-prompts .prompts-editor > :not(.form-group) {
+    margin-inline: 12px;
+}
+
+#panel-prompts .prompts-editor-toolbar {
+    padding-block: 8px;
+    border-bottom: 1px solid var(--color-border-soft);
+}
+
+#panel-prompts .prompts-editor > .form-group {
+    margin: 0;
+}
+
+#panel-prompts .prompts-editor-frame {
+    border: 0;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+#panel-prompts .prompts-editor-frame:focus-within {
+    outline: 1px solid var(--color-brand);
+    outline-offset: -1px;
+}
+
+#panel-prompts .prompts-md-toolbar {
+    margin: 0 12px;
+}
+
+#panel-prompts .prompts-context-hint {
+    margin-inline: 12px;
+}
+
+@media (max-width: 980px) {
+    #panel-prompts .prompts-editor-toolbar {
+        flex-wrap: wrap;
+    }
+
+    #panel-prompts .prompts-path-summary-wrap {
+        flex-basis: 100%;
+    }
+
+    #panel-prompts .prompts-editor-actions {
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 540px) {
+    .prompts-target-card .project-path-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #panel-prompts .prompts-editor-group--edit .btn-mini {
+        display: inline-flex;
+    }
 }

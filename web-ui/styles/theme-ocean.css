@@ -139,13 +139,6 @@
 [data-theme="ocean"] .lang-fab .lang-switch:hover .lang-switch-track {
     border-color:rgba(59, 98, 246, 0.7);
 }
-[data-theme="ocean"] .side-rail-lang {
-    background-image:linear-gradient(180deg, rgba(233, 243, 252, 0), rgba(233, 243, 252, 0.94) 28%);
-    border-top:1px solid rgba(159, 195, 232, 0.08);
-}
-[data-theme="ocean"] .side-rail-lang .lang-choice {
-    background-color:rgba(243, 249, 254, 0.9);
-}
 [data-theme="ocean"] .lang-switch-track {
     border:1px solid rgba(198, 220, 242, 0.38);
     background-color:rgba(243, 249, 254, 0.78);
@@ -216,13 +209,6 @@
     box-shadow:0 10px 28px rgba(12, 36, 70, 0.12);
 }
 [data-theme="ocean"] .language-settings-link:hover {
-    border-color:rgba(59, 98, 246, 0.58);
-}
-[data-theme="ocean"] .side-announcement-button {
-    border:1px solid rgba(198, 220, 242, 0.28);
-    background-color:rgba(243, 249, 254, 0.92);
-}
-[data-theme="ocean"] .side-announcement-button:hover {
     border-color:rgba(59, 98, 246, 0.58);
 }
 [data-theme="ocean"] .lang-toggle-btn.active {
