@@ -67,11 +67,16 @@ export function createStartupClaudeMethods(options = {}) {
                     this.currentModels = statusRes.currentModels && typeof statusRes.currentModels === 'object'
                         ? { ...statusRes.currentModels }
                         : {};
-                    const dictModelForCurrent = this.currentProvider
-                        && typeof this.currentModels[this.currentProvider] === 'string'
-                        ? this.currentModels[this.currentProvider].trim()
-                        : '';
-                    this.currentModel = dictModelForCurrent || statusRes.model;
+                    // config.toml is the active selection; the dictionary only remembers choices when switching providers.
+                    const configuredModel = typeof statusRes.model === 'string' ? statusRes.model.trim() : '';
+                    this.currentModel = configuredModel === '未设置' ? '' : configuredModel;
+                    if (this.currentProvider && this.currentProvider !== '未设置') {
+                        if (this.currentModel) {
+                            this.currentModels[this.currentProvider] = this.currentModel;
+                        } else {
+                            delete this.currentModels[this.currentProvider];
+                        }
+                    }
                     try {
                         const installRes = await withRequestDeadline(signal => api('install-status', {}, { signal }), { timeoutMs: Math.max(0, Math.min(1200, timeLeftMs())) });
                         if (installRes && !installRes.error) {
