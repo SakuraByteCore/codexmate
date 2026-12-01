@@ -594,90 +594,120 @@ return function render(_ctx, _cache) {
                 ])
               ])
             ]),
-            _createElementVNode("div", { class: "side-rail-lang" }, [
-              _createElementVNode("div", { class: "side-rail-lang-actions" }, [
-                _createElementVNode("div", { class: "side-language-menu" }, [
-                  _createElementVNode("button", {
-                    type: "button",
-                    class: "language-settings-link",
-                    "aria-label": _ctx.t('settings.language.sideLabel', { language: _ctx.currentLanguageLabel() }),
-                    "aria-expanded": _ctx.languageMenuOpen ? 'true' : 'false',
-                    "aria-haspopup": "menu",
-                    onClick: _ctx.toggleLanguageMenu,
-                    onKeydown: _withKeys(_withModifiers(_ctx.closeLanguageMenu, ["prevent"]), ["esc"])
-                  }, [
-                    _createTextVNode(_toDisplayString(_ctx.currentLanguageLabel()) + " ", 1 /* TEXT */),
-                    (_openBlock(), _createElementBlock("svg", {
-                      viewBox: "0 0 16 16",
-                      fill: "none",
-                      stroke: "currentColor",
-                      "stroke-width": "1.8",
-                      "stroke-linecap": "round",
-                      "stroke-linejoin": "round",
-                      "aria-hidden": "true"
-                    }, [
-                      _createElementVNode("path", { d: "M4 6l4 4 4-4" })
-                    ]))
-                  ], 40 /* PROPS, NEED_HYDRATION */, ["aria-label", "aria-expanded", "onClick", "onKeydown"]),
-                  (_ctx.languageMenuOpen)
-                    ? (_openBlock(), _createElementBlock("div", {
-                        key: 0,
-                        class: "side-language-dropdown",
-                        role: "menu",
-                        onFocusout: _ctx.handleLanguageMenuFocusOut
-                      }, [
-                        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.languageOptions(), (option) => {
-                          return (_openBlock(), _createElementBlock("button", {
-                            key: option.code,
-                            type: "button",
-                            class: _normalizeClass(["side-language-option", { active: option.code === _ctx.lang }]),
-                            role: "menuitemradio",
-                            "aria-checked": option.code === _ctx.lang ? 'true' : 'false',
-                            onClick: $event => (_ctx.selectLanguage(option.code))
-                          }, [
-                            _createElementVNode("span", null, _toDisplayString(option.nativeName), 1 /* TEXT */),
-                            _createElementVNode("small", null, _toDisplayString(option.englishName), 1 /* TEXT */),
-                            (option.code === _ctx.lang)
-                              ? (_openBlock(), _createElementBlock("svg", {
-                                  key: 0,
-                                  viewBox: "0 0 16 16",
-                                  fill: "none",
-                                  stroke: "currentColor",
-                                  "stroke-width": "2",
-                                  "stroke-linecap": "round",
-                                  "stroke-linejoin": "round",
-                                  "aria-hidden": "true"
-                                }, [
-                                  _createElementVNode("path", { d: "M3.5 8.5l3 3 6-7" })
-                                ]))
-                              : _createCommentVNode("v-if", true)
-                          ], 10 /* CLASS, PROPS */, ["aria-checked", "onClick"]))
-                        }), 128 /* KEYED_FRAGMENT */))
-                      ], 40 /* PROPS, NEED_HYDRATION */, ["onFocusout"]))
-                    : _createCommentVNode("v-if", true)
-                ]),
+            _createElementVNode("div", { class: "side-rail-footer" }, [
+              _createElementVNode("button", {
+                type: "button",
+                class: "side-rail-action side-announcement-button",
+                onClick: _ctx.openProviderCacheAnnouncementModal
+              }, [
+                (_openBlock(), _createElementBlock("svg", {
+                  class: "side-rail-action-icon",
+                  viewBox: "0 0 20 20",
+                  fill: "none",
+                  stroke: "currentColor",
+                  "stroke-width": "1.7",
+                  "stroke-linecap": "round",
+                  "stroke-linejoin": "round",
+                  "aria-hidden": "true"
+                }, [
+                  _createElementVNode("path", { d: "M15 8.5a5 5 0 0 0-10 0c0 2.75-1 4.25-2 5.5h14c-1-1.25-2-2.75-2-5.5Z" }),
+                  _createElementVNode("path", { d: "M8 16a2 2 0 0 0 4 0" })
+                ])),
+                _createElementVNode("span", null, _toDisplayString(_ctx.t('announcement.providerCache.open')), 1 /* TEXT */),
+                (_openBlock(), _createElementBlock("svg", {
+                  class: "side-rail-action-chevron",
+                  viewBox: "0 0 16 16",
+                  fill: "none",
+                  stroke: "currentColor",
+                  "stroke-width": "1.8",
+                  "stroke-linecap": "round",
+                  "stroke-linejoin": "round",
+                  "aria-hidden": "true"
+                }, [
+                  _createElementVNode("path", { d: "M6 4l4 4-4 4" })
+                ]))
+              ], 8 /* PROPS */, ["onClick"]),
+              _createElementVNode("div", { class: "side-language-menu" }, [
                 _createElementVNode("button", {
                   type: "button",
-                  class: "side-announcement-button",
-                  "aria-label": _ctx.t('announcement.providerCache.open'),
-                  title: _ctx.t('announcement.providerCache.open'),
-                  onClick: _ctx.openProviderCacheAnnouncementModal
+                  class: "side-rail-action",
+                  "aria-label": _ctx.t('settings.language.sideLabel', { language: _ctx.currentLanguageLabel() }),
+                  "aria-expanded": _ctx.languageMenuOpen ? 'true' : 'false',
+                  "aria-haspopup": "menu",
+                  onClick: _ctx.toggleLanguageMenu,
+                  onKeydown: _withKeys(_withModifiers(_ctx.closeLanguageMenu, ["prevent"]), ["esc"])
                 }, [
                   (_openBlock(), _createElementBlock("svg", {
+                    class: "side-rail-action-icon",
                     viewBox: "0 0 20 20",
                     fill: "none",
                     stroke: "currentColor",
-                    "stroke-width": "1.7",
-                    "stroke-linecap": "round",
-                    "stroke-linejoin": "round",
-                    width: "16",
-                    height: "16",
+                    "stroke-width": "1.6",
                     "aria-hidden": "true"
                   }, [
-                    _createElementVNode("path", { d: "M15 8.5a5 5 0 0 0-10 0c0 2.75-1 4.25-2 5.5h14c-1-1.25-2-2.75-2-5.5Z" }),
-                    _createElementVNode("path", { d: "M8 16a2 2 0 0 0 4 0" })
+                    _createElementVNode("circle", {
+                      cx: "10",
+                      cy: "10",
+                      r: "7.5"
+                    }),
+                    _createElementVNode("ellipse", {
+                      cx: "10",
+                      cy: "10",
+                      rx: "3.25",
+                      ry: "7.5"
+                    }),
+                    _createElementVNode("path", { d: "M2.5 10h15" })
+                  ])),
+                  _createElementVNode("span", null, _toDisplayString(_ctx.currentLanguageLabel()), 1 /* TEXT */),
+                  (_openBlock(), _createElementBlock("svg", {
+                    class: "side-rail-action-chevron",
+                    viewBox: "0 0 16 16",
+                    fill: "none",
+                    stroke: "currentColor",
+                    "stroke-width": "1.8",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round",
+                    "aria-hidden": "true"
+                  }, [
+                    _createElementVNode("path", { d: "M4 6l4 4 4-4" })
                   ]))
-                ], 8 /* PROPS */, ["aria-label", "title", "onClick"])
+                ], 40 /* PROPS, NEED_HYDRATION */, ["aria-label", "aria-expanded", "onClick", "onKeydown"]),
+                (_ctx.languageMenuOpen)
+                  ? (_openBlock(), _createElementBlock("div", {
+                      key: 0,
+                      class: "side-language-dropdown",
+                      role: "menu",
+                      onFocusout: _ctx.handleLanguageMenuFocusOut
+                    }, [
+                      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.languageOptions(), (option) => {
+                        return (_openBlock(), _createElementBlock("button", {
+                          key: option.code,
+                          type: "button",
+                          class: _normalizeClass(["side-language-option", { active: option.code === _ctx.lang }]),
+                          role: "menuitemradio",
+                          "aria-checked": option.code === _ctx.lang ? 'true' : 'false',
+                          onClick: $event => (_ctx.selectLanguage(option.code))
+                        }, [
+                          _createElementVNode("span", null, _toDisplayString(option.nativeName), 1 /* TEXT */),
+                          _createElementVNode("small", null, _toDisplayString(option.englishName), 1 /* TEXT */),
+                          (option.code === _ctx.lang)
+                            ? (_openBlock(), _createElementBlock("svg", {
+                                key: 0,
+                                viewBox: "0 0 16 16",
+                                fill: "none",
+                                stroke: "currentColor",
+                                "stroke-width": "2",
+                                "stroke-linecap": "round",
+                                "stroke-linejoin": "round",
+                                "aria-hidden": "true"
+                              }, [
+                                _createElementVNode("path", { d: "M3.5 8.5l3 3 6-7" })
+                              ]))
+                            : _createCommentVNode("v-if", true)
+                        ], 10 /* CLASS, PROPS */, ["aria-checked", "onClick"]))
+                      }), 128 /* KEYED_FRAGMENT */))
+                    ], 40 /* PROPS, NEED_HYDRATION */, ["onFocusout"]))
+                  : _createCommentVNode("v-if", true)
               ])
             ])
           ]))
@@ -10167,33 +10197,45 @@ return function render(_ctx, _cache) {
                     role: "tab",
                     "aria-selected": _ctx.promptsSubTab === 'codex',
                     onClick: $event => (_ctx.switchPromptsSubTab('codex'))
-                  }, _toDisplayString(_ctx.t('prompts.subTab.codex')), 11 /* TEXT, CLASS, PROPS */, ["aria-selected", "onClick"]),
+                  }, [
+                    _createElementVNode("span", null, "AGENTS.md"),
+                    _createElementVNode("span", { class: "prompts-file-badge" }, "Codex")
+                  ], 10 /* CLASS, PROPS */, ["aria-selected", "onClick"]),
                   _createElementVNode("button", {
                     type: "button",
                     class: _normalizeClass(['prompts-md-tab', { active: _ctx.promptsSubTab === 'opencode' }]),
                     role: "tab",
                     "aria-selected": _ctx.promptsSubTab === 'opencode',
                     onClick: $event => (_ctx.switchPromptsSubTab('opencode'))
-                  }, _toDisplayString(_ctx.t('prompts.subTab.opencode')), 11 /* TEXT, CLASS, PROPS */, ["aria-selected", "onClick"]),
+                  }, [
+                    _createElementVNode("span", null, "AGENTS.md"),
+                    _createElementVNode("span", { class: "prompts-file-badge" }, "OpenCode")
+                  ], 10 /* CLASS, PROPS */, ["aria-selected", "onClick"]),
                   _createElementVNode("button", {
                     type: "button",
                     class: _normalizeClass(['prompts-md-tab', { active: _ctx.promptsSubTab === 'claude-project' }]),
                     role: "tab",
                     "aria-selected": _ctx.promptsSubTab === 'claude-project',
                     onClick: $event => (_ctx.switchPromptsSubTab('claude-project'))
-                  }, _toDisplayString(_ctx.t('prompts.subTab.project')), 11 /* TEXT, CLASS, PROPS */, ["aria-selected", "onClick"]),
+                  }, [
+                    _createElementVNode("span", null, "CLAUDE.md"),
+                    _createElementVNode("span", { class: "prompts-file-badge" }, "Claude")
+                  ], 10 /* CLASS, PROPS */, ["aria-selected", "onClick"]),
                   _createElementVNode("button", {
                     type: "button",
                     class: _normalizeClass(['prompts-md-tab', { active: _ctx.promptsSubTab === 'system' }]),
                     role: "tab",
                     "aria-selected": _ctx.promptsSubTab === 'system',
                     onClick: $event => (_ctx.switchPromptsSubTab('system'))
-                  }, _toDisplayString(_ctx.t('prompts.subTab.system')), 11 /* TEXT, CLASS, PROPS */, ["aria-selected", "onClick"])
+                  }, [
+                    _createElementVNode("span", null, "SYSTEM.md"),
+                    _createElementVNode("span", { class: "prompts-file-badge" }, "Pi")
+                  ], 10 /* CLASS, PROPS */, ["aria-selected", "onClick"])
                 ], 8 /* PROPS */, ["aria-label"]),
                 (_ctx.promptsSubTab === 'claude-project')
                   ? (_openBlock(), _createElementBlock("div", {
                       key: 0,
-                      class: "project-path-selector"
+                      class: "project-path-selector prompts-target-card"
                     }, [
                       _createElementVNode("label", { class: "project-path-label" }, _toDisplayString(_ctx.t('prompts.project.pathLabel')), 1 /* TEXT */),
                       _createElementVNode("div", { class: "project-path-row" }, [
@@ -10356,6 +10398,62 @@ return function render(_ctx, _cache) {
                               ]))
                             ], 8 /* PROPS */, ["onClick", "disabled", "title"])
                           ], 8 /* PROPS */, ["aria-label"]),
+                          (_ctx.promptsPreviewEnabled && !_ctx.agentsDiffVisible)
+                            ? (_openBlock(), _createElementBlock("div", {
+                                key: 0,
+                                class: "prompts-editor-group prompts-editor-group--reading"
+                              }, [
+                                _createElementVNode("button", {
+                                  type: "button",
+                                  class: "btn-mini prompts-outline-toggle",
+                                  "aria-expanded": !_ctx.promptsOutlineCollapsed,
+                                  "aria-controls": "prompts-agents-outline",
+                                  "aria-label": _ctx.t('prompts.editor.outline'),
+                                  title: _ctx.t('prompts.editor.outline'),
+                                  onClick: $event => (_ctx.promptsOutlineCollapsed = !_ctx.promptsOutlineCollapsed)
+                                }, [
+                                  (_openBlock(), _createElementBlock("svg", {
+                                    class: "btn-icon-sm",
+                                    viewBox: "0 0 24 24",
+                                    fill: "none",
+                                    stroke: "currentColor",
+                                    "stroke-width": "2"
+                                  }, [
+                                    _createElementVNode("rect", {
+                                      x: "3",
+                                      y: "4",
+                                      width: "18",
+                                      height: "16",
+                                      rx: "2"
+                                    }),
+                                    _createElementVNode("path", { d: "M10 4v16" })
+                                  ]))
+                                ], 8 /* PROPS */, ["aria-expanded", "aria-label", "title", "onClick"]),
+                                _createElementVNode("button", {
+                                  type: "button",
+                                  class: "btn-mini prompts-split-collapse-btn",
+                                  "aria-pressed": !_ctx.promptsPreviewCollapsed,
+                                  title: _ctx.promptsPreviewCollapsed ? _ctx.t('prompts.editor.expandPreview') : _ctx.t('prompts.editor.collapsePreview'),
+                                  "aria-label": _ctx.promptsPreviewCollapsed ? _ctx.t('prompts.editor.expandPreview') : _ctx.t('prompts.editor.collapsePreview'),
+                                  onClick: $event => (_ctx.togglePromptsPreviewCollapsed())
+                                }, [
+                                  (_openBlock(), _createElementBlock("svg", {
+                                    class: "btn-icon-sm",
+                                    viewBox: "0 0 24 24",
+                                    fill: "none",
+                                    stroke: "currentColor",
+                                    "stroke-width": "2"
+                                  }, [
+                                    _createElementVNode("path", { d: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" }),
+                                    _createElementVNode("circle", {
+                                      cx: "12",
+                                      cy: "12",
+                                      r: "3"
+                                    })
+                                  ]))
+                                ], 8 /* PROPS */, ["aria-pressed", "title", "aria-label", "onClick"])
+                              ]))
+                            : _createCommentVNode("v-if", true),
                           _createElementVNode("div", {
                             class: "prompts-editor-group prompts-editor-group--workflow prompts-editor-group--view",
                             role: "group",
@@ -10710,27 +10808,34 @@ return function render(_ctx, _cache) {
                           ])
                         ], 8 /* PROPS */, ["aria-label"]),
                         _createElementVNode("div", {
-                          class: _normalizeClass(['editor-frame prompts-editor-frame', { 'editor-frame--loading': _ctx.agentsLoading, 'prompts-editor-frame--split': _ctx.promptsPreviewEnabled, 'prompts-editor-frame--preview-collapsed': _ctx.promptsPreviewCollapsed, 'prompts-editor-frame--mobile-preview': _ctx.promptsPreviewEnabled && _ctx.promptsMobileView === 'preview' }])
+                          class: _normalizeClass(['editor-frame prompts-editor-frame', { 'prompts-editor-frame--outline': _ctx.promptsPreviewEnabled && !_ctx.promptsOutlineCollapsed, 'editor-frame--loading': _ctx.agentsLoading, 'prompts-editor-frame--split': _ctx.promptsPreviewEnabled, 'prompts-editor-frame--preview-collapsed': _ctx.promptsPreviewCollapsed, 'prompts-editor-frame--mobile-preview': _ctx.promptsPreviewEnabled && _ctx.promptsMobileView === 'preview' }])
                         }, [
                           (_ctx.promptsPreviewEnabled)
-                            ? (_openBlock(), _createElementBlock("button", {
+                            ? _withDirectives((_openBlock(), _createElementBlock("nav", {
                                 key: 0,
-                                type: "button",
-                                class: _normalizeClass(["prompts-split-collapse-btn", { 'prompts-split-collapse-btn--collapsed': _ctx.promptsPreviewCollapsed }]),
-                                title: _ctx.promptsPreviewCollapsed ? _ctx.t('prompts.editor.expandPreview') : _ctx.t('prompts.editor.collapsePreview'),
-                                "aria-label": _ctx.promptsPreviewCollapsed ? _ctx.t('prompts.editor.expandPreview') : _ctx.t('prompts.editor.collapsePreview'),
-                                onClick: $event => (_ctx.togglePromptsPreviewCollapsed())
+                                id: "prompts-agents-outline",
+                                class: "prompts-outline",
+                                "aria-label": _ctx.t('prompts.editor.outline')
                               }, [
-                                (_openBlock(), _createElementBlock("svg", {
-                                  class: "prompts-split-collapse-icon",
-                                  viewBox: "0 0 24 24",
-                                  fill: "none",
-                                  stroke: "currentColor",
-                                  "stroke-width": "2"
-                                }, [
-                                  _createElementVNode("path", { d: "M9 6l6 6-6 6" })
-                                ]))
-                              ], 10 /* CLASS, PROPS */, ["title", "aria-label", "onClick"]))
+                                _createElementVNode("div", { class: "prompts-outline-title" }, _toDisplayString(_ctx.t('prompts.editor.outline')), 1 /* TEXT */),
+                                (!_ctx.agentsPreviewHeadings.length)
+                                  ? (_openBlock(), _createElementBlock("p", {
+                                      key: 0,
+                                      class: "form-hint"
+                                    }, _toDisplayString(_ctx.t('prompts.editor.outlineEmpty')), 1 /* TEXT */))
+                                  : _createCommentVNode("v-if", true),
+                                (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.agentsPreviewHeadings, (heading) => {
+                                  return (_openBlock(), _createElementBlock("button", {
+                                    key: heading.index,
+                                    type: "button",
+                                    class: "prompts-outline-item",
+                                    style: _normalizeStyle({ '--outline-depth': heading.depth }),
+                                    onClick: $event => (_ctx.jumpToPromptsHeading('agents', heading.index))
+                                  }, _toDisplayString(heading.text), 13 /* TEXT, STYLE, PROPS */, ["onClick"]))
+                                }), 128 /* KEYED_FRAGMENT */))
+                              ], 8 /* PROPS */, ["aria-label"])), [
+                                [_vShow, !_ctx.promptsOutlineCollapsed]
+                              ])
                             : _createCommentVNode("v-if", true),
                           (_ctx.agentsLoading)
                             ? (_openBlock(), _createElementBlock("div", {
@@ -10762,6 +10867,7 @@ return function render(_ctx, _cache) {
                             (_ctx.promptsPreviewEnabled)
                               ? (_openBlock(), _createElementBlock("div", {
                                   key: 0,
+                                  ref: "promptsAgentsPreviewPane",
                                   class: "prompts-preview-pane"
                                 }, [
                                   (_ctx.promptsPreviewLibsMissing)
@@ -10779,7 +10885,7 @@ return function render(_ctx, _cache) {
                                           class: "prompts-preview-body",
                                           innerHTML: _ctx.agentsPreviewHtml
                                         }, null, 8 /* PROPS */, ["innerHTML"]))
-                                ]))
+                                ], 512 /* NEED_PATCH */))
                               : _createCommentVNode("v-if", true)
                           ])
                         ], 2 /* CLASS */),
@@ -10794,7 +10900,7 @@ return function render(_ctx, _cache) {
                   : _createCommentVNode("v-if", true),
                 (_ctx.promptsSubTab === 'system')
                   ? (_openBlock(), _createElementBlock("div", { key: 2 }, [
-                      _createElementVNode("div", { class: "sys-prompt-controls" }, [
+                      _createElementVNode("div", { class: "sys-prompt-controls prompts-target-card" }, [
                         _createElementVNode("div", { class: "sys-prompt-control-group" }, [
                           _createElementVNode("label", {
                             class: "form-label",
@@ -10837,8 +10943,12 @@ return function render(_ctx, _cache) {
                             : _createCommentVNode("v-if", true)
                         ]),
                         _createElementVNode("div", { class: "sys-prompt-control-group" }, [
-                          _createElementVNode("label", { class: "form-label" }, _toDisplayString(_ctx.t('sysPrompt.scope.label')), 1 /* TEXT */),
+                          _createElementVNode("label", {
+                            class: "form-label",
+                            for: "sys-prompt-scope-select"
+                          }, _toDisplayString(_ctx.t('sysPrompt.scope.label')), 1 /* TEXT */),
                           _createElementVNode("select", {
+                            id: "sys-prompt-scope-select",
                             class: "form-input sys-prompt-select",
                             value: _ctx.sysPromptScope,
                             onChange: $event => (_ctx.switchSysPromptScope($event.target.value)),
@@ -10853,8 +10963,12 @@ return function render(_ctx, _cache) {
                               key: 0,
                               class: "sys-prompt-control-group"
                             }, [
-                              _createElementVNode("label", { class: "form-label" }, _toDisplayString(_ctx.t('sysPrompt.mode.label')), 1 /* TEXT */),
+                              _createElementVNode("label", {
+                                class: "form-label",
+                                for: "sys-prompt-mode-select"
+                              }, _toDisplayString(_ctx.t('sysPrompt.mode.label')), 1 /* TEXT */),
                               _createElementVNode("select", {
+                                id: "sys-prompt-mode-select",
                                 class: "form-input sys-prompt-select",
                                 value: _ctx.sysPromptMode,
                                 onChange: $event => (_ctx.switchSysPromptMode($event.target.value)),
@@ -11005,6 +11119,62 @@ return function render(_ctx, _cache) {
                                 ]))
                               ], 8 /* PROPS */, ["onClick", "disabled", "title"])
                             ], 8 /* PROPS */, ["aria-label"]),
+                            (_ctx.promptsPreviewEnabled && !_ctx.sysPromptDiffVisible)
+                              ? (_openBlock(), _createElementBlock("div", {
+                                  key: 0,
+                                  class: "prompts-editor-group prompts-editor-group--reading"
+                                }, [
+                                  _createElementVNode("button", {
+                                    type: "button",
+                                    class: "btn-mini prompts-outline-toggle",
+                                    "aria-expanded": !_ctx.promptsOutlineCollapsed,
+                                    "aria-controls": "prompts-sys-outline",
+                                    "aria-label": _ctx.t('prompts.editor.outline'),
+                                    title: _ctx.t('prompts.editor.outline'),
+                                    onClick: $event => (_ctx.promptsOutlineCollapsed = !_ctx.promptsOutlineCollapsed)
+                                  }, [
+                                    (_openBlock(), _createElementBlock("svg", {
+                                      class: "btn-icon-sm",
+                                      viewBox: "0 0 24 24",
+                                      fill: "none",
+                                      stroke: "currentColor",
+                                      "stroke-width": "2"
+                                    }, [
+                                      _createElementVNode("rect", {
+                                        x: "3",
+                                        y: "4",
+                                        width: "18",
+                                        height: "16",
+                                        rx: "2"
+                                      }),
+                                      _createElementVNode("path", { d: "M10 4v16" })
+                                    ]))
+                                  ], 8 /* PROPS */, ["aria-expanded", "aria-label", "title", "onClick"]),
+                                  _createElementVNode("button", {
+                                    type: "button",
+                                    class: "btn-mini prompts-split-collapse-btn",
+                                    "aria-pressed": !_ctx.promptsPreviewCollapsed,
+                                    title: _ctx.promptsPreviewCollapsed ? _ctx.t('prompts.editor.expandPreview') : _ctx.t('prompts.editor.collapsePreview'),
+                                    "aria-label": _ctx.promptsPreviewCollapsed ? _ctx.t('prompts.editor.expandPreview') : _ctx.t('prompts.editor.collapsePreview'),
+                                    onClick: $event => (_ctx.togglePromptsPreviewCollapsed())
+                                  }, [
+                                    (_openBlock(), _createElementBlock("svg", {
+                                      class: "btn-icon-sm",
+                                      viewBox: "0 0 24 24",
+                                      fill: "none",
+                                      stroke: "currentColor",
+                                      "stroke-width": "2"
+                                    }, [
+                                      _createElementVNode("path", { d: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" }),
+                                      _createElementVNode("circle", {
+                                        cx: "12",
+                                        cy: "12",
+                                        r: "3"
+                                      })
+                                    ]))
+                                  ], 8 /* PROPS */, ["aria-pressed", "title", "aria-label", "onClick"])
+                                ]))
+                              : _createCommentVNode("v-if", true),
                             _createElementVNode("div", {
                               class: "prompts-editor-group prompts-editor-group--workflow prompts-editor-group--view",
                               role: "group",
@@ -11266,27 +11436,34 @@ return function render(_ctx, _cache) {
                             ])
                           ], 8 /* PROPS */, ["aria-label"]),
                           _createElementVNode("div", {
-                            class: _normalizeClass(['editor-frame prompts-editor-frame', { 'editor-frame--loading': _ctx.sysPromptLoading, 'prompts-editor-frame--split': _ctx.promptsPreviewEnabled, 'prompts-editor-frame--preview-collapsed': _ctx.promptsPreviewCollapsed, 'prompts-editor-frame--mobile-preview': _ctx.promptsPreviewEnabled && _ctx.promptsMobileView === 'preview' }])
+                            class: _normalizeClass(['editor-frame prompts-editor-frame', { 'prompts-editor-frame--outline': _ctx.promptsPreviewEnabled && !_ctx.promptsOutlineCollapsed, 'editor-frame--loading': _ctx.sysPromptLoading, 'prompts-editor-frame--split': _ctx.promptsPreviewEnabled, 'prompts-editor-frame--preview-collapsed': _ctx.promptsPreviewCollapsed, 'prompts-editor-frame--mobile-preview': _ctx.promptsPreviewEnabled && _ctx.promptsMobileView === 'preview' }])
                           }, [
                             (_ctx.promptsPreviewEnabled)
-                              ? (_openBlock(), _createElementBlock("button", {
+                              ? _withDirectives((_openBlock(), _createElementBlock("nav", {
                                   key: 0,
-                                  type: "button",
-                                  class: _normalizeClass(["prompts-split-collapse-btn", { 'prompts-split-collapse-btn--collapsed': _ctx.promptsPreviewCollapsed }]),
-                                  title: _ctx.promptsPreviewCollapsed ? _ctx.t('prompts.editor.expandPreview') : _ctx.t('prompts.editor.collapsePreview'),
-                                  "aria-label": _ctx.promptsPreviewCollapsed ? _ctx.t('prompts.editor.expandPreview') : _ctx.t('prompts.editor.collapsePreview'),
-                                  onClick: $event => (_ctx.togglePromptsPreviewCollapsed())
+                                  id: "prompts-sys-outline",
+                                  class: "prompts-outline",
+                                  "aria-label": _ctx.t('prompts.editor.outline')
                                 }, [
-                                  (_openBlock(), _createElementBlock("svg", {
-                                    class: "prompts-split-collapse-icon",
-                                    viewBox: "0 0 24 24",
-                                    fill: "none",
-                                    stroke: "currentColor",
-                                    "stroke-width": "2"
-                                  }, [
-                                    _createElementVNode("path", { d: "M9 6l6 6-6 6" })
-                                  ]))
-                                ], 10 /* CLASS, PROPS */, ["title", "aria-label", "onClick"]))
+                                  _createElementVNode("div", { class: "prompts-outline-title" }, _toDisplayString(_ctx.t('prompts.editor.outline')), 1 /* TEXT */),
+                                  (!_ctx.sysPreviewHeadings.length)
+                                    ? (_openBlock(), _createElementBlock("p", {
+                                        key: 0,
+                                        class: "form-hint"
+                                      }, _toDisplayString(_ctx.t('prompts.editor.outlineEmpty')), 1 /* TEXT */))
+                                    : _createCommentVNode("v-if", true),
+                                  (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.sysPreviewHeadings, (heading) => {
+                                    return (_openBlock(), _createElementBlock("button", {
+                                      key: heading.index,
+                                      type: "button",
+                                      class: "prompts-outline-item",
+                                      style: _normalizeStyle({ '--outline-depth': heading.depth }),
+                                      onClick: $event => (_ctx.jumpToPromptsHeading('sys', heading.index))
+                                    }, _toDisplayString(heading.text), 13 /* TEXT, STYLE, PROPS */, ["onClick"]))
+                                  }), 128 /* KEYED_FRAGMENT */))
+                                ], 8 /* PROPS */, ["aria-label"])), [
+                                  [_vShow, !_ctx.promptsOutlineCollapsed]
+                                ])
                               : _createCommentVNode("v-if", true),
                             (_ctx.sysPromptLoading)
                               ? (_openBlock(), _createElementBlock("div", {
@@ -11317,6 +11494,7 @@ return function render(_ctx, _cache) {
                               (_ctx.promptsPreviewEnabled)
                                 ? (_openBlock(), _createElementBlock("div", {
                                     key: 0,
+                                    ref: "promptsSysPreviewPane",
                                     class: "prompts-preview-pane"
                                   }, [
                                     (_ctx.promptsPreviewLibsMissing)
@@ -11334,7 +11512,7 @@ return function render(_ctx, _cache) {
                                             class: "prompts-preview-body",
                                             innerHTML: _ctx.sysPromptPreviewHtml
                                           }, null, 8 /* PROPS */, ["innerHTML"]))
-                                  ]))
+                                  ], 512 /* NEED_PATCH */))
                                 : _createCommentVNode("v-if", true)
                             ])
                           ], 2 /* CLASS */),

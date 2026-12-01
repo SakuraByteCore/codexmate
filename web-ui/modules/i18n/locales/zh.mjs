@@ -560,6 +560,8 @@ const zh = Object.freeze({
     'prompts.editor.preview': '预览',
     'prompts.editor.previewUnavailable': '预览组件未加载（marked / DOMPurify 缺失），请刷新页面',
     'prompts.editor.previewEmpty': '暂无内容可预览',
+    'prompts.editor.outline': '文档大纲',
+    'prompts.editor.outlineEmpty': '暂无标题',
     'prompts.editor.changeAxis': '改动导航轴',
     'prompts.editor.changeAxisTick': '第 {line} 行（+{added} / -{removed}）',
     'prompts.tokenCount.hint': '约 {count} tokens',

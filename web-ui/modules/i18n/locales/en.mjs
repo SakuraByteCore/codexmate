@@ -560,6 +560,8 @@ const en = Object.freeze({
     'prompts.editor.preview': 'Preview',
     'prompts.editor.previewUnavailable': 'Preview components missing (marked / DOMPurify), please refresh the page',
     'prompts.editor.previewEmpty': 'Nothing to preview yet',
+    'prompts.editor.outline': 'Document outline',
+    'prompts.editor.outlineEmpty': 'No headings',
     'prompts.editor.changeAxis': 'Change navigation axis',
     'prompts.editor.changeAxisTick': 'Line {line} (+{added} / -{removed})',
     'prompts.tokenCount.hint': '~{count} tokens',

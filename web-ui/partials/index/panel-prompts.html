@@ -6,13 +6,13 @@
                     role="tabpanel"
                     aria-labelledby="tab-prompts">
                 <div class="prompts-md-tabs" role="tablist" :aria-label="t('tab.prompts')">
-                    <button type="button" :class="['prompts-md-tab', { active: promptsSubTab === 'codex' }]" role="tab" :aria-selected="promptsSubTab === 'codex'" @click="switchPromptsSubTab('codex')">{{ t('prompts.subTab.codex') }}</button>
-                    <button type="button" :class="['prompts-md-tab', { active: promptsSubTab === 'opencode' }]" role="tab" :aria-selected="promptsSubTab === 'opencode'" @click="switchPromptsSubTab('opencode')">{{ t('prompts.subTab.opencode') }}</button>
-                    <button type="button" :class="['prompts-md-tab', { active: promptsSubTab === 'claude-project' }]" role="tab" :aria-selected="promptsSubTab === 'claude-project'" @click="switchPromptsSubTab('claude-project')">{{ t('prompts.subTab.project') }}</button>
-                    <button type="button" :class="['prompts-md-tab', { active: promptsSubTab === 'system' }]" role="tab" :aria-selected="promptsSubTab === 'system'" @click="switchPromptsSubTab('system')">{{ t('prompts.subTab.system') }}</button>
+                    <button type="button" :class="['prompts-md-tab', { active: promptsSubTab === 'codex' }]" role="tab" :aria-selected="promptsSubTab === 'codex'" @click="switchPromptsSubTab('codex')"><span>AGENTS.md</span><span class="prompts-file-badge">Codex</span></button>
+                    <button type="button" :class="['prompts-md-tab', { active: promptsSubTab === 'opencode' }]" role="tab" :aria-selected="promptsSubTab === 'opencode'" @click="switchPromptsSubTab('opencode')"><span>AGENTS.md</span><span class="prompts-file-badge">OpenCode</span></button>
+                    <button type="button" :class="['prompts-md-tab', { active: promptsSubTab === 'claude-project' }]" role="tab" :aria-selected="promptsSubTab === 'claude-project'" @click="switchPromptsSubTab('claude-project')"><span>CLAUDE.md</span><span class="prompts-file-badge">Claude</span></button>
+                    <button type="button" :class="['prompts-md-tab', { active: promptsSubTab === 'system' }]" role="tab" :aria-selected="promptsSubTab === 'system'" @click="switchPromptsSubTab('system')"><span>SYSTEM.md</span><span class="prompts-file-badge">Pi</span></button>
                 </div>
 
-                <div v-if="promptsSubTab === 'claude-project'" class="project-path-selector">
+                <div v-if="promptsSubTab === 'claude-project'" class="project-path-selector prompts-target-card">
                     <label class="project-path-label">{{ t('prompts.project.pathLabel') }}</label>
                     <div class="project-path-row">
                         <select
@@ -87,6 +87,14 @@
                                     :disabled="agentsSaving || agentsDiffVisible"
                                     :title="t('common.history')">
                                     <svg class="btn-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2"/><path d="M3 12a9 9 0 1 0 9-9 9 9 0 0 0-7.5 4M3 4v4h4"/></svg>
+                                </button>
+                            </div>
+                            <div v-if="promptsPreviewEnabled && !agentsDiffVisible" class="prompts-editor-group prompts-editor-group--reading">
+                                <button type="button" class="btn-mini prompts-outline-toggle" :aria-expanded="!promptsOutlineCollapsed" aria-controls="prompts-agents-outline" :aria-label="t('prompts.editor.outline')" :title="t('prompts.editor.outline')" @click="promptsOutlineCollapsed = !promptsOutlineCollapsed">
+                                    <svg class="btn-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16"/></svg>
+                                </button>
+                                <button type="button" class="btn-mini prompts-split-collapse-btn" :aria-pressed="!promptsPreviewCollapsed" :title="promptsPreviewCollapsed ? t('prompts.editor.expandPreview') : t('prompts.editor.collapsePreview')" :aria-label="promptsPreviewCollapsed ? t('prompts.editor.expandPreview') : t('prompts.editor.collapsePreview')" @click="togglePromptsPreviewCollapsed()">
+                                    <svg class="btn-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
                                 </button>
                             </div>
                             <div class="prompts-editor-group prompts-editor-group--workflow prompts-editor-group--view" role="group" :aria-label="t('prompts.actions.view')">
@@ -234,10 +242,12 @@
                                 </div>
                             </div>
                         </div>
-                        <div :class="['editor-frame prompts-editor-frame', { 'editor-frame--loading': agentsLoading, 'prompts-editor-frame--split': promptsPreviewEnabled, 'prompts-editor-frame--preview-collapsed': promptsPreviewCollapsed, 'prompts-editor-frame--mobile-preview': promptsPreviewEnabled && promptsMobileView === 'preview' }]">
-                            <button v-if="promptsPreviewEnabled" type="button" class="prompts-split-collapse-btn" :class="{ 'prompts-split-collapse-btn--collapsed': promptsPreviewCollapsed }" :title="promptsPreviewCollapsed ? t('prompts.editor.expandPreview') : t('prompts.editor.collapsePreview')" :aria-label="promptsPreviewCollapsed ? t('prompts.editor.expandPreview') : t('prompts.editor.collapsePreview')" @click="togglePromptsPreviewCollapsed()">
-                                <svg class="prompts-split-collapse-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
-                            </button>
+                        <div :class="['editor-frame prompts-editor-frame', { 'prompts-editor-frame--outline': promptsPreviewEnabled && !promptsOutlineCollapsed, 'editor-frame--loading': agentsLoading, 'prompts-editor-frame--split': promptsPreviewEnabled, 'prompts-editor-frame--preview-collapsed': promptsPreviewCollapsed, 'prompts-editor-frame--mobile-preview': promptsPreviewEnabled && promptsMobileView === 'preview' }]">
+                            <nav v-if="promptsPreviewEnabled" v-show="!promptsOutlineCollapsed" id="prompts-agents-outline" class="prompts-outline" :aria-label="t('prompts.editor.outline')">
+                                <div class="prompts-outline-title">{{ t('prompts.editor.outline') }}</div>
+                                <p v-if="!agentsPreviewHeadings.length" class="form-hint">{{ t('prompts.editor.outlineEmpty') }}</p>
+                                <button v-for="heading in agentsPreviewHeadings" :key="heading.index" type="button" class="prompts-outline-item" :style="{ '--outline-depth': heading.depth }" @click="jumpToPromptsHeading('agents', heading.index)">{{ heading.text }}</button>
+                            </nav>
                             <div v-if="agentsLoading" class="editor-skeleton">
                                 <div class="skeleton-line" v-for="i in 6" :key="i"></div>
                             </div>
@@ -252,7 +262,7 @@
                                         @input="onAgentsContentInput"
                                         :placeholder="t(promptsSubTab === 'claude-project' ? 'modal.agents.placeholder.claudeProject' : 'modal.agents.placeholder')"></textarea>
                                 </div>
-                                <div v-if="promptsPreviewEnabled" class="prompts-preview-pane">
+                                <div v-if="promptsPreviewEnabled" ref="promptsAgentsPreviewPane" class="prompts-preview-pane">
                                     <div v-if="promptsPreviewLibsMissing" class="state-message error">{{ t('prompts.editor.previewUnavailable') }}</div>
                                     <div v-else-if="!agentsPreviewHtml" class="state-message">{{ t('prompts.editor.previewEmpty') }}</div>
                                     <div v-else class="prompts-preview-body" v-html="agentsPreviewHtml"></div>
@@ -267,7 +277,7 @@
                 </div>
 
                 <div v-if="promptsSubTab === 'system'">
-                    <div class="sys-prompt-controls">
+                    <div class="sys-prompt-controls prompts-target-card">
                         <div class="sys-prompt-control-group">
                             <label class="form-label" for="sys-prompt-file-select">{{ t('sysPrompt.fileLabel') }}</label>
                             <select id="sys-prompt-file-select" class="form-input sys-prompt-select" :value="currentSysPromptFileName()" :aria-busy="sysPromptFilesLoading" :disabled="sysPromptLoading || sysPromptSaving || sysPromptDiffVisible" @focus="loadSystemPromptFiles" @pointerdown="loadSystemPromptFiles" @keydown.enter="loadSystemPromptFiles" @keydown.space="loadSystemPromptFiles" @change="switchSysPromptFileName($event.target.value, $event)">
@@ -277,15 +287,15 @@
                             <div v-if="sysPromptFilesLoading" class="form-hint" role="status">{{ t('sysPrompt.filesLoading') }}</div>
                         </div>
                         <div class="sys-prompt-control-group">
-                            <label class="form-label">{{ t('sysPrompt.scope.label') }}</label>
-                            <select class="form-input sys-prompt-select" :value="sysPromptScope" @change="switchSysPromptScope($event.target.value)" :disabled="sysPromptLoading || sysPromptSaving || sysPromptDiffVisible || hasSysPromptContentChanged()">
+                            <label class="form-label" for="sys-prompt-scope-select">{{ t('sysPrompt.scope.label') }}</label>
+                            <select id="sys-prompt-scope-select" class="form-input sys-prompt-select" :value="sysPromptScope" @change="switchSysPromptScope($event.target.value)" :disabled="sysPromptLoading || sysPromptSaving || sysPromptDiffVisible || hasSysPromptContentChanged()">
                                 <option value="global">{{ t('sysPrompt.scope.global') }}</option>
                                 <option value="project">{{ t('sysPrompt.scope.project') }}</option>
                             </select>
                         </div>
                         <div v-if="!isSysPromptCustomFile()" class="sys-prompt-control-group">
-                            <label class="form-label">{{ t('sysPrompt.mode.label') }}</label>
-                            <select class="form-input sys-prompt-select" :value="sysPromptMode" @change="switchSysPromptMode($event.target.value)" :disabled="sysPromptLoading || sysPromptSaving || sysPromptDiffVisible || hasSysPromptContentChanged()">
+                            <label class="form-label" for="sys-prompt-mode-select">{{ t('sysPrompt.mode.label') }}</label>
+                            <select id="sys-prompt-mode-select" class="form-input sys-prompt-select" :value="sysPromptMode" @change="switchSysPromptMode($event.target.value)" :disabled="sysPromptLoading || sysPromptSaving || sysPromptDiffVisible || hasSysPromptContentChanged()">
                                 <option value="append">{{ t('sysPrompt.mode.append') }}</option>
                                 <option value="system">{{ t('sysPrompt.mode.system') }}</option>
                             </select>
@@ -332,6 +342,14 @@
                                     </button>
                                     <button class="btn-mini" @click="openSysHistory" :disabled="sysPromptSaving || sysPromptDiffVisible" :title="t('common.history')">
                                         <svg class="btn-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 2"/><path d="M3 12a9 9 0 1 0 9-9 9 9 0 0 0-7.5 4M3 4v4h4"/></svg>
+                                    </button>
+                                </div>
+                                <div v-if="promptsPreviewEnabled && !sysPromptDiffVisible" class="prompts-editor-group prompts-editor-group--reading">
+                                    <button type="button" class="btn-mini prompts-outline-toggle" :aria-expanded="!promptsOutlineCollapsed" aria-controls="prompts-sys-outline" :aria-label="t('prompts.editor.outline')" :title="t('prompts.editor.outline')" @click="promptsOutlineCollapsed = !promptsOutlineCollapsed">
+                                        <svg class="btn-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 4v16"/></svg>
+                                    </button>
+                                    <button type="button" class="btn-mini prompts-split-collapse-btn" :aria-pressed="!promptsPreviewCollapsed" :title="promptsPreviewCollapsed ? t('prompts.editor.expandPreview') : t('prompts.editor.collapsePreview')" :aria-label="promptsPreviewCollapsed ? t('prompts.editor.expandPreview') : t('prompts.editor.collapsePreview')" @click="togglePromptsPreviewCollapsed()">
+                                        <svg class="btn-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
                                     </button>
                                 </div>
                                 <div class="prompts-editor-group prompts-editor-group--workflow prompts-editor-group--view" role="group" :aria-label="t('prompts.actions.view')">
@@ -417,10 +435,12 @@
                                     </div>
                                 </div>
                             </div>
-                            <div :class="['editor-frame prompts-editor-frame', { 'editor-frame--loading': sysPromptLoading, 'prompts-editor-frame--split': promptsPreviewEnabled, 'prompts-editor-frame--preview-collapsed': promptsPreviewCollapsed, 'prompts-editor-frame--mobile-preview': promptsPreviewEnabled && promptsMobileView === 'preview' }]">
-                                <button v-if="promptsPreviewEnabled" type="button" class="prompts-split-collapse-btn" :class="{ 'prompts-split-collapse-btn--collapsed': promptsPreviewCollapsed }" :title="promptsPreviewCollapsed ? t('prompts.editor.expandPreview') : t('prompts.editor.collapsePreview')" :aria-label="promptsPreviewCollapsed ? t('prompts.editor.expandPreview') : t('prompts.editor.collapsePreview')" @click="togglePromptsPreviewCollapsed()">
-                                    <svg class="prompts-split-collapse-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
-                                </button>
+                            <div :class="['editor-frame prompts-editor-frame', { 'prompts-editor-frame--outline': promptsPreviewEnabled && !promptsOutlineCollapsed, 'editor-frame--loading': sysPromptLoading, 'prompts-editor-frame--split': promptsPreviewEnabled, 'prompts-editor-frame--preview-collapsed': promptsPreviewCollapsed, 'prompts-editor-frame--mobile-preview': promptsPreviewEnabled && promptsMobileView === 'preview' }]">
+                                <nav v-if="promptsPreviewEnabled" v-show="!promptsOutlineCollapsed" id="prompts-sys-outline" class="prompts-outline" :aria-label="t('prompts.editor.outline')">
+                                    <div class="prompts-outline-title">{{ t('prompts.editor.outline') }}</div>
+                                    <p v-if="!sysPreviewHeadings.length" class="form-hint">{{ t('prompts.editor.outlineEmpty') }}</p>
+                                    <button v-for="heading in sysPreviewHeadings" :key="heading.index" type="button" class="prompts-outline-item" :style="{ '--outline-depth': heading.depth }" @click="jumpToPromptsHeading('sys', heading.index)">{{ heading.text }}</button>
+                                </nav>
                                 <div v-if="sysPromptLoading" class="editor-skeleton">
                                     <div class="skeleton-line" v-for="i in 6" :key="i"></div>
                                 </div>
@@ -434,7 +454,7 @@
                                             :readonly="sysPromptLoading || sysPromptSaving || sysPromptDiffVisible"
                                             :placeholder="t('sysPrompt.placeholder')"></textarea>
                                     </div>
-                                    <div v-if="promptsPreviewEnabled" class="prompts-preview-pane">
+                                    <div v-if="promptsPreviewEnabled" ref="promptsSysPreviewPane" class="prompts-preview-pane">
                                         <div v-if="promptsPreviewLibsMissing" class="state-message error">{{ t('prompts.editor.previewUnavailable') }}</div>
                                         <div v-else-if="!sysPromptPreviewHtml" class="state-message">{{ t('prompts.editor.previewEmpty') }}</div>
                                         <div v-else class="prompts-preview-body" v-html="sysPromptPreviewHtml"></div>

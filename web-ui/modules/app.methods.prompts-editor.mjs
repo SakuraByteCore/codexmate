@@ -26,12 +26,15 @@ import {
 
 const PROMPTS_PREVIEW_DEBOUNCE_MS = 300;
 const PROMPTS_AXIS_DEBOUNCE_MS = 300;
+const PROMPTS_HEADING_SELECTOR = 'h1, h2, h3, h4, h5, h6';
 
 const PROMPTS_EDITOR_META = {
     agents: {
         contentField: 'agentsContent',
         originalField: 'agentsOriginalContent',
         previewField: 'agentsPreviewHtml',
+        headingsField: 'agentsPreviewHeadings',
+        previewPaneRef: 'promptsAgentsPreviewPane',
         axisField: 'agentsChangeAxis',
         diffLinesField: 'agentsDiffLines',
         diffStatsField: 'agentsDiffStats',
@@ -47,6 +50,8 @@ const PROMPTS_EDITOR_META = {
         contentField: 'sysPromptContent',
         originalField: 'sysPromptOriginalContent',
         previewField: 'sysPromptPreviewHtml',
+        headingsField: 'sysPreviewHeadings',
+        previewPaneRef: 'promptsSysPreviewPane',
         axisField: 'sysChangeAxis',
         diffLinesField: 'sysPromptDiffLines',
         diffStatsField: 'sysPromptDiffStats',
@@ -97,13 +102,19 @@ export function createPromptsEditorMethods(options = {}) {
             }
             const libs = resolvePromptsPreviewLibs();
             const state = buildMarkdownPreviewHtml(this[meta.contentField], libs.marked, libs.purify);
-            if (state.unavailable) {
-                this.promptsPreviewLibsMissing = true;
-                this[meta.previewField] = '';
-                return;
-            }
-            this.promptsPreviewLibsMissing = false;
+            this.promptsPreviewLibsMissing = Boolean(state.unavailable);
             this[meta.previewField] = state.html;
+            this[meta.headingsField] = [];
+            if (!state.html || typeof document === 'undefined') return;
+
+            // Use the sanitized preview so code fences and duplicate headings stay aligned with the rendered document.
+            const preview = document.createElement('template');
+            preview.innerHTML = state.html;
+            this[meta.headingsField] = Array.from(preview.content.querySelectorAll(PROMPTS_HEADING_SELECTOR), (heading, index) => ({
+                index,
+                depth: Math.min(Number(heading.tagName.slice(1)) - 1, 3),
+                text: heading.textContent.trim()
+            })).filter(heading => heading.text);
         },
 
         schedulePromptsPreview(key) {
@@ -184,6 +195,19 @@ export function createPromptsEditorMethods(options = {}) {
                 }
                 return;
             }
+        },
+
+        jumpToPromptsHeading(key, index) {
+            const meta = this.promptsEditorMeta(key);
+            if (!meta) return;
+            if (this.promptsPreviewCollapsed) this.togglePromptsPreviewCollapsed();
+            this.$nextTick(() => {
+                const pane = this.$refs[meta.previewPaneRef];
+                const heading = pane?.querySelectorAll(PROMPTS_HEADING_SELECTOR)[index];
+                if (!heading) return;
+                const top = heading.getBoundingClientRect().top - pane.getBoundingClientRect().top + pane.scrollTop;
+                pane.scrollTo({ top: top - 12 });
+            });
         },
 
         setPromptsMobileView(view) {

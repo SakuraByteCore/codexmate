@@ -560,6 +560,8 @@ const zhTw = Object.freeze({
     'prompts.editor.preview': '預覽',
     'prompts.editor.previewUnavailable': '預覽元件未載入（marked / DOMPurify 缺失），請重新整理頁面',
     'prompts.editor.previewEmpty': '尚無內容可預覽',
+    'prompts.editor.outline': '文件大綱',
+    'prompts.editor.outlineEmpty': '暫無標題',
     'prompts.editor.changeAxis': '改動導覽軸',
     'prompts.editor.changeAxisTick': '第 {line} 行（+{added} / -{removed}）',
     'prompts.tokenCount.hint': '約 {count} tokens',

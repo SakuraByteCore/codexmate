@@ -133,13 +133,6 @@
 [data-theme="dark"] .lang-fab .lang-switch:hover .lang-switch-track {
     border-color:rgba(255, 255, 255, 0.3);
 }
-[data-theme="dark"] .side-rail-lang {
-    background-image:linear-gradient(180deg, rgba(255, 255, 255, 0.02), #202124 28%);
-    border-top:1px solid rgba(255, 255, 255, 0.06);
-}
-[data-theme="dark"] .side-rail-lang .lang-choice {
-    background-color:rgba(30, 31, 34, 0.9);
-}
 [data-theme="dark"] .lang-switch-track {
     border:1px solid rgba(255, 255, 255, 0.27);
     background-color:rgba(30, 31, 34, 0.78);
@@ -235,14 +228,6 @@
     background-color:rgba(30, 31, 34, 0.92);
 }
 [data-theme="dark"] .language-settings-link:hover {
-    border-color:rgba(255, 255, 255, 0.3);
-    background-color:rgba(30, 31, 34, 0.96);
-}
-[data-theme="dark"] .side-announcement-button {
-    border:1px solid rgba(255, 255, 255, 0.2);
-    background-color:rgba(30, 31, 34, 0.92);
-}
-[data-theme="dark"] .side-announcement-button:hover {
     border-color:rgba(255, 255, 255, 0.3);
     background-color:rgba(30, 31, 34, 0.96);
 }
@@ -1278,9 +1263,6 @@
 }
 [data-theme="dark"] .webhook-readonly-value {
     background-color:rgba(30, 31, 34, 0.55);
-}
-[data-theme="dark"] .prompts-split-collapse-btn {
-    background-color:rgba(30, 31, 34, 0.95);
 }
 [data-theme="dark"] .prompts-preview-pane {
     background-color:rgba(30, 31, 34, 0.55);

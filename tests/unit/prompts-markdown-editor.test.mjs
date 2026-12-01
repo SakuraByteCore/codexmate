@@ -138,6 +138,8 @@ test('prompts panel template wires toolbar, overlay refs and split preview for b
     assert.match(template, /ref="promptsSysTextarea"/);
     assert.match(template, /v-html="agentsPreviewHtml"/);
     assert.match(template, /v-html="sysPromptPreviewHtml"/);
+    assert.match(template, /jumpToPromptsHeading\('agents', heading\.index\)/);
+    assert.match(template, /jumpToPromptsHeading\('sys', heading\.index\)/);
     assert.doesNotMatch(template, /prompts-highlight-backdrop/, 'left edit pane must stay plain text without a highlight overlay');
     assert.doesNotMatch(template, /HighlightHtml/, 'highlight state must stay unwired');
     assert.doesNotMatch(template, /togglePromptsPreview\b/, 'live preview toggle eye button was removed per user request');
@@ -193,7 +195,8 @@ test('prompts editor styles and app wiring are in place', () => {
     assert.doesNotMatch(css, /prompts-highlight-backdrop/, 'the plain-text editor pane must not keep overlay styles');
     assert.match(css, /prompts-preview-body/);
     assert.match(css, /prompts-mobile-view-switch/);
-    assert.match(css, /prompts-split-collapse-btn/);
+    assert.match(css, /\.prompts-editor-group--reading \.btn-mini:is\(\[aria-expanded="true"\], \[aria-pressed="true"\]\)/);
+    assert.match(css, /\.prompts-editor-frame--outline \s*\{[^}]*grid-template-columns:/);
     assert.match(css, /prompts-editor-frame--preview-collapsed/);
     assert.match(css, /prompts-change-axis/);
     assert.match(css, /prompts-change-tick--add/);
@@ -261,6 +264,8 @@ test('prompts editor i18n keys are localized in every locale', () => {
         'prompts.editor.preview',
         'prompts.editor.previewUnavailable',
         'prompts.editor.previewEmpty',
+        'prompts.editor.outline',
+        'prompts.editor.outlineEmpty',
         'prompts.editor.changeAxis',
         'prompts.editor.changeAxisTick'
     ];
@@ -393,7 +398,8 @@ test('Pi controls share the neighboring project tab spacing without extra label 
     const neighboringStyles = readProjectFile('web-ui/styles/modals-core.css');
     assert.match(neighboringStyles, /\.project-path-selector\s*\{[^}]*margin-top:\s*8px;[^}]*margin-bottom:\s*4px;/);
     assert.match(styles, /\.sys-prompt-controls\s*\{[^}]*gap:\s*8px;[^}]*margin:\s*8px 0 4px;/);
-    assert.match(styles, /\.sys-prompt-control-group\s*\{[^}]*flex:\s*1 1 180px;[^}]*min-width:\s*0;[^}]*gap:\s*4px;/);
+    assert.match(styles, /\.sys-prompt-controls\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:\s*repeat\(auto-fit,/);
+    assert.match(styles, /\.sys-prompt-control-group\s*\{[^}]*min-width:\s*0;[^}]*gap:\s*4px;/);
     assert.match(styles, /\.sys-prompt-control-group \.form-label\s*\{[^}]*margin:\s*0;[^}]*font-size:\s*0\.85em;/);
     assert.match(styles, /\.sys-prompt-select\s*\{[^}]*min-width:\s*0;/);
 });

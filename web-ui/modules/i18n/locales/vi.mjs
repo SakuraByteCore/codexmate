@@ -607,6 +607,8 @@ const vi = Object.freeze({
     'prompts.editor.preview': 'Xem trước',
     'prompts.editor.previewUnavailable': 'Thư viện xem trước (marked / DOMPurify) chưa được tải, hãy tải lại trang',
     'prompts.editor.previewEmpty': 'Chưa có nội dung để xem trước',
+    'prompts.editor.outline': 'Mục lục tài liệu',
+    'prompts.editor.outlineEmpty': 'Không có tiêu đề',
     'prompts.editor.changeAxis': 'Trục điều hướng thay đổi',
     'prompts.editor.changeAxisTick': 'Dòng {line} (+{added} / -{removed})',
     'prompts.tokenCount.hint': '~{count} token',
