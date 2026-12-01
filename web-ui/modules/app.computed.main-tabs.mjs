@@ -1,5 +1,17 @@
 export function createMainTabsComputed() {
     return {
+        mainPanelTabKey() {
+            switch (this.mainTab) {
+                case 'config': return `config:${this.configMode}`;
+                case 'settings': return `settings:${this.settingsTab}`;
+                case 'prompts': return `prompts:${this.promptsSubTab}`;
+                case 'plugins':
+                    if (this.pluginsActiveId === 'prompt-templates') return `plugins:prompt-templates:${this.promptTemplatesMode}`;
+                    if (this.pluginsActiveId === 'text-tools') return `plugins:text-tools:${this.textToolsActiveToolId}`;
+                    return `plugins:${this.pluginsActiveId}`;
+                default: return this.mainTab;
+            }
+        },
         mainTabKicker() {
             if (this.mainTab === 'dashboard') return this.t('kicker.dashboard');
             if (this.mainTab === 'config') return this.t('kicker.config');

@@ -896,6 +896,15 @@ document.addEventListener('DOMContentLoaded', () => {
         },
 
         watch: {
+            mainPanelTabKey: {
+                flush: 'post',
+                handler() {
+                    const root = document.getElementById('app');
+                    root?.querySelector('.main-panel')?.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+                    // The outer app container owns vertical scroll in the narrow touch layout.
+                    if (root?.scrollTop) root.scrollTo({ top: 0, behavior: 'instant' });
+                }
+            },
             mainTab(newTab) {
                 if (typeof this.isMainTabDisabled === 'function' && this.isMainTabDisabled(newTab)) {
                     const fallbackTab = typeof this.getFirstSelectableMainTab === 'function'

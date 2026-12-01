@@ -1082,9 +1082,6 @@ export function createAgentsMethods(options = {}) {
             this.__skipNextPromptsSubTabLoad = true;
             this.promptsSubTab = normalized;
             if (typeof this.loadPromptsTabContent === 'function') this.loadPromptsTabContent();
-            this.$nextTick(() => {
-                document.querySelector('.main-panel')?.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-            });
         },
 
         async loadPromptsTabContent() {
