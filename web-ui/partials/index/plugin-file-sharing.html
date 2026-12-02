@@ -1,6 +1,6 @@
                             <div v-else-if="pluginsActiveId === 'file-sharing'" class="plugins-panel" id="plugin-file-sharing">
                                 <div class="plugins-panel-head">
-                                    <div class="plugins-panel-title">{{ t('plugins.fileSharing.title') }}</div>
+                                    <h2 class="plugins-panel-title">{{ t('plugins.fileSharing.title') }}</h2>
                                     <div class="file-sharing-actions">
                                         <button type="button" class="btn-mini" :disabled="fileSharingBusy" @click="$refs.fileSharingFiles.click()">{{ t('plugins.fileSharing.chooseFiles') }}</button>
                                         <button type="button" class="btn-mini" :disabled="fileSharingBusy" @click="$refs.fileSharingFolder.click()">{{ t('plugins.fileSharing.chooseFolder') }}</button>
@@ -16,7 +16,7 @@
                                         <li v-for="(file, index) in fileSharingPending.entries" :key="index" dir="auto">{{ file.name }}</li>
                                     </ul>
                                     <div class="file-sharing-actions">
-                                        <button type="button" class="btn-mini" id="upload-file-sharing" :disabled="fileSharingBusy" @click="uploadFileSharingItems">{{ t('plugins.fileSharing.upload') }}</button>
+                                        <button type="button" class="btn-mini btn-confirm-mini" id="upload-file-sharing" :disabled="fileSharingBusy" @click="uploadFileSharingItems">{{ t('plugins.fileSharing.upload') }}</button>
                                         <button type="button" class="btn-mini" id="cancel-file-sharing" :disabled="fileSharingBusy" @click="fileSharingPending = null">{{ t('common.cancel') }}</button>
                                     </div>
                                 </div>
@@ -24,14 +24,14 @@
                                 <p v-else-if="!fileSharingBatches.length" class="skills-empty-state">{{ t('plugins.fileSharing.empty') }}</p>
                                 <ul v-if="fileSharingBatches.length" class="file-sharing-items file-sharing-batches">
                                     <li v-for="batch in fileSharingBatches" :key="batch.id">
-                                        <div class="file-sharing-row">
+                                        <div class="file-sharing-row file-sharing-batch-head">
                                             <strong dir="auto">{{ batch.folder || t('plugins.fileSharing.files', { count: batch.files.length }) }}</strong>
                                             <button type="button" class="btn-mini file-sharing-icon file-sharing-remove" :aria-label="t('plugins.fileSharing.remove')" :title="t('plugins.fileSharing.remove')" :disabled="fileSharingBusy" @click="removeFileSharingBatch(batch.id)">
                                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6m5 4v6m4-6v6"/></svg>
                                             </button>
                                         </div>
                                         <ul class="file-sharing-items">
-                                            <li v-for="(file, index) in batch.files" :key="index" class="file-sharing-row">
+                                            <li v-for="(file, index) in batch.files" :key="index" class="file-sharing-row file-sharing-file">
                                                 <span dir="auto">{{ file.name }}</span>
                                                 <span class="file-sharing-size">{{ t('plugins.fileSharing.bytes', { size: file.size }) }}</span>
                                                 <a class="btn-mini file-sharing-icon" :aria-label="t('plugins.fileSharing.download')" :title="t('plugins.fileSharing.download')" :href="fileSharingDownloadUrl(batch.id, index)" download referrerpolicy="no-referrer">

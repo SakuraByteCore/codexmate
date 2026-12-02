@@ -9657,7 +9657,7 @@ return function render(_ctx, _cache) {
                         }, [
                           _createElementVNode("div", { class: "plugins-panel-head" }, [
                             _createElementVNode("div", null, [
-                              _createElementVNode("div", { class: "plugins-panel-title" }, _toDisplayString(_ctx.t('plugins.promptTemplates.title')), 1 /* TEXT */)
+                              _createElementVNode("h2", { class: "plugins-panel-title" }, _toDisplayString(_ctx.t('plugins.promptTemplates.title')), 1 /* TEXT */)
                             ]),
                             (!_ctx.pluginsSidebarVisible)
                               ? (_openBlock(), _createElementBlock("div", {
@@ -9726,8 +9726,12 @@ return function render(_ctx, _cache) {
                                 _createElementVNode("div", { class: "prompt-compose-workspace" }, [
                                   _createElementVNode("div", { class: "prompt-compose-main" }, [
                                     _createElementVNode("div", { class: "prompt-compose-form" }, [
-                                      _createElementVNode("label", { class: "form-label" }, _toDisplayString(_ctx.t('plugins.promptTemplates.compose.selectTemplate')), 1 /* TEXT */),
+                                      _createElementVNode("label", {
+                                        class: "form-label",
+                                        for: "prompt-compose-template"
+                                      }, _toDisplayString(_ctx.t('plugins.promptTemplates.compose.selectTemplate')), 1 /* TEXT */),
                                       _createElementVNode("select", {
+                                        id: "prompt-compose-template",
                                         class: "form-select prompt-compose-template-select",
                                         value: _ctx.promptComposerSelectedTemplateId,
                                         onChange: $event => (_ctx.selectPromptComposerTemplate($event.target.value)),
@@ -9832,7 +9836,7 @@ return function render(_ctx, _cache) {
                                       ]),
                                       _createElementVNode("button", {
                                         type: "button",
-                                        class: "btn-mini",
+                                        class: "btn-mini btn-confirm-mini",
                                         onClick: _ctx.copyPromptComposerRendered,
                                         disabled: _ctx.pluginsLoading || !_ctx.promptComposerRendered
                                       }, _toDisplayString(_ctx.t('plugins.promptTemplates.compose.copy')), 9 /* TEXT, PROPS */, ["onClick", "disabled"])
@@ -9870,7 +9874,7 @@ return function render(_ctx, _cache) {
                                     ]),
                                     _createElementVNode("button", {
                                       type: "button",
-                                      class: "btn-mini",
+                                      class: "btn-mini btn-confirm-mini",
                                       onClick: _ctx.createPromptTemplate,
                                       disabled: _ctx.pluginsLoading || _ctx.pluginConfigSaving
                                     }, _toDisplayString(_ctx.t('plugins.promptTemplates.manage.create')), 9 /* TEXT, PROPS */, ["onClick", "disabled"]),
@@ -10061,7 +10065,7 @@ return function render(_ctx, _cache) {
                                                   }, _toDisplayString(_ctx.t('plugins.promptTemplates.editor.delete')), 9 /* TEXT, PROPS */, ["onClick", "disabled"]),
                                                   _createElementVNode("button", {
                                                     type: "button",
-                                                    class: "btn-mini",
+                                                    class: "btn-mini btn-confirm-mini",
                                                     onClick: _ctx.savePromptTemplate,
                                                     disabled: _ctx.pluginsLoading || _ctx.pluginConfigSaving
                                                   }, _toDisplayString(_ctx.t('plugins.promptTemplates.editor.save')), 9 /* TEXT, PROPS */, ["onClick", "disabled"])
@@ -10091,8 +10095,12 @@ return function render(_ctx, _cache) {
                                           ])
                                         ]),
                                         _createElementVNode("div", { class: "prompt-editor-body" }, [
-                                          _createElementVNode("label", { class: "form-label" }, _toDisplayString(_ctx.t('plugins.promptTemplates.editor.templateLabel')), 1 /* TEXT */),
+                                          _createElementVNode("label", {
+                                            class: "form-label",
+                                            for: "prompt-template-source"
+                                          }, _toDisplayString(_ctx.t('plugins.promptTemplates.editor.templateLabel')), 1 /* TEXT */),
                                           _withDirectives(_createElementVNode("textarea", {
+                                            id: "prompt-template-source",
                                             class: "form-input prompt-editor-textarea",
                                             "onUpdate:modelValue": $event => ((_ctx.promptTemplateDraftRaw.template) = $event),
                                             disabled: _ctx.promptTemplateDraft.isBuiltin,
@@ -10179,11 +10187,11 @@ return function render(_ctx, _cache) {
                       : (_ctx.pluginsActiveId === 'text-tools')
                         ? (_openBlock(), _createElementBlock("div", {
                             key: 3,
-                            class: "plugins-panel"
+                            class: "plugins-panel plugins-panel-text-tools"
                           }, [
                             _createElementVNode("div", { class: "plugins-panel-head" }, [
                               _createElementVNode("div", null, [
-                                _createElementVNode("div", { class: "plugins-panel-title" }, _toDisplayString(_ctx.t('plugins.textTools.title')), 1 /* TEXT */)
+                                _createElementVNode("h2", { class: "plugins-panel-title" }, _toDisplayString(_ctx.t('plugins.textTools.title')), 1 /* TEXT */)
                               ])
                             ]),
                             _createElementVNode("div", {
@@ -10206,8 +10214,12 @@ return function render(_ctx, _cache) {
                               _createElementVNode("div", { class: "prompt-compose-workspace" }, [
                                 _createElementVNode("div", { class: "prompt-compose-main" }, [
                                   _createElementVNode("div", { class: "prompt-compose-form" }, [
-                                    _createElementVNode("label", { class: "form-label" }, _toDisplayString(_ctx.t('plugins.textTools.compress.inputLabel')), 1 /* TEXT */),
+                                    _createElementVNode("label", {
+                                      class: "form-label",
+                                      for: "plugin-text-input"
+                                    }, _toDisplayString(_ctx.t('plugins.textTools.compress.inputLabel')), 1 /* TEXT */),
                                     _withDirectives(_createElementVNode("textarea", {
+                                      id: "plugin-text-input",
                                       class: "form-input prompt-editor-textarea",
                                       "onUpdate:modelValue": $event => ((_ctx.textToolsInput) = $event),
                                       rows: "10",
@@ -10226,7 +10238,7 @@ return function render(_ctx, _cache) {
                                     ]),
                                     _createElementVNode("button", {
                                       type: "button",
-                                      class: "btn-mini",
+                                      class: "btn-mini btn-confirm-mini",
                                       onClick: _ctx.copyTextToolsOutput,
                                       disabled: !_ctx.textToolsOutput
                                     }, _toDisplayString(_ctx.t('plugins.textTools.compress.copy')), 9 /* TEXT, PROPS */, ["onClick", "disabled"])
@@ -10250,7 +10262,7 @@ return function render(_ctx, _cache) {
                               id: "plugin-file-sharing"
                             }, [
                               _createElementVNode("div", { class: "plugins-panel-head" }, [
-                                _createElementVNode("div", { class: "plugins-panel-title" }, _toDisplayString(_ctx.t('plugins.fileSharing.title')), 1 /* TEXT */),
+                                _createElementVNode("h2", { class: "plugins-panel-title" }, _toDisplayString(_ctx.t('plugins.fileSharing.title')), 1 /* TEXT */),
                                 _createElementVNode("div", { class: "file-sharing-actions" }, [
                                   _createElementVNode("button", {
                                     type: "button",
@@ -10315,7 +10327,7 @@ return function render(_ctx, _cache) {
                                     _createElementVNode("div", { class: "file-sharing-actions" }, [
                                       _createElementVNode("button", {
                                         type: "button",
-                                        class: "btn-mini",
+                                        class: "btn-mini btn-confirm-mini",
                                         id: "upload-file-sharing",
                                         disabled: _ctx.fileSharingBusy,
                                         onClick: _ctx.uploadFileSharingItems
@@ -10351,7 +10363,7 @@ return function render(_ctx, _cache) {
                                       return (_openBlock(), _createElementBlock("li", {
                                         key: batch.id
                                       }, [
-                                        _createElementVNode("div", { class: "file-sharing-row" }, [
+                                        _createElementVNode("div", { class: "file-sharing-row file-sharing-batch-head" }, [
                                           _createElementVNode("strong", { dir: "auto" }, _toDisplayString(batch.folder || _ctx.t('plugins.fileSharing.files', { count: batch.files.length })), 1 /* TEXT */),
                                           _createElementVNode("button", {
                                             type: "button",
@@ -10378,7 +10390,7 @@ return function render(_ctx, _cache) {
                                           (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(batch.files, (file, index) => {
                                             return (_openBlock(), _createElementBlock("li", {
                                               key: index,
-                                              class: "file-sharing-row"
+                                              class: "file-sharing-row file-sharing-file"
                                             }, [
                                               _createElementVNode("span", { dir: "auto" }, _toDisplayString(file.name), 1 /* TEXT */),
                                               _createElementVNode("span", { class: "file-sharing-size" }, _toDisplayString(_ctx.t('plugins.fileSharing.bytes', { size: file.size })), 1 /* TEXT */),

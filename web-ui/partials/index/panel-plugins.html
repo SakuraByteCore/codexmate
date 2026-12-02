@@ -40,7 +40,7 @@
                             <div v-else-if="pluginsActiveId === 'prompt-templates'" class="plugins-panel">
                                 <div class="plugins-panel-head">
                                     <div>
-                                        <div class="plugins-panel-title">{{ t('plugins.promptTemplates.title') }}</div>
+                                        <h2 class="plugins-panel-title">{{ t('plugins.promptTemplates.title') }}</h2>
                                     </div>
                                     <div v-if="!pluginsSidebarVisible" class="settings-tab-actions">
                                         <button type="button" class="btn-tool btn-tool-compact" @click="loadPluginsOverview({ forceRefresh: true, silent: false })" :disabled="loading || !!initError || pluginsLoading">
@@ -68,8 +68,9 @@
                                     <div class="prompt-compose-workspace">
                                         <div class="prompt-compose-main">
                                         <div class="prompt-compose-form">
-                                            <label class="form-label">{{ t('plugins.promptTemplates.compose.selectTemplate') }}</label>
+                                            <label class="form-label" for="prompt-compose-template">{{ t('plugins.promptTemplates.compose.selectTemplate') }}</label>
                                             <select
+                                                id="prompt-compose-template"
                                                 class="form-select prompt-compose-template-select"
                                                 :value="promptComposerSelectedTemplateId"
                                                 @change="selectPromptComposerTemplate($event.target.value)"
@@ -119,7 +120,7 @@
                                                 <div>
                                                     <div class="prompt-vars-title">{{ t('plugins.promptTemplates.compose.outputTitle') }}</div>
                                                 </div>
-                                                <button type="button" class="btn-mini" @click="copyPromptComposerRendered" :disabled="pluginsLoading || !promptComposerRendered">{{ t('plugins.promptTemplates.compose.copy') }}</button>
+                                                <button type="button" class="btn-mini btn-confirm-mini" @click="copyPromptComposerRendered" :disabled="pluginsLoading || !promptComposerRendered">{{ t('plugins.promptTemplates.compose.copy') }}</button>
                                             </div>
                                             <textarea class="form-input prompt-preview-textarea" :value="promptComposerRendered" rows="10" readonly spellcheck="false" :aria-label="t('plugins.promptTemplates.compose.outputAria')"></textarea>
                                         </div>
@@ -135,7 +136,7 @@
                                                 v-model.trim="promptTemplatesKeyword"
                                                 :aria-label="t('plugins.promptTemplates.manage.searchAria')"
                                                 :placeholder="t('plugins.promptTemplates.manage.searchPlaceholder')">
-                                            <button type="button" class="btn-mini" @click="createPromptTemplate" :disabled="pluginsLoading || pluginConfigSaving">{{ t('plugins.promptTemplates.manage.create') }}</button>
+                                            <button type="button" class="btn-mini btn-confirm-mini" @click="createPromptTemplate" :disabled="pluginsLoading || pluginConfigSaving">{{ t('plugins.promptTemplates.manage.create') }}</button>
                                             <button type="button" class="btn-mini" @click="exportPromptTemplates" :disabled="pluginsLoading || !promptTemplatesList.length">{{ t('plugins.promptTemplates.manage.export') }}</button>
                                             <button type="button" class="btn-mini" @click="triggerPromptTemplatesImport" :disabled="pluginsLoading || pluginConfigSaving">{{ t('plugins.promptTemplates.manage.import') }}</button>
                                         </div>
@@ -200,7 +201,7 @@
                                                     <div v-if="!promptTemplateDraft.isBuiltin" class="prompt-editor-actions">
                                                         <button type="button" class="btn-mini" @click="duplicatePromptTemplate" :disabled="pluginsLoading || pluginConfigSaving">{{ t('plugins.promptTemplates.editor.duplicate') }}</button>
                                                         <button type="button" class="btn-mini delete" @click="deletePromptTemplate" :disabled="pluginsLoading || pluginConfigSaving">{{ t('plugins.promptTemplates.editor.delete') }}</button>
-                                                        <button type="button" class="btn-mini" @click="savePromptTemplate" :disabled="pluginsLoading || pluginConfigSaving">{{ t('plugins.promptTemplates.editor.save') }}</button>
+                                                        <button type="button" class="btn-mini btn-confirm-mini" @click="savePromptTemplate" :disabled="pluginsLoading || pluginConfigSaving">{{ t('plugins.promptTemplates.editor.save') }}</button>
                                                     </div>
                                                 </div>
                                                 <div v-if="promptTemplateDraft.isBuiltin" class="plugins-panel-note">
@@ -211,8 +212,9 @@
                                             </div>
 
                                             <div class="prompt-editor-body">
-                                                <label class="form-label">{{ t('plugins.promptTemplates.editor.templateLabel') }}</label>
+                                                <label class="form-label" for="prompt-template-source">{{ t('plugins.promptTemplates.editor.templateLabel') }}</label>
                                                 <textarea
+                                                    id="prompt-template-source"
                                                     class="form-input prompt-editor-textarea"
                                                     v-model="promptTemplateDraftRaw.template"
                                                     :disabled="promptTemplateDraft.isBuiltin"
@@ -255,10 +257,10 @@
                                     </div>
                                 </div>
                             </div>
-                            <div v-else-if="pluginsActiveId === 'text-tools'" class="plugins-panel">
+                            <div v-else-if="pluginsActiveId === 'text-tools'" class="plugins-panel plugins-panel-text-tools">
                                 <div class="plugins-panel-head">
                                     <div>
-                                        <div class="plugins-panel-title">{{ t('plugins.textTools.title') }}</div>
+                                        <h2 class="plugins-panel-title">{{ t('plugins.textTools.title') }}</h2>
                                     </div>
                                 </div>
 
@@ -277,8 +279,9 @@
                                     <div class="prompt-compose-workspace">
                                         <div class="prompt-compose-main">
                                             <div class="prompt-compose-form">
-                                                <label class="form-label">{{ t('plugins.textTools.compress.inputLabel') }}</label>
+                                                <label class="form-label" for="plugin-text-input">{{ t('plugins.textTools.compress.inputLabel') }}</label>
                                                 <textarea
+                                                    id="plugin-text-input"
                                                     class="form-input prompt-editor-textarea"
                                                     v-model="textToolsInput"
                                                     rows="10"
@@ -292,7 +295,7 @@
                                                 <div>
                                                     <div class="prompt-vars-title">{{ t('plugins.textTools.compress.outputTitle') }}</div>
                                                 </div>
-                                                <button type="button" class="btn-mini" @click="copyTextToolsOutput" :disabled="!textToolsOutput">{{ t('plugins.textTools.compress.copy') }}</button>
+                                                <button type="button" class="btn-mini btn-confirm-mini" @click="copyTextToolsOutput" :disabled="!textToolsOutput">{{ t('plugins.textTools.compress.copy') }}</button>
                                             </div>
                                             <textarea class="form-input prompt-preview-textarea" :value="textToolsOutput" rows="10" readonly spellcheck="false" :aria-label="t('plugins.textTools.compress.outputAria')"></textarea>
                                         </div>
