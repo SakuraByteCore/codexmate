@@ -49,7 +49,9 @@ export async function withGlobalOverrides(overrides, callback) {
 function readGitProjectFile(ref, relativePath) {
     return execFileSync('git', ['show', `${ref}:${relativePath}`], {
         cwd: projectRoot,
-        encoding: 'utf8'
+        encoding: 'utf8',
+        // The checked-in Web UI render is larger than execFileSync's default buffer.
+        maxBuffer: 4 * 1024 * 1024
     });
 }
 

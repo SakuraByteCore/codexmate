@@ -378,6 +378,7 @@ body::after {
 }
 
 .side-item {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -390,7 +391,7 @@ body::after {
     color: var(--color-text-secondary);
     text-align: left;
     cursor: pointer;
-    transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+    transition: background-color 160ms ease, color 160ms ease;
 }
 
 .side-item-icon {
@@ -399,7 +400,7 @@ body::after {
     height: 16px;
 }
 
-.side-item:hover {
+.side-item:where(:hover:not(.nav-intent-inactive)) {
     background: rgba(255, 255, 255, 0.64);
     color: var(--color-text-primary);
 }
@@ -418,18 +419,25 @@ body::after {
     box-shadow: none;
 }
 
-.side-item.active,
-.side-item.nav-intent-active {
-    background: var(--side-active-surface, #FFFFFF);
+.side-item:is(.active, .nav-intent-active):not(.nav-intent-inactive) {
+    background-color: var(--color-surface);
+    background-color: color-mix(in srgb, var(--color-brand) 16%, var(--color-surface));
     color: var(--color-text-primary);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
-.side-item.nav-intent-inactive,
-.side-item.active.nav-intent-inactive {
+.side-item:is(.active, .nav-intent-active):not(.nav-intent-inactive)::before {
+    content: "";
+    position: absolute;
+    inset: 8px auto 8px 4px;
+    width: 3px;
+    border-radius: 2px;
+    background-color: var(--color-brand-dark);
+    pointer-events: none;
+}
+
+.side-item.nav-intent-inactive {
     background: transparent;
     color: var(--color-text-secondary);
-    box-shadow: none;
 }
 
 .side-item-title {
@@ -438,8 +446,7 @@ body::after {
     line-height: 1.25;
 }
 
-.side-item.active:not(.nav-intent-inactive) .side-item-title,
-.side-item.nav-intent-active .side-item-title {
+.side-item:is(.active, .nav-intent-active):not(.nav-intent-inactive) .side-item-title {
     font-weight: 700;
 }
 
@@ -454,8 +461,7 @@ body::after {
     min-height: 1.4em;
 }
 
-.side-item.active .side-item-meta,
-.side-item.nav-intent-active .side-item-meta {
+.side-item:is(.active, .nav-intent-active):not(.nav-intent-inactive) .side-item-meta {
     color: var(--color-text-secondary);
 }
 

@@ -119,20 +119,11 @@
 [data-theme="violet"] .lang-switch-track::after {
     background-image:none; background-color:color-mix(in oklch, var(--color-brand) 18%, transparent);
 }
-[data-theme="violet"] .side-item:hover {
+[data-theme="violet"] .side-item:where(:hover:not(.nav-intent-inactive)) {
     background-color:color-mix(in oklch, var(--color-surface) 64%, transparent);
 }
 [data-theme="violet"] .side-item.side-item-disabled,
 [data-theme="violet"] .side-item.side-item-disabled:hover {
-    box-shadow:none;
-}
-[data-theme="violet"] .side-item.active,
-[data-theme="violet"] .side-item.nav-intent-active {
-    background-color:var(--side-active-surface, var(--color-surface));
-    box-shadow:none;
-}
-[data-theme="violet"] .side-item.nav-intent-inactive,
-[data-theme="violet"] .side-item.active.nav-intent-inactive {
     box-shadow:none;
 }
 [data-theme="violet"] .brand-logo {
@@ -1498,13 +1489,7 @@
 [data-theme="violet"] #panel-plugins .plugins-sidebar {
     box-shadow:none;
 }
-[data-theme="violet"] #panel-plugins .plugins-item.active {
-    box-shadow:none;
-}
 [data-theme="violet"] #panel-plugins .plugins-panel {
-    box-shadow:none;
-}
-[data-theme="violet"] #panel-plugins .mode-pill.active {
     box-shadow:none;
 }
 [data-theme="violet"] #panel-plugins .prompt-template-item {
