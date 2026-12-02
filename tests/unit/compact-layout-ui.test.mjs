@@ -67,9 +67,9 @@ test('styles keep desktop layout wide and session history readable on large scre
     assert.ok(footerActionBlock, 'missing footer action style block');
     assert.doesNotMatch(footerActionBlock[0], /display:\s*none;/);
     assert.match(footerActionBlock[0], /display:\s*flex;[^}]*height:\s*34px;/);
-    assert.match(styles, /\.side-section-title,\s*\.side-item-title\s*\{[^}]*white-space:\s*nowrap;/);
+    assert.match(styles, /\.side-section-title,\s*\.side-item-title,[^{]*\{[^}]*white-space:\s*normal;[^}]*overflow-wrap:\s*anywhere;/);
     assert.match(styles, /\.side-item-icon\s*\{[^}]*width:\s*16px;[^}]*height:\s*16px;/);
-    assert.match(styles, /\.side-item\s*\{[^}]*gap:\s*10px;[^}]*height:\s*34px;[^}]*border-radius:\s*8px;[^}]*text-align:\s*left;/);
+    assert.match(styles, /\.side-item\s*\{[^}]*gap:\s*10px;[^}]*min-height:\s*34px;[^}]*border-radius:\s*8px;[^}]*text-align:\s*left;/);
     assert.doesNotMatch(styles, /\.side-section \+ \.side-section\s*\{[^}]*border-top:/);
     assert.match(styles, /\.main-panel\s*\{[\s\S]*overflow-y:\s*auto;[\s\S]*height:\s*100vh;[\s\S]*scrollbar-width:\s*none;/);
     assert.match(styles, /\.main-panel-topbar\s*\{[\s\S]*position:\s*sticky;[\s\S]*top:\s*0;/);
