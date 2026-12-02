@@ -50,9 +50,6 @@
                                 <span class="skills-flow-count">{{ skillsList.length }}</span>
                             </div>
                             <div class="skills-flow-actions">
-                                <button type="button" class="skills-action-btn" @click="backupCurrentSkills" :disabled="loading || !!initError || skillsMarketBusy || skillsList.length === 0">
-                                    {{ skillsBackingUp ? t('market.backup.running') : t('market.backup.action') }}
-                                </button>
                                 <button type="button" class="skills-action-btn" @click="exportMarketSelectedSkills" :disabled="loading || !!initError || skillsMarketBusy || skillsMarketSelectedCount === 0">
                                     {{ skillsExporting ? t('market.export.running') : t('market.export.action') }} ({{ skillsMarketSelectedCount }})
                                 </button>
@@ -61,6 +58,16 @@
                                     <svg v-else viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" width="14" height="14" class="spin"><path d="M10 2v4m0 8v4M2 10h4m8 0h4m-3.5-6.5l2.5 2.5M4 4l2.5 2.5M16 16l-2.5-2.5M4 16l2.5-2.5"/></svg>
                                 </button>
                             </div>
+                        </div>
+                        <div class="skills-flow-actions">
+                            <button type="button" class="skills-action-btn" @click="backupCurrentSkills" :disabled="loading || !!initError || skillsMarketBusy || skillsList.length === 0">
+                                {{ skillsBackingUp ? t('market.backup.running') : t('market.backup.export') }}
+                            </button>
+                            <button type="button" class="skills-action-btn" @click="triggerSkillsZipImport('backup')" :disabled="loading || !!initError || skillsMarketBusy">
+                                {{ skillsZipImporting ? t('modal.skills.actions.zipImporting') : t('market.backup.import') }}
+                            </button>
+                            <input ref="skillsBackupImportInput" type="file" accept=".zip,application/zip" hidden
+                                @change="handleSkillsZipImportChange($event, 'backup')" @cancel="delete $event.target.dataset.targetApp">
                         </div>
                         <div v-if="skillsList.length > 0" class="skills-market-selection-bar">
                             <label class="skills-market-select-all">

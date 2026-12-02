@@ -4,6 +4,40 @@ import { pathToFileURL } from 'url';
 import { withGlobalOverrides } from './helpers/web-ui-app-options.mjs';
 
 const startupModule = await import(pathToFileURL(path.join(process.cwd(), 'web-ui', 'modules', 'app.methods.startup-claude.mjs')));
+const dashboardModule = await import(pathToFileURL(path.join(process.cwd(), 'web-ui', 'modules', 'app.computed.dashboard.mjs')));
+
+test('Codex config load and refresh prefer the active config model over remembered selections', async () => {
+    const rememberedModels = { alpha: 'stale-model', beta: 'beta-model' };
+    const status = { provider: 'alpha', model: 'configured-model', currentModels: rememberedModels };
+    const responses = {
+        status,
+        list: { providers: [{ name: 'alpha' }, { name: 'beta' }] },
+        models: { models: ['configured-model', 'new-model'], source: 'remote' }
+    };
+    const computed = dashboardModule.createDashboardComputed();
+    const vm = {
+        ...startupModule.createStartupClaudeMethods({ api: async action => responses[action] }),
+        normalizePositiveIntegerInput: () => ({ ok: true, text: '1' }),
+        maybeShowStarPrompt() {},
+        loadCodexAuthProfiles() {},
+        get displayCurrentProvider() { return this.currentProvider; },
+        get activeProviderModel() { return computed.activeProviderModel.call(this); },
+        get codexModelOptions() { return computed.codexModelOptions.call(this); }
+    };
+
+    for (const model of ['configured-model', 'new-model', '未设置']) {
+        status.model = model;
+        const expected = model === '未设置' ? '' : model;
+        assert.strictEqual(await vm.loadAll(), true);
+        assert.strictEqual(vm.currentModel, expected);
+        assert.strictEqual(vm.activeProviderModel('alpha'), expected);
+        assert.strictEqual(vm.activeProviderModel('beta'), 'beta-model');
+        assert.strictEqual(vm.modelsHasCurrent, !!expected);
+        assert.ok(!vm.codexModelOptions.includes('stale-model'));
+        if (expected) assert.strictEqual(vm.codexModelOptions[0], expected);
+    }
+    assert.deepStrictEqual(rememberedModels, { alpha: 'stale-model', beta: 'beta-model' });
+});
 
 function createDeferred() {
     let resolve = null;
