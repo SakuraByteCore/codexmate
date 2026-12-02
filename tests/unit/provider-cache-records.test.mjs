@@ -325,7 +325,7 @@ test('provider cache UI template renders provider cards and collapsible raw JSON
     assert.match(html, /announcement\.project\.cache\.title/);
     assert.match(html, /getProviderCacheAnnouncementSummary\(\)\.providerCount/);
     assert.match(html, /openProviderCacheDetailsFromAnnouncement/);
-    assert.match(readProjectFile('web-ui/partials/index/layout-header.html'), /<button\s+type="button"\s+class="side-rail-action side-announcement-button"\s+@click="openProviderCacheAnnouncementModal">[\s\S]*?<span>\{\{ t\('announcement\.providerCache\.open'\) \}\}<\/span>/);
+    assert.match(readProjectFile('web-ui/partials/index/layout-header.html'), /<button\s+type="button"\s+class="side-rail-action side-announcement-button"[^>]*:aria-label="t\('announcement\.providerCache\.open'\)"[^>]*aria-haspopup="dialog"[^>]*@click="openProviderCacheAnnouncementModal">[\s\S]*?<span v-if="!hasReadSideAnnouncement" class="side-announcement-unread"/);
     assert.match(html, /syncProviderCacheRecords/);
     assert.match(html, /modal\.providerCache\.sync/);
     assert.match(readProjectFile('web-ui/partials/index/panel-settings.html'), /settings\.providerCache\.sync/);
@@ -338,7 +338,7 @@ test('provider cache UI template renders provider cards and collapsible raw JSON
     assert.match(html, /modal\.providerCache\.rawJson/);
     assert.match(html, /provider-cache-footer/);
 
-    assert.match(css, /\.side-rail-action\s*\{[^}]*width:\s*100%;[^}]*min-height:\s*44px;/);
+    assert.match(css, /\.side-announcement-button\s*\{[^}]*width:\s*34px;[^}]*height:\s*34px;[^}]*border-radius:\s*50%;/);
     assert.match(css, /\.provider-cache-announcement-modal/);
     assert.match(css, /\.project-announcement-feature-grid/);
     assert.match(css, /\.provider-cache-summary-grid/);

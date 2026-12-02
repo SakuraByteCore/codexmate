@@ -150,9 +150,9 @@
         </div>
 
         <!-- 项目功能公告模态框 -->
-        <div v-if="showProviderCacheAnnouncementModal" class="modal-overlay project-announcement-overlay" @click.self="closeProviderCacheAnnouncementModal">
+        <div v-if="showProviderCacheAnnouncementModal" class="modal-overlay project-announcement-overlay" @click.self="closeProviderCacheAnnouncementModal" @keydown.esc.stop.prevent="closeProviderCacheAnnouncementModal">
             <div class="modal provider-cache-announcement-modal project-announcement-modal" role="dialog" aria-modal="true" aria-labelledby="provider-cache-announcement-title">
-                <button type="button" class="project-announcement-close" :aria-label="t('announcement.project.closeAria')" @click="closeProviderCacheAnnouncementModal">×</button>
+                <button type="button" class="project-announcement-close" ref="sideAnnouncementClose" :aria-label="t('announcement.project.closeAria')" @click="closeProviderCacheAnnouncementModal">×</button>
                 <div class="project-announcement-header">
                     <div class="project-announcement-eyebrow">{{ t('announcement.project.eyebrow') }}</div>
                     <div class="modal-title project-announcement-title" id="provider-cache-announcement-title">{{ t('announcement.project.title') }}</div>

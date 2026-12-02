@@ -508,24 +508,26 @@
 
 /* ---- Provider cache records ---- */
 .project-announcement-overlay {
-    background:
-        radial-gradient(circle at 50% 15%, rgba(255, 248, 241, 0.12), rgba(255, 248, 241, 0) 34%),
-        linear-gradient(to bottom, rgba(31, 26, 23, 0.48) 0%, rgba(31, 26, 23, 0.68) 100%);
-    backdrop-filter: blur(10px) saturate(120%);
-    -webkit-backdrop-filter: blur(10px) saturate(120%);
+    background: linear-gradient(rgba(31, 26, 23, 0.28), rgba(31, 26, 23, 0.28));
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding: var(--side-popup-gap) 8px calc(var(--side-rail-bottom-inset) + var(--side-toolbar-height) + var(--side-popup-gap));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
 }
 
-.provider-cache-announcement-modal {
+.project-announcement-overlay .provider-cache-announcement-modal {
     position: relative;
-    width: min(720px, calc(100vw - 32px));
-    max-width: min(720px, calc(100vw - 32px));
-    max-height: min(86vh, 900px);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    background: rgba(255, 253, 250, 0.985);
-    border-color: rgba(137, 111, 94, 0.22);
+    width: min(520px, 100%);
+    max-width: none;
+    max-height: 100%;
+    overflow: auto;
+    scrollbar-gutter: stable;
+    display: block;
+    background: var(--color-surface-elevated);
+    border-color: var(--color-border-soft);
     font-size: 12px;
+    animation: none;
 }
 
 .project-announcement-close {

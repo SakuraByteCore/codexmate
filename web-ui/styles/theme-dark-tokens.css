@@ -3,6 +3,10 @@
    作用于 <html data-theme="dark">；浅色默认值见 base-theme.css
    ============================================ */
 :root[data-theme="dark"] {
+    --side-rail-surface: #202124;
+    --side-toolbar-border: var(--color-border-soft);
+    --side-section-title-color: var(--color-text-muted);
+    --side-active-surface: var(--color-surface-elevated);
     color-scheme: dark;
 
     /* 品牌色：保留暖橙 accent，提亮适配暗底 */

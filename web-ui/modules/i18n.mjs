@@ -70,12 +70,13 @@ export function createI18nMethods() {
         toggleLanguageMenu() {
             this.languageMenuOpen = !this.languageMenuOpen;
         },
-        closeLanguageMenu() {
+        closeLanguageMenu(restoreFocus = false) {
             this.languageMenuOpen = false;
+            if (restoreFocus) this.$refs?.sideLanguageTrigger?.focus();
         },
         selectLanguage(nextLang) {
             this.setLang(nextLang);
-            this.languageMenuOpen = false;
+            this.closeLanguageMenu(true);
         },
         handleLanguageMenuFocusOut(event) {
             const currentTarget = event && event.currentTarget;

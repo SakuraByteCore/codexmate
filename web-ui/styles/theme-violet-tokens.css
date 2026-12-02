@@ -7,6 +7,9 @@
  * Regenerate: node scripts/generate-ocean-theme-css.mjs violet
  */
 :root[data-theme="violet"] {
+    --side-rail-surface: var(--color-surface);
+    --side-toolbar-border: var(--color-border-soft);
+    --side-section-title-color: var(--color-text-muted);
     color-scheme: light;
     --color-brand: oklch(54.5% 0.250346 297.016);
     --color-brand-dark: oklch(49% 0.225 297.016);
