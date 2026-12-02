@@ -252,7 +252,8 @@ body::after {
     flex: 0 0 auto;
     display: flex;
     flex-direction: row;
-    height: var(--side-toolbar-height);
+    min-height: var(--side-toolbar-height);
+    padding-block: 4px;
     align-items: center;
     justify-content: space-between;
     gap: 4px;
@@ -369,12 +370,16 @@ body::after {
     text-align: left;
 }
 
+/* Keep the rail compact without shortening localized labels. */
 .side-section-title,
-.side-item-title {
+.side-item-title,
+.brand-kicker,
+.side-update-title,
+.side-language-menu .side-rail-action span,
+.side-language-option > :is(span, small) {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 .side-item {
@@ -383,8 +388,8 @@ body::after {
     align-items: center;
     gap: 10px;
     width: 100%;
-    height: 34px;
-    padding: 0 4px 0 10px;
+    min-height: 34px;
+    padding: 6px 4px 6px 10px;
     border: 0;
     border-radius: 8px;
     background: transparent;
@@ -477,7 +482,9 @@ body::after {
     user-select: none;
     cursor: default;
     flex: 0 0 4px;
+    min-height: 0;
     height: 4px;
+    padding-block: 0;
     overflow: hidden;
 }
 
@@ -553,7 +560,6 @@ body::after {
     color: var(--color-text-primary);
     letter-spacing: -0.01em;
     font-weight: 700;
-    white-space: nowrap;
 }
 
 @supports (-webkit-background-clip: text) or (background-clip: text) {
@@ -637,9 +643,9 @@ body::after {
 }
 
 .side-update-notice {
-    height: 32px;
+    min-height: 32px;
     margin-inline: -6px;
-    padding: 0 10px;
+    padding: 4px 10px;
     border: 1px solid rgba(200, 121, 99, 0.16);
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.52);
@@ -708,10 +714,6 @@ body::after {
 
 .side-update-title {
     flex: 1 1 auto;
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
     font-weight: 600;
 }
 
@@ -997,13 +999,9 @@ body::after {
 
 .side-language-menu .side-rail-action {
     width: 100%;
-}
-
-.side-language-menu .side-rail-action span {
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    height: auto;
+    min-height: 34px;
+    padding-block: 4px;
 }
 
 .side-announcement-button {

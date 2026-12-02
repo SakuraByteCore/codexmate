@@ -55,9 +55,9 @@ test('sidebar exposes an accessible language dropdown menu', () => {
     assert.match(styles, /\.side-language-menu\s*\{[^}]*position:\s*relative;/);
     assert.match(html, /class="side-rail-footer">\s*<div class="side-language-menu"[\s\S]*?class="side-rail-action side-announcement-button"/);
     assert.match(styles, /--side-toolbar-height:\s*52px;/);
-    assert.match(styles, /\.side-rail-footer\s*\{[^}]*position:\s*relative;[^}]*flex-direction:\s*row;[^}]*height:\s*var\(--side-toolbar-height\);[^}]*align-items:\s*center;/);
+    assert.match(styles, /\.side-rail-footer\s*\{[^}]*position:\s*relative;[^}]*flex-direction:\s*row;[^}]*min-height:\s*var\(--side-toolbar-height\);[^}]*align-items:\s*center;/);
     assert.match(styles, /\.sidebar-collapsed \.side-rail\s*\{[^}]*padding:\s*14px 8px 0;/);
-    assert.match(styles, /\.side-language-menu \.side-rail-action\s*\{[^}]*width:\s*100%;/);
+    assert.match(styles, /\.side-language-menu \.side-rail-action\s*\{[^}]*width:\s*100%;[^}]*height:\s*auto;[^}]*min-height:\s*34px;/);
     assert.match(styles, /\.side-rail-action\s*\{[^}]*display:\s*flex;[^}]*height:\s*34px;[^}]*border-radius:\s*999px;/);
     assert.match(styles, /\.side-language-option\s*\{[^}]*min-height:\s*36px;/);
 });
