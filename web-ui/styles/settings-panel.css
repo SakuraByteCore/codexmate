@@ -511,7 +511,7 @@
     background: linear-gradient(rgba(31, 26, 23, 0.28), rgba(31, 26, 23, 0.28));
     align-items: flex-end;
     justify-content: flex-start;
-    padding: var(--side-popup-gap) 8px calc(var(--side-rail-bottom-inset) + var(--side-toolbar-height) + var(--side-popup-gap));
+    padding: var(--side-popup-gap) 8px calc(var(--side-toolbar-height) + var(--side-popup-gap));
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
 }

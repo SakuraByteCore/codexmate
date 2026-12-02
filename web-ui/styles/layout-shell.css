@@ -22,8 +22,7 @@ body::after {
 :root {
     --side-rail-width: 248px;
     --side-rail-collapsed-width: 136px;
-    --side-rail-bottom-inset: 14px;
-    --side-toolbar-height: 38px;
+    --side-toolbar-height: 52px;
     --side-popup-gap: 8px;
 }
 
@@ -57,7 +56,7 @@ body::after {
     display: flex;
     flex-direction: column;
     gap: 0;
-    padding: 14px 10px;
+    padding: 14px 10px 0;
     background: var(--side-rail-surface, #FAF7F5);
     border-right: 1px solid rgba(137, 111, 94, 0.10);
     border-radius: 0;
@@ -477,7 +476,7 @@ body::after {
 }
 
 .sidebar-collapsed .side-rail {
-    padding: 14px 8px var(--side-rail-bottom-inset);
+    padding: 14px 8px 0;
 }
 
 .sidebar-collapsed .side-item-meta {
@@ -925,7 +924,7 @@ body::after {
     bottom: calc(100% + var(--side-popup-gap));
     z-index: 20;
     width: 176px;
-    max-height: calc(100dvh - var(--side-rail-bottom-inset) - var(--side-toolbar-height) - 16px);
+    max-height: calc(100dvh - var(--side-toolbar-height) - 16px);
     overflow: auto;
     overscroll-behavior: contain;
     padding: 6px;
