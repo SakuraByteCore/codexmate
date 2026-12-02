@@ -128,7 +128,7 @@ Codex Mate manages existing tools and local records. It is not a new AI model or
 - **Usage Analytics**: Visualize message trends and top projects
 - **Prompt Templates**: Variable-fill dialog on invocation, one-template JSON sharing, and versioned plugin template configuration with history Diff and rollback. `git_diff` is pasted text, not an executed command.
 - **MCP Integration**: Expose local tools and resources via MCP stdio
-- **Auto Update**: Click the Web UI update notice to view versions and copy `codexmate update`. Run it on the service host, then restart the service after a successful update. Clicking or copying does not run updates
+- **Updates**: Use the update notice to download the matching Windows, macOS, or Linux desktop installer from GitHub without leaving the app. Install it manually. For CLI + Web installs, copy `codexmate update`, run it on the service host, then restart the service.
 
 </details>
 

@@ -182,6 +182,7 @@ const {
 } = require('./cli/skills');
 const { cmdImportSkills: cmdImportSkillsFromUrl } = require('./cli/import-skills-url');
 const { cmdToolUpdate, fetchLatestVersionStatus } = require('./cli/update');
+const { getDesktopUpdateTarget } = require('./cli/desktop-release');
 const {
     getFileStatSafe,
     isBootstrapLikeText,
@@ -14718,15 +14719,17 @@ function createWebServer({ htmlPath, assetsDir, webDir, host, port, openBrowser 
                                     return '';
                                 }
                             })();
+                            const desktopTarget = getDesktopUpdateTarget();
                             try {
                                 const force = !!(params && params.force);
-                                result = await fetchLatestVersionStatus({ currentVersion, timeoutMs: 2000, cacheTtlMs: force ? 0 : undefined });
+                                result = await fetchLatestVersionStatus({ currentVersion, desktopTarget, timeoutMs: desktopTarget ? 5000 : 2000, cacheTtlMs: force ? 0 : undefined });
                             } catch (e) {
                                 result = {
                                     currentVersion,
                                     latestVersion: '',
                                     updateAvailable: false,
-                                    source: 'npm',
+                                    source: desktopTarget ? 'github' : 'npm',
+                                    ...(desktopTarget ? { updateAction: 'download', asset: null } : {}),
                                     checkedAt: new Date().toISOString(),
                                     cached: false,
                                     error: e && e.message ? e.message : '获取最新版本失败'

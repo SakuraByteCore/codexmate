@@ -142,3 +142,64 @@ test('About renders a separate forced check and a conditional manual update entr
     assert.match(view ?? '', /!appVersionStatusLoading && !appVersionStatusError && isAppUpdateAvailable\(\)/);
     assert.match(view ?? '', /@click="openAppUpdateModal\(\$event.currentTarget\)"/);
 });
+
+const windowsAsset = {
+    name: 'codexmate-setup-0.1.36.exe',
+    url: 'https://github.com/SakuraByteCore/codexmate/releases/download/v0.1.36/codexmate-setup-0.1.36.exe'
+};
+
+test('desktop update waits for an explicit click and reports native download outcomes', async () => {
+    const ctx = createUpdateContext({ appVersion: '0.1.35', appLatestVersion: '0.1.36', appUpdateAction: 'download', appUpdateAsset: windowsAsset });
+    const focused = [];
+    const calls = [];
+    const trigger = { focus: () => focused.push('trigger') };
+    let finish;
+    await withGlobalOverrides({
+        document: { getElementById: id => ({ focus: () => focused.push(id) }) },
+        window: { desktopBridge: { downloadUpdate: url => { calls.push(url); return new Promise(resolve => { finish = resolve; }); } } }
+    }, async () => {
+        ctx.handleAppVersionStatusClick({ currentTarget: trigger });
+        assert.equal(ctx.showAppUpdateModal, true);
+        assert.deepEqual(calls, []);
+        assert.deepEqual(focused, ['app-update-primary']);
+        for (const status of ['cancelled', 'failed', 'unavailable', 'completed']) {
+            const pending = ctx.downloadAppUpdate();
+            assert.equal(ctx.appUpdateDownloadPending, true);
+            const before = calls.length;
+            await ctx.downloadAppUpdate();
+            assert.equal(calls.length, before);
+            finish({ status });
+            await pending;
+            assert.equal(ctx.appUpdateDownloadStatus, status);
+            assert.equal(ctx.appUpdateDownloadPending, false);
+        }
+        assert.deepEqual(calls, Array(4).fill(windowsAsset.url));
+        ctx.closeAppUpdateModal();
+        assert.equal(focused.at(-1), 'trigger');
+    });
+});
+
+test('missing assets or a failed recheck never leave a stale desktop download', async () => {
+    let response;
+    const calls = [];
+    const ctx = createUpdateContext({ ...createInstallMethods({ api(action, params) { calls.push([action, params]); return response; } }), appVersion: '0.1.35' });
+    const desktop = { latestVersion: '0.1.36', updateAction: 'download', source: 'github' };
+    response = { ...desktop, asset: null };
+    assert.equal(await ctx.loadAppVersionStatus(), true);
+    assert.equal(ctx.appUpdateAction, 'download');
+    assert.equal(ctx.isAppUpdateAvailable(), true);
+    assert.equal(ctx.appUpdateAsset, null);
+    response = { ...desktop, asset: windowsAsset };
+    await ctx.retryAppUpdateDownloadCheck();
+    assert.deepEqual(calls.at(-1), ['version-status', { force: true }]);
+    assert.deepEqual(ctx.appUpdateAsset, windowsAsset);
+    response = { error: 'offline', updateAction: 'download' };
+    await ctx.retryAppUpdateDownloadCheck();
+    assert.equal(ctx.appUpdateAction, 'download');
+    assert.equal(ctx.appUpdateAsset, null);
+    assert.equal(ctx.appVersionStatusKind(), 'error');
+    response = { ...desktop, latestVersion: '0.1.35', asset: null };
+    await ctx.retryAppUpdateDownloadCheck();
+    assert.equal(ctx.appVersionStatusKind(), 'current');
+    assert.equal(ctx.appUpdateAsset, null);
+});

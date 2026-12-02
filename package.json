@@ -23,6 +23,7 @@
     ".": "./cli.js",
     "./lib/*": "./lib/*.js",
     "./web-ui/*": "./web-ui/*",
+    "./desktop-release": "./cli/desktop-release.js",
     "./res/*": "./web-ui/res/*"
   },
   "scripts": {
