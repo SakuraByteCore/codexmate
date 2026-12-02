@@ -17,6 +17,8 @@ export function createProviderCacheMethods(options = {}) {
 
         async openProviderCacheAnnouncementModal() {
             this.showProviderCacheAnnouncementModal = true;
+            this.hasReadSideAnnouncement = true;
+            this.$nextTick?.(() => this.$refs.sideAnnouncementClose?.focus());
             if (!this.providerCacheLoadedOnce) {
                 await this.loadProviderCacheRecords();
             }
@@ -24,6 +26,7 @@ export function createProviderCacheMethods(options = {}) {
 
         closeProviderCacheAnnouncementModal() {
             this.showProviderCacheAnnouncementModal = false;
+            this.$nextTick?.(() => this.$refs.sideAnnouncementTrigger?.focus());
         },
 
         async openProviderCacheDetailsFromAnnouncement() {

@@ -12,6 +12,8 @@ test('sidebar language menu toggles and applies selected language', () => {
     const context = {
         languageMenuOpen: false,
         lang: 'zh',
+        closeLanguageMenu: methods.closeLanguageMenu,
+        $refs: { sideLanguageTrigger: { focus() { calls.push('focus'); } } },
         setLang(next) {
             calls.push(next);
             this.lang = next;
@@ -21,7 +23,7 @@ test('sidebar language menu toggles and applies selected language', () => {
     methods.toggleLanguageMenu.call(context);
     assert.strictEqual(context.languageMenuOpen, true);
     methods.selectLanguage.call(context, 'en');
-    assert.deepStrictEqual(calls, ['en']);
+    assert.deepStrictEqual(calls, ['en', 'focus']);
     assert.strictEqual(context.languageMenuOpen, false);
 });
 
@@ -39,21 +41,23 @@ test('sidebar exposes an accessible language dropdown menu', () => {
     const styles = readBundledWebUiCss();
 
     assert.match(html, /class="side-language-menu"/);
-    const trigger = html.match(/<div class="side-language-menu">[\s\S]*?<\/button>/);
+    const trigger = html.match(/<div class="side-language-menu"[^>]*>[\s\S]*?<\/button>/);
     assert.ok(trigger, 'sidebar language trigger must exist');
-    assert.match(trigger[0], /@keydown\.esc\.prevent="closeLanguageMenu">/);
-    assert.match(trigger[0], /<span>\{\{ currentLanguageLabel\(\) \}\}<\/span>/);
+    assert.match(trigger[0], /@keydown\.esc\.stop\.prevent="closeLanguageMenu\(true\)">/);
+    assert.match(trigger[0], /<span>\{\{ lang === 'ja' \|\| lang === 'zh' \? currentLanguageLabel\(\) : lang\.toUpperCase\(\) \}\}<\/span>/);
     assert.doesNotMatch(trigger[0], /\{\{ t\('settings\.language\.sideLabel'/);
     assert.match(trigger[0], /:aria-label="t\('settings\.language\.sideLabel', \{ language: currentLanguageLabel\(\) \}\)"/);
     assert.match(html, /:aria-expanded="languageMenuOpen \? 'true' : 'false'"/);
     assert.match(html, /aria-haspopup="menu"/);
     assert.match(html, /class="side-language-dropdown" role="menu"/);
     assert.match(html, /role="menuitemradio"/);
-    assert.match(styles, /\.side-language-dropdown\s*\{[^}]*position:\s*absolute;[^}]*bottom:\s*calc\(100% \+ 8px\);/);
+    assert.match(styles, /\.side-language-dropdown\s*\{[^}]*position:\s*absolute;[^}]*bottom:\s*calc\(100% \+ var\(--side-popup-gap\)\);/);
     assert.match(styles, /\.side-language-menu\s*\{[^}]*position:\s*relative;/);
-    assert.match(html, /class="side-rail-footer">\s*<button[\s\S]*?class="side-rail-action side-announcement-button"[\s\S]*?class="side-language-menu"/);
-    assert.match(styles, /\.side-rail-footer\s*\{[^}]*position:\s*relative;[^}]*flex-direction:\s*column;/);
-    assert.match(styles, /\.side-rail-action\s*\{[^}]*display:\s*grid;[^}]*width:\s*100%;[^}]*min-height:\s*44px;/);
+    assert.match(html, /class="side-rail-footer">\s*<div class="side-language-menu"[\s\S]*?class="side-rail-action side-announcement-button"/);
+    assert.match(styles, /--side-toolbar-height:\s*38px;/);
+    assert.match(styles, /\.side-rail-footer\s*\{[^}]*position:\s*relative;[^}]*flex-direction:\s*row;[^}]*height:\s*var\(--side-toolbar-height\);/);
+    assert.match(styles, /\.side-language-menu \.side-rail-action\s*\{[^}]*width:\s*100%;/);
+    assert.match(styles, /\.side-rail-action\s*\{[^}]*display:\s*flex;[^}]*height:\s*34px;[^}]*border-radius:\s*999px;/);
     assert.match(styles, /\.side-language-option\s*\{[^}]*min-height:\s*36px;/);
 });
 

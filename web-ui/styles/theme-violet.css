@@ -16,6 +16,9 @@
  * Regenerate: node scripts/generate-ocean-theme-css.mjs violet
  */
 :root[data-theme="violet"] {
+    --side-rail-surface: var(--color-surface);
+    --side-toolbar-border: var(--color-border-soft);
+    --side-section-title-color: var(--color-text-muted);
     color-scheme: light;
     --color-brand: oklch(54.5% 0.250346 297.016);
     --color-brand-dark: oklch(49% 0.225 297.016);
@@ -65,7 +68,7 @@
    ========================================================================== */
 
 [data-theme="violet"] .side-rail {
-    background-image:none; background-color:color-mix(in oklch, var(--color-surface) 95%, transparent);
+    background-color:var(--side-rail-surface, var(--color-surface));
     border-right:1px solid color-mix(in oklch, var(--color-border) 10%, transparent);
     box-shadow:none;
 }
@@ -76,9 +79,6 @@
 }
 [data-theme="violet"] .side-rail-collapse-toggle:hover {
     border-color:color-mix(in oklch, var(--color-brand) 35%, transparent);
-}
-[data-theme="violet"] .side-section + .side-section {
-    border-top:1px solid color-mix(in oklch, var(--color-border) 8%, transparent);
 }
 [data-theme="violet"] .lang-choice {
     border:1px solid color-mix(in oklch, var(--color-border) 32%, transparent);
@@ -104,6 +104,9 @@
 [data-theme="violet"] .lang-fab .lang-switch:hover .lang-switch-track {
     border-color:color-mix(in oklch, var(--color-brand) 70%, transparent);
 }
+[data-theme="violet"] .side-rail-footer {
+    border-top:1px solid var(--side-toolbar-border, var(--color-surface));
+}
 [data-theme="violet"] .lang-switch-track {
     border:1px solid color-mix(in oklch, var(--color-border) 38%, transparent);
     background-color:color-mix(in oklch, var(--color-surface) 78%, transparent);
@@ -116,9 +119,6 @@
 [data-theme="violet"] .lang-switch-track::after {
     background-image:none; background-color:color-mix(in oklch, var(--color-brand) 18%, transparent);
 }
-[data-theme="violet"] .side-item {
-    box-shadow:none;
-}
 [data-theme="violet"] .side-item:hover {
     background-color:color-mix(in oklch, var(--color-surface) 64%, transparent);
 }
@@ -128,20 +128,12 @@
 }
 [data-theme="violet"] .side-item.active,
 [data-theme="violet"] .side-item.nav-intent-active {
-    border-color:color-mix(in oklch, var(--color-brand) 22%, transparent);
-    background-image:none; background-color:color-mix(in oklch, var(--color-surface) 86%, transparent);
+    background-color:var(--side-active-surface, var(--color-surface));
     box-shadow:none;
 }
 [data-theme="violet"] .side-item.nav-intent-inactive,
 [data-theme="violet"] .side-item.active.nav-intent-inactive {
     box-shadow:none;
-}
-[data-theme="violet"] .sidebar-collapsed .side-section + .side-section {
-    border-top-color:color-mix(in oklch, var(--color-border) 6%, transparent);
-}
-[data-theme="violet"] .brand-block {
-    border-bottom:0.5px solid color-mix(in oklch, var(--color-text-primary) 6%, transparent);
-    background-image:none; background-color:color-mix(in oklch, var(--color-surface) 50%, transparent);
 }
 [data-theme="violet"] .brand-logo {
     box-shadow:none;
@@ -151,9 +143,6 @@
 }
 [data-theme="violet"] .brand-block:hover .brand-logo {
     box-shadow:none;
-}
-[data-theme="violet"] .brand-kicker {
-    color:var(--color-text-primary);
 }
 [data-theme="violet"] .brand-version {
     color:var(--color-text-primary);
@@ -205,6 +194,9 @@
     background-color:color-mix(in oklch, var(--color-brand) 72%, transparent);
     box-shadow:none;
 }
+[data-theme="violet"] .side-update-notice .side-update-dot {
+    box-shadow:none;
+}
 [data-theme="violet"] .github-badge {
     box-shadow:none;
 }
@@ -234,6 +226,9 @@
 }
 [data-theme="violet"] .side-language-dropdown {
     box-shadow:none;
+}
+[data-theme="violet"] .side-rail-action {
+    border:1px solid var(--side-toolbar-border, var(--color-surface));
 }
 [data-theme="violet"] .main-tab-btn {
     box-shadow:none;
@@ -564,10 +559,6 @@
 }
 [data-theme="violet"] .project-announcement-overlay {
     background-image:none; background-color:var(--color-modal-scrim);
-}
-[data-theme="violet"] .provider-cache-announcement-modal {
-    background-color:color-mix(in oklch, var(--color-surface) 98.5%, transparent);
-    border-color:color-mix(in oklch, var(--color-border) 22%, transparent);
 }
 [data-theme="violet"] .project-announcement-close {
     border:1px solid color-mix(in oklch, var(--color-border) 18%, transparent);

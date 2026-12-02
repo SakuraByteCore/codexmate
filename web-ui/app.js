@@ -146,6 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 showHealthCheckModal: false,
                 showProviderCacheModal: false,
                 showProviderCacheAnnouncementModal: false,
+                hasReadSideAnnouncement: false,
                 showCodexBridgePoolModal: false,
                 showClaudeBridgePoolModal: false,
                 showWebhookModal: false,

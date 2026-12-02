@@ -1,5 +1,5 @@
 window.__CODEXMATE_WEB_UI_RENDER__ = (() => {
-const { toDisplayString: _toDisplayString, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, createTextVNode: _createTextVNode, createElementVNode: _createElementVNode, normalizeClass: _normalizeClass, withModifiers: _withModifiers, withKeys: _withKeys, renderList: _renderList, Fragment: _Fragment, vModelSelect: _vModelSelect, withDirectives: _withDirectives, vModelText: _vModelText, vModelCheckbox: _vModelCheckbox, vShow: _vShow, Teleport: _Teleport, createBlock: _createBlock, vModelDynamic: _vModelDynamic, normalizeStyle: _normalizeStyle, resolveDynamicComponent: _resolveDynamicComponent, withCtx: _withCtx, isMemoSame: _isMemoSame, withMemo: _withMemo, resolveComponent: _resolveComponent, createVNode: _createVNode } = Vue
+const { toDisplayString: _toDisplayString, openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode, createTextVNode: _createTextVNode, createElementVNode: _createElementVNode, normalizeClass: _normalizeClass, renderList: _renderList, Fragment: _Fragment, withModifiers: _withModifiers, withKeys: _withKeys, vModelSelect: _vModelSelect, withDirectives: _withDirectives, vModelText: _vModelText, vModelCheckbox: _vModelCheckbox, vShow: _vShow, Teleport: _Teleport, createBlock: _createBlock, vModelDynamic: _vModelDynamic, normalizeStyle: _normalizeStyle, resolveDynamicComponent: _resolveDynamicComponent, withCtx: _withCtx, isMemoSame: _isMemoSame, withMemo: _withMemo, resolveComponent: _resolveComponent, createVNode: _createVNode } = Vue
 
 return function render(_ctx, _cache) {
   const _component_session_message_actions = _resolveComponent("session-message-actions")
@@ -211,11 +211,23 @@ return function render(_ctx, _cache) {
                     title: _ctx.appVersionStatusTitle(),
                     onClick: _ctx.handleAppVersionStatusClick
                   }, [
-                    _createElementVNode("span", { class: "side-update-dot" }),
-                    _createElementVNode("span", { class: "side-update-copy" }, [
-                      _createElementVNode("span", { class: "side-update-title" }, _toDisplayString(_ctx.appUpdateNoticeText()), 1 /* TEXT */),
-                      _createElementVNode("span", { class: "side-update-meta" }, _toDisplayString(_ctx.appUpdateNoticeMeta()), 1 /* TEXT */)
-                    ])
+                    _createElementVNode("span", {
+                      class: "side-update-dot",
+                      "aria-hidden": "true"
+                    }),
+                    _createElementVNode("span", { class: "side-update-title" }, _toDisplayString(_ctx.appUpdateNoticeText()), 1 /* TEXT */),
+                    (_openBlock(), _createElementBlock("svg", {
+                      class: "side-update-chevron",
+                      viewBox: "0 0 16 16",
+                      fill: "none",
+                      stroke: "currentColor",
+                      "stroke-width": "2",
+                      "stroke-linecap": "round",
+                      "stroke-linejoin": "round",
+                      "aria-hidden": "true"
+                    }, [
+                      _createElementVNode("path", { d: "m6 3 5 5-5 5" })
+                    ]))
                   ], 10 /* CLASS, PROPS */, ["title", "onClick"]))
                 : _createCommentVNode("v-if", true)
             ]),
@@ -225,7 +237,10 @@ return function render(_ctx, _cache) {
                 role: "navigation",
                 "aria-label": _ctx.t('side.overview')
               }, [
-                _createElementVNode("div", { class: "side-section-title" }, _toDisplayString(_ctx.t('side.overview')), 1 /* TEXT */),
+                _createElementVNode("div", {
+                  class: "side-section-title",
+                  title: _ctx.t('side.overview')
+                }, _toDisplayString(_ctx.t('side.overview')), 9 /* TEXT, PROPS */, ["title"]),
                 _createElementVNode("button", {
                   id: "side-tab-dashboard",
                   "data-main-tab": "dashboard",
@@ -234,11 +249,22 @@ return function render(_ctx, _cache) {
                   onPointerdown: $event => (_ctx.onMainTabPointerDown('dashboard', $event)),
                   onClick: $event => (_ctx.onMainTabClick('dashboard', $event))
                 }, [
-                  _createElementVNode("span", {
+                  (_openBlock(), _createElementBlock("svg", {
                     class: "side-item-icon",
+                    viewBox: "0 0 24 24",
+                    fill: "none",
+                    stroke: "currentColor",
+                    "stroke-width": "1.7",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round",
                     "aria-hidden": "true"
-                  }, "⌂"),
-                  _createElementVNode("div", { class: "side-item-title" }, _toDisplayString(_ctx.t('side.overview.doctor')), 1 /* TEXT */),
+                  }, [
+                    _createElementVNode("path", { d: "M3 11 12 3l9 8v9H3zM9 20v-6h6v6" })
+                  ])),
+                  _createElementVNode("div", {
+                    class: "side-item-title",
+                    title: _ctx.t('side.overview.doctor')
+                  }, _toDisplayString(_ctx.t('side.overview.doctor')), 9 /* TEXT, PROPS */, ["title"]),
                   _createElementVNode("div", { class: "side-item-meta" }, [
                     _createElementVNode("span", null, _toDisplayString(_ctx.inspectorHealthStatus), 1 /* TEXT */)
                   ])
@@ -249,7 +275,10 @@ return function render(_ctx, _cache) {
                 role: "navigation",
                 "aria-label": _ctx.t('side.docs')
               }, [
-                _createElementVNode("div", { class: "side-section-title" }, _toDisplayString(_ctx.t('side.docs')), 1 /* TEXT */),
+                _createElementVNode("div", {
+                  class: "side-section-title",
+                  title: _ctx.t('side.docs')
+                }, _toDisplayString(_ctx.t('side.docs')), 9 /* TEXT, PROPS */, ["title"]),
                 _createElementVNode("button", {
                   id: "side-tab-docs",
                   "data-main-tab": "docs",
@@ -258,11 +287,22 @@ return function render(_ctx, _cache) {
                   onPointerdown: $event => (_ctx.onMainTabPointerDown('docs', $event)),
                   onClick: $event => (_ctx.onMainTabClick('docs', $event))
                 }, [
-                  _createElementVNode("span", {
+                  (_openBlock(), _createElementBlock("svg", {
                     class: "side-item-icon",
+                    viewBox: "0 0 24 24",
+                    fill: "none",
+                    stroke: "currentColor",
+                    "stroke-width": "1.7",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round",
                     "aria-hidden": "true"
-                  }, "?"),
-                  _createElementVNode("div", { class: "side-item-title" }, _toDisplayString(_ctx.t('side.docs.cliInstall')), 1 /* TEXT */),
+                  }, [
+                    _createElementVNode("path", { d: "M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h8" })
+                  ])),
+                  _createElementVNode("div", {
+                    class: "side-item-title",
+                    title: _ctx.t('side.docs.cliInstall')
+                  }, _toDisplayString(_ctx.t('side.docs.cliInstall')), 9 /* TEXT, PROPS */, ["title"]),
                   _createElementVNode("div", { class: "side-item-meta" }, [
                     _createElementVNode("span", null, _toDisplayString(String(_ctx.installPackageManager || 'npm').toUpperCase()) + " · " + _toDisplayString(_ctx.installCommandAction === 'update' ? _ctx.t('common.update') : (_ctx.installCommandAction === 'uninstall' ? _ctx.t('common.uninstall') : _ctx.t('common.install'))), 1 /* TEXT */)
                   ])
@@ -273,7 +313,10 @@ return function render(_ctx, _cache) {
                 role: "navigation",
                 "aria-label": _ctx.t('side.config')
               }, [
-                _createElementVNode("div", { class: "side-section-title" }, _toDisplayString(_ctx.t('side.config')), 1 /* TEXT */),
+                _createElementVNode("div", {
+                  class: "side-section-title",
+                  title: _ctx.t('side.config')
+                }, _toDisplayString(_ctx.t('side.config')), 9 /* TEXT, PROPS */, ["title"]),
                 (_ctx.isConfigModeVisible('codex'))
                   ? (_openBlock(), _createElementBlock("button", {
                       key: 0,
@@ -282,15 +325,33 @@ return function render(_ctx, _cache) {
                       "data-main-tab": "config",
                       "data-config-mode": "codex",
                       "aria-current": _ctx.mainTab === 'config' && _ctx.configMode === 'codex' ? 'page' : null,
-                      class: _normalizeClass(['side-item', 'side-item-compact', { active: _ctx.isConfigModeNavActive('codex') }]),
+                      class: _normalizeClass(['side-item', { active: _ctx.isConfigModeNavActive('codex') }]),
                       onPointerdown: $event => (_ctx.onConfigTabPointerDown('codex', $event)),
                       onClick: $event => (_ctx.onConfigTabClick('codex', $event))
                     }, [
-                      _createElementVNode("span", {
+                      (_openBlock(), _createElementBlock("svg", {
                         class: "side-item-icon",
+                        viewBox: "0 0 24 24",
+                        fill: "none",
+                        stroke: "currentColor",
+                        "stroke-width": "1.7",
+                        "stroke-linecap": "round",
+                        "stroke-linejoin": "round",
                         "aria-hidden": "true"
-                      }, "C"),
-                      _createElementVNode("div", { class: "side-item-title" }, _toDisplayString(_ctx.t('side.config.codex')), 1 /* TEXT */)
+                      }, [
+                        _createElementVNode("rect", {
+                          x: "3",
+                          y: "5",
+                          width: "18",
+                          height: "14",
+                          rx: "2"
+                        }),
+                        _createElementVNode("path", { d: "m7 9 3 3-3 3m6 0h4" })
+                      ])),
+                      _createElementVNode("div", {
+                        class: "side-item-title",
+                        title: _ctx.t('side.config.codex')
+                      }, _toDisplayString(_ctx.t('side.config.codex')), 9 /* TEXT, PROPS */, ["title"])
                     ], 42 /* CLASS, PROPS, NEED_HYDRATION */, ["aria-description", "aria-current", "onPointerdown", "onClick"]))
                   : _createCommentVNode("v-if", true),
                 (_ctx.isConfigModeVisible('claude'))
@@ -301,15 +362,26 @@ return function render(_ctx, _cache) {
                       "data-main-tab": "config",
                       "data-config-mode": "claude",
                       "aria-current": _ctx.mainTab === 'config' && _ctx.configMode === 'claude' ? 'page' : null,
-                      class: _normalizeClass(['side-item', 'side-item-compact', { active: _ctx.isConfigModeNavActive('claude') }]),
+                      class: _normalizeClass(['side-item', { active: _ctx.isConfigModeNavActive('claude') }]),
                       onPointerdown: $event => (_ctx.onConfigTabPointerDown('claude', $event)),
                       onClick: $event => (_ctx.onConfigTabClick('claude', $event))
                     }, [
-                      _createElementVNode("span", {
+                      (_openBlock(), _createElementBlock("svg", {
                         class: "side-item-icon",
+                        viewBox: "0 0 24 24",
+                        fill: "none",
+                        stroke: "currentColor",
+                        "stroke-width": "1.7",
+                        "stroke-linecap": "round",
+                        "stroke-linejoin": "round",
                         "aria-hidden": "true"
-                      }, "A"),
-                      _createElementVNode("div", { class: "side-item-title" }, _toDisplayString(_ctx.t('side.config.claude')), 1 /* TEXT */)
+                      }, [
+                        _createElementVNode("path", { d: "M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4" })
+                      ])),
+                      _createElementVNode("div", {
+                        class: "side-item-title",
+                        title: _ctx.t('side.config.claude')
+                      }, _toDisplayString(_ctx.t('side.config.claude')), 9 /* TEXT, PROPS */, ["title"])
                     ], 42 /* CLASS, PROPS, NEED_HYDRATION */, ["aria-description", "aria-current", "onPointerdown", "onClick"]))
                   : _createCommentVNode("v-if", true),
                 (_ctx.isConfigModeVisible('openclaw'))
@@ -320,15 +392,26 @@ return function render(_ctx, _cache) {
                       "data-main-tab": "config",
                       "data-config-mode": "openclaw",
                       "aria-current": _ctx.mainTab === 'config' && _ctx.configMode === 'openclaw' ? 'page' : null,
-                      class: _normalizeClass(['side-item', 'side-item-compact', { active: _ctx.isConfigModeNavActive('openclaw') }]),
+                      class: _normalizeClass(['side-item', { active: _ctx.isConfigModeNavActive('openclaw') }]),
                       onPointerdown: $event => (_ctx.onConfigTabPointerDown('openclaw', $event)),
                       onClick: $event => (_ctx.onConfigTabClick('openclaw', $event))
                     }, [
-                      _createElementVNode("span", {
+                      (_openBlock(), _createElementBlock("svg", {
                         class: "side-item-icon",
+                        viewBox: "0 0 24 24",
+                        fill: "none",
+                        stroke: "currentColor",
+                        "stroke-width": "1.7",
+                        "stroke-linecap": "round",
+                        "stroke-linejoin": "round",
                         "aria-hidden": "true"
-                      }, "O"),
-                      _createElementVNode("div", { class: "side-item-title" }, _toDisplayString(_ctx.t('side.config.openclaw')), 1 /* TEXT */)
+                      }, [
+                        _createElementVNode("path", { d: "M12 20a6 6 0 0 0 6-6v-2a4 4 0 0 0 2-6l-2 3-2-3a4 4 0 0 0-1 6v2a3 3 0 1 1-6 0v-2a4 4 0 0 0-1-6L6 9 4 6a4 4 0 0 0 2 6v2a6 6 0 0 0 6 6Z" })
+                      ])),
+                      _createElementVNode("div", {
+                        class: "side-item-title",
+                        title: _ctx.t('side.config.openclaw')
+                      }, _toDisplayString(_ctx.t('side.config.openclaw')), 9 /* TEXT, PROPS */, ["title"])
                     ], 42 /* CLASS, PROPS, NEED_HYDRATION */, ["aria-description", "aria-current", "onPointerdown", "onClick"]))
                   : _createCommentVNode("v-if", true),
                 (_ctx.isConfigModeVisible('opencode'))
@@ -339,15 +422,26 @@ return function render(_ctx, _cache) {
                       "data-main-tab": "config",
                       "data-config-mode": "opencode",
                       "aria-current": _ctx.mainTab === 'config' && _ctx.configMode === 'opencode' ? 'page' : null,
-                      class: _normalizeClass(['side-item', 'side-item-compact', { active: _ctx.isConfigModeNavActive('opencode') }]),
+                      class: _normalizeClass(['side-item', { active: _ctx.isConfigModeNavActive('opencode') }]),
                       onPointerdown: $event => (_ctx.onConfigTabPointerDown('opencode', $event)),
                       onClick: $event => (_ctx.onConfigTabClick('opencode', $event))
                     }, [
-                      _createElementVNode("span", {
+                      (_openBlock(), _createElementBlock("svg", {
                         class: "side-item-icon",
+                        viewBox: "0 0 24 24",
+                        fill: "none",
+                        stroke: "currentColor",
+                        "stroke-width": "1.7",
+                        "stroke-linecap": "round",
+                        "stroke-linejoin": "round",
                         "aria-hidden": "true"
-                      }, "N"),
-                      _createElementVNode("div", { class: "side-item-title" }, _toDisplayString(_ctx.t('side.config.opencode')), 1 /* TEXT */)
+                      }, [
+                        _createElementVNode("path", { d: "m8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16" })
+                      ])),
+                      _createElementVNode("div", {
+                        class: "side-item-title",
+                        title: _ctx.t('side.config.opencode')
+                      }, _toDisplayString(_ctx.t('side.config.opencode')), 9 /* TEXT, PROPS */, ["title"])
                     ], 42 /* CLASS, PROPS, NEED_HYDRATION */, ["aria-description", "aria-current", "onPointerdown", "onClick"]))
                   : _createCommentVNode("v-if", true),
                 (_ctx.isConfigModeVisible('kilocode'))
@@ -358,15 +452,26 @@ return function render(_ctx, _cache) {
                       "data-main-tab": "config",
                       "data-config-mode": "kilocode",
                       "aria-current": _ctx.mainTab === 'config' && _ctx.configMode === 'kilocode' ? 'page' : null,
-                      class: _normalizeClass(['side-item', 'side-item-compact', { active: _ctx.isConfigModeNavActive('kilocode') }]),
+                      class: _normalizeClass(['side-item', { active: _ctx.isConfigModeNavActive('kilocode') }]),
                       onPointerdown: $event => (_ctx.onConfigTabPointerDown('kilocode', $event)),
                       onClick: $event => (_ctx.onConfigTabClick('kilocode', $event))
                     }, [
-                      _createElementVNode("span", {
+                      (_openBlock(), _createElementBlock("svg", {
                         class: "side-item-icon",
+                        viewBox: "0 0 24 24",
+                        fill: "none",
+                        stroke: "currentColor",
+                        "stroke-width": "1.7",
+                        "stroke-linecap": "round",
+                        "stroke-linejoin": "round",
                         "aria-hidden": "true"
-                      }, "K"),
-                      _createElementVNode("div", { class: "side-item-title" }, _toDisplayString(_ctx.t('side.config.kilocode')), 1 /* TEXT */)
+                      }, [
+                        _createElementVNode("path", { d: "M3 18 9 6l6 12m-9-5h6m4-4 5 3-5 3" })
+                      ])),
+                      _createElementVNode("div", {
+                        class: "side-item-title",
+                        title: _ctx.t('side.config.kilocode')
+                      }, _toDisplayString(_ctx.t('side.config.kilocode')), 9 /* TEXT, PROPS */, ["title"])
                     ], 42 /* CLASS, PROPS, NEED_HYDRATION */, ["aria-description", "aria-current", "onPointerdown", "onClick"]))
                   : _createCommentVNode("v-if", true),
                 (_ctx.isConfigModeVisible('pi'))
@@ -377,15 +482,26 @@ return function render(_ctx, _cache) {
                       "data-main-tab": "config",
                       "data-config-mode": "pi",
                       "aria-current": _ctx.mainTab === 'config' && _ctx.configMode === 'pi' ? 'page' : null,
-                      class: _normalizeClass(['side-item', 'side-item-compact', { active: _ctx.isConfigModeNavActive('pi') }]),
+                      class: _normalizeClass(['side-item', { active: _ctx.isConfigModeNavActive('pi') }]),
                       onPointerdown: $event => (_ctx.onConfigTabPointerDown('pi', $event)),
                       onClick: $event => (_ctx.onConfigTabClick('pi', $event))
                     }, [
-                      _createElementVNode("span", {
+                      (_openBlock(), _createElementBlock("svg", {
                         class: "side-item-icon",
+                        viewBox: "0 0 24 24",
+                        fill: "none",
+                        stroke: "currentColor",
+                        "stroke-width": "1.7",
+                        "stroke-linecap": "round",
+                        "stroke-linejoin": "round",
                         "aria-hidden": "true"
-                      }, "P"),
-                      _createElementVNode("div", { class: "side-item-title" }, _toDisplayString(_ctx.t('side.config.pi')), 1 /* TEXT */)
+                      }, [
+                        _createElementVNode("path", { d: "M4 7h16m-12 0v7c0 3-1 4-2 4m10-11v8c0 2 1 3 3 3" })
+                      ])),
+                      _createElementVNode("div", {
+                        class: "side-item-title",
+                        title: _ctx.t('side.config.pi')
+                      }, _toDisplayString(_ctx.t('side.config.pi')), 9 /* TEXT, PROPS */, ["title"])
                     ], 42 /* CLASS, PROPS, NEED_HYDRATION */, ["aria-description", "aria-current", "onPointerdown", "onClick"]))
                   : _createCommentVNode("v-if", true)
               ], 8 /* PROPS */, ["aria-label"]),
@@ -394,7 +510,10 @@ return function render(_ctx, _cache) {
                 role: "navigation",
                 "aria-label": _ctx.t('side.workspace')
               }, [
-                _createElementVNode("div", { class: "side-section-title" }, _toDisplayString(_ctx.t('side.workspace')), 1 /* TEXT */),
+                _createElementVNode("div", {
+                  class: "side-section-title",
+                  title: _ctx.t('side.workspace')
+                }, _toDisplayString(_ctx.t('side.workspace')), 9 /* TEXT, PROPS */, ["title"]),
                 _createElementVNode("button", {
                   id: "side-tab-routing",
                   "data-main-tab": "routing",
@@ -403,7 +522,22 @@ return function render(_ctx, _cache) {
                   onPointerdown: $event => (_ctx.onMainTabPointerDown('routing', $event)),
                   onClick: $event => (_ctx.onMainTabClick('routing', $event))
                 }, [
-                  _createElementVNode("div", { class: "side-item-title" }, _toDisplayString(_ctx.t('tab.routing')), 1 /* TEXT */)
+                  (_openBlock(), _createElementBlock("svg", {
+                    class: "side-item-icon",
+                    viewBox: "0 0 24 24",
+                    fill: "none",
+                    stroke: "currentColor",
+                    "stroke-width": "1.7",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round",
+                    "aria-hidden": "true"
+                  }, [
+                    _createElementVNode("path", { d: "M4 6h15m-4-4 4 4-4 4M20 18H5m4-4-4 4 4 4" })
+                  ])),
+                  _createElementVNode("div", {
+                    class: "side-item-title",
+                    title: _ctx.t('tab.routing')
+                  }, _toDisplayString(_ctx.t('tab.routing')), 9 /* TEXT, PROPS */, ["title"])
                 ], 42 /* CLASS, PROPS, NEED_HYDRATION */, ["aria-current", "onPointerdown", "onClick"]),
                 _createElementVNode("button", {
                   id: "side-tab-sessions",
@@ -413,11 +547,22 @@ return function render(_ctx, _cache) {
                   onPointerdown: $event => (_ctx.onMainTabPointerDown('sessions', $event)),
                   onClick: $event => (_ctx.onMainTabClick('sessions', $event))
                 }, [
-                  _createElementVNode("span", {
+                  (_openBlock(), _createElementBlock("svg", {
                     class: "side-item-icon",
+                    viewBox: "0 0 24 24",
+                    fill: "none",
+                    stroke: "currentColor",
+                    "stroke-width": "1.7",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round",
                     "aria-hidden": "true"
-                  }, "S"),
-                  _createElementVNode("div", { class: "side-item-title" }, _toDisplayString(_ctx.t('side.sessions.browser')), 1 /* TEXT */),
+                  }, [
+                    _createElementVNode("path", { d: "M4 4h16v12h-9l-5 4v-4H4zm4 5h8m-8 3h6" })
+                  ])),
+                  _createElementVNode("div", {
+                    class: "side-item-title",
+                    title: _ctx.t('side.sessions.browser')
+                  }, _toDisplayString(_ctx.t('side.sessions.browser')), 9 /* TEXT, PROPS */, ["title"]),
                   _createElementVNode("div", { class: "side-item-meta" }, [
                     _createElementVNode("span", null, _toDisplayString(_ctx.t('sessions.sourceLabel', { value: (_ctx.sessionFilterSource === 'all' ? _ctx.t('sessions.source.all') : (_ctx.sessionFilterSource === 'claude' ? 'Claude Code' : (_ctx.sessionFilterSource === 'gemini' ? 'Gemini CLI' : (_ctx.sessionFilterSource === 'codebuddy' ? 'CodeBuddy Code' : (_ctx.sessionFilterSource === 'workbuddy' ? 'WorkBuddy AI' : 'Codex'))))) })), 1 /* TEXT */)
                   ])
@@ -431,11 +576,22 @@ return function render(_ctx, _cache) {
                   onPointerdown: $event => (_ctx.onMainTabPointerDown('prompts', $event)),
                   onClick: $event => (_ctx.onMainTabClick('prompts', $event))
                 }, [
-                  _createElementVNode("span", {
+                  (_openBlock(), _createElementBlock("svg", {
                     class: "side-item-icon",
+                    viewBox: "0 0 24 24",
+                    fill: "none",
+                    stroke: "currentColor",
+                    "stroke-width": "1.7",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round",
                     "aria-hidden": "true"
-                  }, "P"),
-                  _createElementVNode("div", { class: "side-item-title" }, _toDisplayString(_ctx.t('side.prompts')), 1 /* TEXT */)
+                  }, [
+                    _createElementVNode("path", { d: "M5 4h14v16H5zm4 5h6m-6 4h6m-6 4h3" })
+                  ])),
+                  _createElementVNode("div", {
+                    class: "side-item-title",
+                    title: _ctx.t('side.prompts')
+                  }, _toDisplayString(_ctx.t('side.prompts')), 9 /* TEXT, PROPS */, ["title"])
                 ], 42 /* CLASS, PROPS, NEED_HYDRATION */, ["aria-description", "aria-current", "onPointerdown", "onClick"]),
                 _createElementVNode("button", {
                   id: "side-tab-usage",
@@ -445,11 +601,22 @@ return function render(_ctx, _cache) {
                   onPointerdown: $event => (_ctx.onMainTabPointerDown('usage', $event)),
                   onClick: $event => (_ctx.onMainTabClick('usage', $event))
                 }, [
-                  _createElementVNode("span", {
+                  (_openBlock(), _createElementBlock("svg", {
                     class: "side-item-icon",
+                    viewBox: "0 0 24 24",
+                    fill: "none",
+                    stroke: "currentColor",
+                    "stroke-width": "1.7",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round",
                     "aria-hidden": "true"
-                  }, "↗"),
-                  _createElementVNode("div", { class: "side-item-title" }, _toDisplayString(_ctx.t('tab.usage')), 1 /* TEXT */),
+                  }, [
+                    _createElementVNode("path", { d: "M4 4v16h16M8 16v-3m5 3V9m5 7V6" })
+                  ])),
+                  _createElementVNode("div", {
+                    class: "side-item-title",
+                    title: _ctx.t('tab.usage')
+                  }, _toDisplayString(_ctx.t('tab.usage')), 9 /* TEXT, PROPS */, ["title"]),
                   _createElementVNode("div", { class: "side-item-meta" }, [
                     _createElementVNode("span", null, _toDisplayString(_ctx.t('usage.rangeLabel', { value: (_ctx.sessionsUsageTimeRange === 'all' ? _ctx.t('usage.range.all') : (_ctx.sessionsUsageTimeRange === '30d' ? _ctx.t('usage.range.30d.short') : _ctx.t('usage.range.7d.short'))) })), 1 /* TEXT */)
                   ])
@@ -460,7 +627,10 @@ return function render(_ctx, _cache) {
                 role: "navigation",
                 "aria-label": _ctx.t('side.skills')
               }, [
-                _createElementVNode("div", { class: "side-section-title" }, _toDisplayString(_ctx.t('side.skills')), 1 /* TEXT */),
+                _createElementVNode("div", {
+                  class: "side-section-title",
+                  title: _ctx.t('side.skills')
+                }, _toDisplayString(_ctx.t('side.skills')), 9 /* TEXT, PROPS */, ["title"]),
                 _createElementVNode("button", {
                   id: "side-tab-market",
                   "data-main-tab": "market",
@@ -469,11 +639,22 @@ return function render(_ctx, _cache) {
                   onPointerdown: $event => (_ctx.onMainTabPointerDown('market', $event)),
                   onClick: $event => (_ctx.onMainTabClick('market', $event))
                 }, [
-                  _createElementVNode("span", {
+                  (_openBlock(), _createElementBlock("svg", {
                     class: "side-item-icon",
+                    viewBox: "0 0 24 24",
+                    fill: "none",
+                    stroke: "currentColor",
+                    "stroke-width": "1.7",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round",
                     "aria-hidden": "true"
-                  }, "★"),
-                  _createElementVNode("div", { class: "side-item-title" }, _toDisplayString(_ctx.t('tab.market')), 1 /* TEXT */),
+                  }, [
+                    _createElementVNode("path", { d: "m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z" })
+                  ])),
+                  _createElementVNode("div", {
+                    class: "side-item-title",
+                    title: _ctx.t('tab.market')
+                  }, _toDisplayString(_ctx.t('tab.market')), 9 /* TEXT, PROPS */, ["title"]),
                   _createElementVNode("div", { class: "side-item-meta" }, [
                     _createElementVNode("span", null, _toDisplayString(_ctx.t('skills.localLabel', { target: _ctx.skillsTargetLabel })), 1 /* TEXT */),
                     _createElementVNode("span", null, _toDisplayString(_ctx.t('skills.counts', { installed: _ctx.skillsList.length, importable: _ctx.skillsImportList.length })), 1 /* TEXT */)
@@ -485,7 +666,10 @@ return function render(_ctx, _cache) {
                 role: "navigation",
                 "aria-label": _ctx.t('side.plugins')
               }, [
-                _createElementVNode("div", { class: "side-section-title" }, _toDisplayString(_ctx.t('side.plugins')), 1 /* TEXT */),
+                _createElementVNode("div", {
+                  class: "side-section-title",
+                  title: _ctx.t('side.plugins')
+                }, _toDisplayString(_ctx.t('side.plugins')), 9 /* TEXT, PROPS */, ["title"]),
                 _createElementVNode("button", {
                   id: "side-tab-plugins",
                   "data-main-tab": "plugins",
@@ -495,11 +679,22 @@ return function render(_ctx, _cache) {
                   onPointerdown: $event => (_ctx.onPluginsTabPointerDown('prompt-templates', $event)),
                   onClick: $event => (_ctx.onPluginsTabClick('prompt-templates', $event))
                 }, [
-                  _createElementVNode("span", {
+                  (_openBlock(), _createElementBlock("svg", {
                     class: "side-item-icon",
+                    viewBox: "0 0 24 24",
+                    fill: "none",
+                    stroke: "currentColor",
+                    "stroke-width": "1.7",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round",
                     "aria-hidden": "true"
-                  }, "◇"),
-                  _createElementVNode("div", { class: "side-item-title" }, _toDisplayString(_ctx.t('side.plugins.tools')), 1 /* TEXT */),
+                  }, [
+                    _createElementVNode("path", { d: "m12 3 9 9-9 9-9-9zm0 5 4 4-4 4-4-4z" })
+                  ])),
+                  _createElementVNode("div", {
+                    class: "side-item-title",
+                    title: _ctx.t('side.plugins.tools')
+                  }, _toDisplayString(_ctx.t('side.plugins.tools')), 9 /* TEXT, PROPS */, ["title"]),
                   _createElementVNode("div", { class: "side-item-meta" }, [
                     _createElementVNode("span", null, _toDisplayString(_ctx.t('side.plugins.templatesCount', { count: _ctx.promptTemplatesList.length })), 1 /* TEXT */)
                   ])
@@ -513,11 +708,22 @@ return function render(_ctx, _cache) {
                   onPointerdown: $event => (_ctx.onPluginsTabPointerDown('text-tools', $event)),
                   onClick: $event => (_ctx.onPluginsTabClick('text-tools', $event))
                 }, [
-                  _createElementVNode("span", {
+                  (_openBlock(), _createElementBlock("svg", {
                     class: "side-item-icon",
+                    viewBox: "0 0 24 24",
+                    fill: "none",
+                    stroke: "currentColor",
+                    "stroke-width": "1.7",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round",
                     "aria-hidden": "true"
-                  }, "▤"),
-                  _createElementVNode("div", { class: "side-item-title" }, _toDisplayString(_ctx.t('plugins.catalog.textTools.title')), 1 /* TEXT */),
+                  }, [
+                    _createElementVNode("path", { d: "M4 5h16M4 10h16M4 15h10M4 20h7" })
+                  ])),
+                  _createElementVNode("div", {
+                    class: "side-item-title",
+                    title: _ctx.t('plugins.catalog.textTools.title')
+                  }, _toDisplayString(_ctx.t('plugins.catalog.textTools.title')), 9 /* TEXT, PROPS */, ["title"]),
                   _createElementVNode("div", { class: "side-item-meta" }, [
                     _createElementVNode("span", null, _toDisplayString(_ctx.t('plugins.textTools.tools.compress')), 1 /* TEXT */)
                   ])
@@ -531,11 +737,22 @@ return function render(_ctx, _cache) {
                   onPointerdown: $event => (_ctx.onPluginsTabPointerDown('file-sharing', $event)),
                   onClick: $event => (_ctx.onPluginsTabClick('file-sharing', $event))
                 }, [
-                  _createElementVNode("span", {
+                  (_openBlock(), _createElementBlock("svg", {
                     class: "side-item-icon",
+                    viewBox: "0 0 24 24",
+                    fill: "none",
+                    stroke: "currentColor",
+                    "stroke-width": "1.7",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round",
                     "aria-hidden": "true"
-                  }, "⇩"),
-                  _createElementVNode("div", { class: "side-item-title" }, _toDisplayString(_ctx.t('plugins.fileSharing.title')), 1 /* TEXT */)
+                  }, [
+                    _createElementVNode("path", { d: "M5 6h6l2 2h6v11H5zm7 4v6m-2-2 2 2 2-2" })
+                  ])),
+                  _createElementVNode("div", {
+                    class: "side-item-title",
+                    title: _ctx.t('plugins.fileSharing.title')
+                  }, _toDisplayString(_ctx.t('plugins.fileSharing.title')), 9 /* TEXT, PROPS */, ["title"])
                 ], 42 /* CLASS, PROPS, NEED_HYDRATION */, ["aria-current", "onPointerdown", "onClick"])
               ], 8 /* PROPS */, ["aria-label"]),
               _createElementVNode("div", {
@@ -543,7 +760,10 @@ return function render(_ctx, _cache) {
                 role: "navigation",
                 "aria-label": _ctx.t('side.system')
               }, [
-                _createElementVNode("div", { class: "side-section-title" }, _toDisplayString(_ctx.t('side.system')), 1 /* TEXT */),
+                _createElementVNode("div", {
+                  class: "side-section-title",
+                  title: _ctx.t('side.system')
+                }, _toDisplayString(_ctx.t('side.system')), 9 /* TEXT, PROPS */, ["title"]),
                 _createElementVNode("button", {
                   id: "side-tab-settings",
                   "data-main-tab": "settings",
@@ -552,11 +772,32 @@ return function render(_ctx, _cache) {
                   onPointerdown: $event => (_ctx.onMainTabPointerDown('settings', $event)),
                   onClick: $event => (_ctx.onMainTabClick('settings', $event))
                 }, [
-                  _createElementVNode("span", {
+                  (_openBlock(), _createElementBlock("svg", {
                     class: "side-item-icon",
+                    viewBox: "0 0 24 24",
+                    fill: "none",
+                    stroke: "currentColor",
+                    "stroke-width": "1.7",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round",
                     "aria-hidden": "true"
-                  }, "⚙"),
-                  _createElementVNode("div", { class: "side-item-title" }, _toDisplayString(_ctx.t('side.system.settings')), 1 /* TEXT */)
+                  }, [
+                    _createElementVNode("path", { d: "M4 7h3m4 0h9M4 17h9m4 0h3" }),
+                    _createElementVNode("circle", {
+                      cx: "9",
+                      cy: "7",
+                      r: "2"
+                    }),
+                    _createElementVNode("circle", {
+                      cx: "15",
+                      cy: "17",
+                      r: "2"
+                    })
+                  ])),
+                  _createElementVNode("div", {
+                    class: "side-item-title",
+                    title: _ctx.t('side.system.settings')
+                  }, _toDisplayString(_ctx.t('side.system.settings')), 9 /* TEXT, PROPS */, ["title"])
                 ], 42 /* CLASS, PROPS, NEED_HYDRATION */, ["aria-current", "onPointerdown", "onClick"]),
                 _createElementVNode("button", {
                   id: "side-tab-trash",
@@ -566,11 +807,22 @@ return function render(_ctx, _cache) {
                   onPointerdown: $event => (_ctx.onMainTabPointerDown('trash', $event)),
                   onClick: $event => (_ctx.onMainTabClick('trash', $event))
                 }, [
-                  _createElementVNode("span", {
+                  (_openBlock(), _createElementBlock("svg", {
                     class: "side-item-icon",
+                    viewBox: "0 0 24 24",
+                    fill: "none",
+                    stroke: "currentColor",
+                    "stroke-width": "1.7",
+                    "stroke-linecap": "round",
+                    "stroke-linejoin": "round",
                     "aria-hidden": "true"
-                  }, "⌫"),
-                  _createElementVNode("div", { class: "side-item-title" }, _toDisplayString(_ctx.t('settings.trash.title')), 1 /* TEXT */),
+                  }, [
+                    _createElementVNode("path", { d: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13m-8 3v7m4-7v7" })
+                  ])),
+                  _createElementVNode("div", {
+                    class: "side-item-title",
+                    title: _ctx.t('settings.trash.title')
+                  }, _toDisplayString(_ctx.t('settings.trash.title')), 9 /* TEXT, PROPS */, ["title"]),
                   _createElementVNode("div", { class: "side-item-meta" }, [
                     _createElementVNode("span", null, _toDisplayString(_ctx.t('settings.trash.meta')), 1 /* TEXT */),
                     (_ctx.sessionTrashCount > 0)
@@ -595,47 +847,19 @@ return function render(_ctx, _cache) {
               ])
             ]),
             _createElementVNode("div", { class: "side-rail-footer" }, [
-              _createElementVNode("button", {
-                type: "button",
-                class: "side-rail-action side-announcement-button",
-                onClick: _ctx.openProviderCacheAnnouncementModal
+              _createElementVNode("div", {
+                class: "side-language-menu",
+                onFocusout: _ctx.handleLanguageMenuFocusOut,
+                onKeydown: _withKeys(_withModifiers($event => (_ctx.closeLanguageMenu(true)), ["stop","prevent"]), ["esc"])
               }, [
-                (_openBlock(), _createElementBlock("svg", {
-                  class: "side-rail-action-icon",
-                  viewBox: "0 0 20 20",
-                  fill: "none",
-                  stroke: "currentColor",
-                  "stroke-width": "1.7",
-                  "stroke-linecap": "round",
-                  "stroke-linejoin": "round",
-                  "aria-hidden": "true"
-                }, [
-                  _createElementVNode("path", { d: "M15 8.5a5 5 0 0 0-10 0c0 2.75-1 4.25-2 5.5h14c-1-1.25-2-2.75-2-5.5Z" }),
-                  _createElementVNode("path", { d: "M8 16a2 2 0 0 0 4 0" })
-                ])),
-                _createElementVNode("span", null, _toDisplayString(_ctx.t('announcement.providerCache.open')), 1 /* TEXT */),
-                (_openBlock(), _createElementBlock("svg", {
-                  class: "side-rail-action-chevron",
-                  viewBox: "0 0 16 16",
-                  fill: "none",
-                  stroke: "currentColor",
-                  "stroke-width": "1.8",
-                  "stroke-linecap": "round",
-                  "stroke-linejoin": "round",
-                  "aria-hidden": "true"
-                }, [
-                  _createElementVNode("path", { d: "M6 4l4 4-4 4" })
-                ]))
-              ], 8 /* PROPS */, ["onClick"]),
-              _createElementVNode("div", { class: "side-language-menu" }, [
                 _createElementVNode("button", {
                   type: "button",
                   class: "side-rail-action",
                   "aria-label": _ctx.t('settings.language.sideLabel', { language: _ctx.currentLanguageLabel() }),
                   "aria-expanded": _ctx.languageMenuOpen ? 'true' : 'false',
                   "aria-haspopup": "menu",
-                  onClick: _ctx.toggleLanguageMenu,
-                  onKeydown: _withKeys(_withModifiers(_ctx.closeLanguageMenu, ["prevent"]), ["esc"])
+                  ref: "sideLanguageTrigger",
+                  onClick: _ctx.toggleLanguageMenu
                 }, [
                   (_openBlock(), _createElementBlock("svg", {
                     class: "side-rail-action-icon",
@@ -658,7 +882,7 @@ return function render(_ctx, _cache) {
                     }),
                     _createElementVNode("path", { d: "M2.5 10h15" })
                   ])),
-                  _createElementVNode("span", null, _toDisplayString(_ctx.currentLanguageLabel()), 1 /* TEXT */),
+                  _createElementVNode("span", null, _toDisplayString(_ctx.lang === 'ja' || _ctx.lang === 'zh' ? _ctx.currentLanguageLabel() : _ctx.lang.toUpperCase()), 1 /* TEXT */),
                   (_openBlock(), _createElementBlock("svg", {
                     class: "side-rail-action-chevron",
                     viewBox: "0 0 16 16",
@@ -669,15 +893,14 @@ return function render(_ctx, _cache) {
                     "stroke-linejoin": "round",
                     "aria-hidden": "true"
                   }, [
-                    _createElementVNode("path", { d: "M4 6l4 4 4-4" })
+                    _createElementVNode("path", { d: "m4 10 4-4 4 4" })
                   ]))
-                ], 40 /* PROPS, NEED_HYDRATION */, ["aria-label", "aria-expanded", "onClick", "onKeydown"]),
+                ], 8 /* PROPS */, ["aria-label", "aria-expanded", "onClick"]),
                 (_ctx.languageMenuOpen)
                   ? (_openBlock(), _createElementBlock("div", {
                       key: 0,
                       class: "side-language-dropdown",
-                      role: "menu",
-                      onFocusout: _ctx.handleLanguageMenuFocusOut
+                      role: "menu"
                     }, [
                       (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.languageOptions(), (option) => {
                         return (_openBlock(), _createElementBlock("button", {
@@ -706,9 +929,39 @@ return function render(_ctx, _cache) {
                             : _createCommentVNode("v-if", true)
                         ], 10 /* CLASS, PROPS */, ["aria-checked", "onClick"]))
                       }), 128 /* KEYED_FRAGMENT */))
-                    ], 40 /* PROPS, NEED_HYDRATION */, ["onFocusout"]))
+                    ]))
                   : _createCommentVNode("v-if", true)
-              ])
+              ], 40 /* PROPS, NEED_HYDRATION */, ["onFocusout", "onKeydown"]),
+              _createElementVNode("button", {
+                type: "button",
+                class: "side-rail-action side-announcement-button",
+                "aria-label": _ctx.t('announcement.providerCache.open'),
+                title: _ctx.t('announcement.providerCache.open'),
+                "aria-expanded": _ctx.showProviderCacheAnnouncementModal ? 'true' : 'false',
+                "aria-haspopup": "dialog",
+                ref: "sideAnnouncementTrigger",
+                onClick: _ctx.openProviderCacheAnnouncementModal
+              }, [
+                (_openBlock(), _createElementBlock("svg", {
+                  class: "side-rail-action-icon",
+                  viewBox: "0 0 20 20",
+                  fill: "none",
+                  stroke: "currentColor",
+                  "stroke-width": "1.7",
+                  "stroke-linecap": "round",
+                  "stroke-linejoin": "round",
+                  focusable: "false"
+                }, [
+                  _createElementVNode("path", { d: "M15 8.5a5 5 0 0 0-10 0c0 2.75-1 4.25-2 5.5h14c-1-1.25-2-2.75-2-5.5ZM8 16a2 2 0 0 0 4 0" })
+                ])),
+                (!_ctx.hasReadSideAnnouncement)
+                  ? (_openBlock(), _createElementBlock("span", {
+                      key: 0,
+                      class: "side-announcement-unread",
+                      "aria-hidden": "true"
+                    }))
+                  : _createCommentVNode("v-if", true)
+              ], 8 /* PROPS */, ["aria-label", "title", "aria-expanded", "onClick"])
             ])
           ]))
         : _createCommentVNode("v-if", true),
@@ -11952,7 +12205,8 @@ return function render(_ctx, _cache) {
       ? (_openBlock(), _createElementBlock("div", {
           key: 9,
           class: "modal-overlay project-announcement-overlay",
-          onClick: _withModifiers(_ctx.closeProviderCacheAnnouncementModal, ["self"])
+          onClick: _withModifiers(_ctx.closeProviderCacheAnnouncementModal, ["self"]),
+          onKeydown: _withKeys(_withModifiers(_ctx.closeProviderCacheAnnouncementModal, ["stop","prevent"]), ["esc"])
         }, [
           _createElementVNode("div", {
             class: "modal provider-cache-announcement-modal project-announcement-modal",
@@ -11963,6 +12217,7 @@ return function render(_ctx, _cache) {
             _createElementVNode("button", {
               type: "button",
               class: "project-announcement-close",
+              ref: "sideAnnouncementClose",
               "aria-label": _ctx.t('announcement.project.closeAria'),
               onClick: _ctx.closeProviderCacheAnnouncementModal
             }, "×", 8 /* PROPS */, ["aria-label", "onClick"]),
@@ -12106,7 +12361,7 @@ return function render(_ctx, _cache) {
               }, _toDisplayString(_ctx.t('announcement.project.primaryAction')), 9 /* TEXT, PROPS */, ["onClick"])
             ])
           ])
-        ], 8 /* PROPS */, ["onClick"]))
+        ], 40 /* PROPS, NEED_HYDRATION */, ["onClick", "onKeydown"]))
       : _createCommentVNode("v-if", true),
     _createCommentVNode(" Provider 缓存记录模态框 "),
     (_ctx.showProviderCacheModal)

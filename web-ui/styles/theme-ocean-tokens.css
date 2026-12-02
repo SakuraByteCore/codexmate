@@ -11,6 +11,9 @@
  *   node scripts/generate-ocean-theme-css.mjs
  */
 :root[data-theme="ocean"] {
+    --side-rail-surface: #F3F9FE;
+    --side-toolbar-border: var(--color-border-soft);
+    --side-section-title-color: var(--color-text-muted);
     color-scheme: light;
 
     /* 品牌色：海洋蓝（源自 dafy-whale-theme 的 --dsw-alias-brand-primary） */

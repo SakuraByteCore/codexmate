@@ -78,7 +78,7 @@ test('config template keeps expected config tabs in top and side navigation', ()
     assert.doesNotMatch(webUiRedirectBlock, /url\.search\s*=/);
     assert.doesNotMatch(webUiRedirectBlock, /url\.hash\s*=/);
     assert.match(html, /id="side-tab-prompts"/);
-    assert.doesNotMatch(html, /<div class="side-section-title">\{\{ t\('side\.prompts'\) \}\}<\/div>/);
+    assert.doesNotMatch(html, /<div class="side-section-title"[^>]*>\{\{ t\('side\.prompts'\) \}\}<\/div>/);
     assert.doesNotMatch(html, /<div class="side-section" role="navigation" :aria-label="t\('side\.prompts'\)">/);
     assert.doesNotMatch(html, /id="side-tab-prompts-agents"/);
     assert.doesNotMatch(html, /id="side-tab-prompts-project"/);
@@ -123,7 +123,8 @@ test('config template keeps expected config tabs in top and side navigation', ()
     assert.match(html, /<div class="brand-kicker">Codex Mate<\/div>/);
     assert.match(html, /v-if="isAppVersionStatusVisible\(\)"[\s\S]*side-update-notice--'[\s\S]*appVersionStatusKind\(\)[\s\S]*@click="handleAppVersionStatusClick"/);
     assert.match(html, /<span class="side-update-title">\{\{\s*appUpdateNoticeText\(\)\s*\}\}<\/span>/);
-    assert.match(html, /<span class="side-update-meta">\{\{\s*appUpdateNoticeMeta\(\)\s*\}\}<\/span>/);
+    assert.match(html, /:title="appVersionStatusTitle\(\)"/);
+    assert.doesNotMatch(html, /class="side-update-meta"/);
     assert.doesNotMatch(html, /class="brand-block" tabindex="0"/);
     assert.doesNotMatch(html, /appVersion && brandHovered/);
     assert.doesNotMatch(html, /brandHovered = true/);
@@ -131,8 +132,8 @@ test('config template keeps expected config tabs in top and side navigation', ()
         assert.match(styles, /\.side-item-ghost\s*\{[\s\S]*opacity:\s*0;[\s\S]*pointer-events:\s*none;[\s\S]*user-select:\s*none;/);
         assert.match(styles, /\.brand-kicker\s*\{[\s\S]*font-size:\s*15px;/);
         assert.match(styles, /\.brand-version\s*\{[\s\S]*font-size:\s*13px;/);
-        assert.match(styles, /\.side-update-notice\s*\{[\s\S]*margin-top:\s*12px;[\s\S]*background:\s*rgba\(255, 255, 255, 0\.52\);/);
-        assert.match(styles, /\.side-update-meta\s*\{[\s\S]*text-overflow:\s*ellipsis;/);
+        assert.match(styles, /\.side-update-notice\s*\{[\s\S]*height:\s*32px;[^}]*padding:\s*0 10px;[^}]*border-radius:\s*999px;/);
+        assert.match(styles, /\.side-update-title\s*\{[^}]*white-space:\s*nowrap;[^}]*overflow:\s*hidden;[^}]*text-overflow:\s*ellipsis;/);
     }
     assert.match(html, /id="side-tab-market"/);
     assert.match(html, /id="tab-market"/);
@@ -206,9 +207,9 @@ test('config template keeps expected config tabs in top and side navigation', ()
     }
     assert.doesNotMatch(sideRail, /currentProvider|currentClaudeConfig|currentOpenclawConfig|opencodeModel|kilocodeModel/);
     for (const mode of ['codex', 'claude', 'openclaw', 'opencode', 'kilocode', 'pi']) {
-        assert.match(sideRail, new RegExp(`id=\"side-tab-config-${mode}\"[\\s\\S]*?:class=\"\\['side-item', 'side-item-compact'`));
+        assert.match(sideRail, new RegExp(`id="side-tab-config-${mode}"[^>]*:class="\\['side-item', \\{ active: isConfigModeNavActive\\('${mode}'\\) \\}\\]"[^>]*>\\s*<svg class="side-item-icon"`));
     }
-    assert.match(layoutShell, /\.side-item-compact\s*\{[\s\S]*padding-top:\s*7px;[\s\S]*padding-bottom:\s*7px;[\s\S]*gap:\s*2px;/);
+    assert.match(layoutShell, /\.side-item\s*\{[^}]*gap:\s*10px;[^}]*height:\s*34px;[^}]*border-radius:\s*8px;/);
     assert.match(sideRail, /id="side-tab-docs"[\s\S]*:aria-current="mainTab === 'docs' \? 'page' : null"/);
     assert.match(sideRail, /id="side-tab-settings"[\s\S]*:aria-current="mainTab === 'settings' \? 'page' : null"/);
     assert.match(html, /skillsDefaultRootPath/);

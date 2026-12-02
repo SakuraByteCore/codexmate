@@ -469,7 +469,7 @@ const ja = Object.freeze({
     'side.docs.cliInstall': 'CLI インストール',
     'side.docs.cliInstall.meta': 'インストール / 更新 / 削除',
     'side.update.available': '新しいバージョンがあります',
-    'side.update.availableWithVersion': '新しいバージョン v{version}',
+    'side.update.availableWithVersion': 'v{version} 更新あり',
     'side.update.meta': '更新コマンドを開く',
     'side.update.metaVersions': '現在 v{current} → 最新 v{latest}',
     'side.update.commandHint': 'Codex Mate を実行しているホストのターミナルで実行してください。更新成功後、サービスを再起動してください。',
