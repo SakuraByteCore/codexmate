@@ -385,3 +385,75 @@ test('deleteSelectedSkills wires confirm dialog disabled state to live scan stat
     vm.skillsScanningImports = true;
     assert.strictEqual(confirmOptions.confirmDisabled.call(vm), true);
 });
+
+test('backup picker restores to its selected target and refreshes with accurate partial counts', async () => {
+    const calls = [];
+    const file = { name: 'backup.zip', size: 30 };
+    const input = { value: '', dataset: {}, files: [], click() { calls.push('picker'); } };
+    const vm = buildVm(async () => { assert.fail('Unexpected API call'); }, {
+        skillsTargetApp: 'pi',
+        $refs: { skillsBackupImportInput: input },
+        t: (key, params) => ({ key, params }),
+        async uploadSkillsZipStream(selected, options) {
+            assert.strictEqual(selected, file);
+            assert.deepStrictEqual(options, { targetApp: 'pi', restoreBackup: true });
+            assert.strictEqual(this.skillsMarketBusy, true);
+            assert.strictEqual(await this.setSkillsTargetApp('claude', { refresh: false }), false);
+            calls.push('upload');
+            return { imported: [{ name: 'notes' }], skipped: [{ name: 'local' }], failed: [{ name: 'other' }] };
+        },
+        async refreshSkillsList() { calls.push('refresh'); },
+        async scanImportableSkills() { calls.push('scan'); },
+    });
+    vm.triggerSkillsZipImport('backup');
+    await vm.handleSkillsZipImportChange({ target: input }, 'backup');
+    assert.deepStrictEqual(calls, ['picker']);
+    vm.triggerSkillsZipImport('backup');
+    input.files = [file];
+    await vm.handleSkillsZipImportChange({ target: input }, 'backup');
+    assert.deepStrictEqual(calls, ['picker', 'picker', 'upload', 'refresh', 'scan']);
+    assert.deepStrictEqual(vm.messageLog, [{ type: 'error', message: { key: 'market.backup.result', params: { restored: 1, skipped: 1, failed: 1 } } }]);
+    assert.strictEqual(vm.skillsMarketBusy, false);
+});
+
+test('backup picker rejects target changes and oversized files without uploading', async () => {
+    const input = { value: '', dataset: {}, files: [], click() {} };
+    const vm = buildVm(async () => { assert.fail('Unexpected API call'); }, {
+        $refs: { skillsBackupImportInput: input },
+        t: key => key,
+        uploadSkillsZipStream: async () => { assert.fail('Unexpected upload'); },
+    });
+    vm.triggerSkillsZipImport('backup');
+    await vm.setSkillsTargetApp('pi', { refresh: false });
+    await vm.setSkillsTargetApp('codex', { refresh: false });
+    input.files = [{ name: 'backup.zip', size: 1 }];
+    await vm.handleSkillsZipImportChange({ target: input }, 'backup');
+    vm.triggerSkillsZipImport('backup');
+    input.files = [{ name: 'backup.zip', size: 20 * 1024 * 1024 + 1 }];
+    await vm.handleSkillsZipImportChange({ target: input }, 'backup');
+    assert.deepStrictEqual(vm.messageLog.map(({ message }) => message), ['market.backup.targetChanged', 'market.backup.tooLarge']);
+    assert.strictEqual(vm.skillsZipImporting, false);
+});
+
+test('backup export still downloads but reports partial and web-limit warnings', async () => {
+    const calls = [];
+    const documentBefore = globalThis.document;
+    globalThis.document = {
+        createElement: () => ({ click() { calls.push(this.href); } }),
+        body: { appendChild() {}, removeChild() {} },
+    };
+    try {
+        const vm = buildVm(async (action, params) => {
+            assert.strictEqual(action, 'backup-skills');
+            assert.deepStrictEqual(params, { targetApp: 'claude' });
+            return { fileName: 'backup.zip', downloadPath: '/download/test', exported: [{ name: 'alpha' }], failed: [{ name: 'beta' }], restoreWarning: 'limit' };
+        }, { skillsTargetApp: 'claude', t: key => key });
+        await vm.backupCurrentSkills();
+        assert.deepStrictEqual(calls, ['/download/test']);
+        assert.deepStrictEqual(vm.messageLog, [{ type: 'error', message: 'market.backup.exportPartial market.backup.exportLimited' }]);
+        assert.strictEqual(vm.skillsBackingUp, false);
+    } finally {
+        if (documentBefore === undefined) delete globalThis.document;
+        else globalThis.document = documentBefore;
+    }
+});

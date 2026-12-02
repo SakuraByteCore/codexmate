@@ -2520,3 +2520,38 @@ test('cmdStart validates the access control configuration before releasing the r
     assert(releaseIndex >= 0, 'cmdStart should release the run port');
     assert(guardIndex < releaseIndex, 'cmdStart should validate access control before releasing the port');
 });
+
+test('only the generic Skills ZIP route opts into backup restore', async () => {
+    const calls = [];
+    const result = { success: true, imported: [{ name: 'notes' }], skipped: [], failed: [] };
+    const handleUpload = instantiateFunction(handleImportSkillsZipUploadSource, 'handleImportSkillsZipUpload', {
+        normalizeSkillTargetApp: app => app,
+        resolveSkillTargetAppFromRequest: req => new URL(req.url, 'http://localhost').searchParams.get('targetApp'),
+        resolveUploadFileNameFromRequest: (_req, fallback) => fallback,
+        writeUploadZipStream: async (_req, prefix, fileName, limit) => {
+            assert.strictEqual(prefix, 'codex-skills-import');
+            assert.strictEqual(limit, 20 * 1024 * 1024);
+            return { zipPath: `/tmp/${fileName}`, tempDir: '/tmp/upload' };
+        },
+        importSkillsFromZipFile: async (zipPath, options) => {
+            calls.push({ zipPath, options });
+            return result;
+        },
+        writeJsonResponse: (res, status, body) => Object.assign(res, { status, body }),
+        MAX_SKILLS_ZIP_UPLOAD_SIZE: 20 * 1024 * 1024
+    });
+    for (const [url, forced, app, restoreBackup] of [
+        ['/api/import-skills-zip?targetApp=pi&mode=backup', {}, 'pi', true],
+        ['/api/import-skills-zip?targetApp=claude', {}, 'claude', false],
+        ['/api/import-codex-skills-zip?targetApp=claude&mode=backup', { targetApp: 'codex' }, 'codex', false],
+    ]) {
+        const res = {};
+        await handleUpload({ method: 'POST', url }, res, forced);
+        assert.deepStrictEqual(res, { status: 200, body: result });
+        assert.deepStrictEqual(calls.pop(), {
+            zipPath: `/tmp/${app}-skills.zip`,
+            options: { tempDir: '/tmp/upload', fallbackName: `${app}-skills.zip`, targetApp: app,
+                ...(restoreBackup ? { restoreBackup } : {}) }
+        });
+    }
+});

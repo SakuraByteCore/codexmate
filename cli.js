@@ -14389,6 +14389,8 @@ async function handleImportSkillsZipUpload(req, res, options = {}) {
             writeJsonResponse(res, 400, { error: '目标宿主不支持' });
             return;
         }
+        const restoreBackup = !forcedTargetApp
+            && new URL(req.url || '/', 'http://localhost').searchParams.get('mode') === 'backup';
         const fileName = resolveUploadFileNameFromRequest(req, `${targetApp}-skills.zip`);
         const upload = await writeUploadZipStream(
             req,
@@ -14399,7 +14401,8 @@ async function handleImportSkillsZipUpload(req, res, options = {}) {
         const result = await importSkillsFromZipFile(upload.zipPath, {
             tempDir: upload.tempDir,
             fallbackName: fileName,
-            targetApp
+            targetApp,
+            ...(restoreBackup ? { restoreBackup: true } : {})
         });
         writeJsonResponse(res, 200, result || {});
     } catch (e) {

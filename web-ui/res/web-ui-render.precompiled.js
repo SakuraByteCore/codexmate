@@ -9323,12 +9323,6 @@ return function render(_ctx, _cache) {
                   _createElementVNode("button", {
                     type: "button",
                     class: "skills-action-btn",
-                    onClick: _ctx.backupCurrentSkills,
-                    disabled: _ctx.loading || !!_ctx.initError || _ctx.skillsMarketBusy || _ctx.skillsList.length === 0
-                  }, _toDisplayString(_ctx.skillsBackingUp ? _ctx.t('market.backup.running') : _ctx.t('market.backup.action')), 9 /* TEXT, PROPS */, ["onClick", "disabled"]),
-                  _createElementVNode("button", {
-                    type: "button",
-                    class: "skills-action-btn",
                     onClick: _ctx.exportMarketSelectedSkills,
                     disabled: _ctx.loading || !!_ctx.initError || _ctx.skillsMarketBusy || _ctx.skillsMarketSelectedCount === 0
                   }, _toDisplayString(_ctx.skillsExporting ? _ctx.t('market.export.running') : _ctx.t('market.export.action')) + " (" + _toDisplayString(_ctx.skillsMarketSelectedCount) + ") ", 9 /* TEXT, PROPS */, ["onClick", "disabled"]),
@@ -9367,6 +9361,28 @@ return function render(_ctx, _cache) {
                         ]))
                   ], 8 /* PROPS */, ["onClick", "disabled"])
                 ])
+              ]),
+              _createElementVNode("div", { class: "skills-flow-actions" }, [
+                _createElementVNode("button", {
+                  type: "button",
+                  class: "skills-action-btn",
+                  onClick: _ctx.backupCurrentSkills,
+                  disabled: _ctx.loading || !!_ctx.initError || _ctx.skillsMarketBusy || _ctx.skillsList.length === 0
+                }, _toDisplayString(_ctx.skillsBackingUp ? _ctx.t('market.backup.running') : _ctx.t('market.backup.export')), 9 /* TEXT, PROPS */, ["onClick", "disabled"]),
+                _createElementVNode("button", {
+                  type: "button",
+                  class: "skills-action-btn",
+                  onClick: $event => (_ctx.triggerSkillsZipImport('backup')),
+                  disabled: _ctx.loading || !!_ctx.initError || _ctx.skillsMarketBusy
+                }, _toDisplayString(_ctx.skillsZipImporting ? _ctx.t('modal.skills.actions.zipImporting') : _ctx.t('market.backup.import')), 9 /* TEXT, PROPS */, ["onClick", "disabled"]),
+                _createElementVNode("input", {
+                  ref: "skillsBackupImportInput",
+                  type: "file",
+                  accept: ".zip,application/zip",
+                  hidden: "",
+                  onChange: $event => (_ctx.handleSkillsZipImportChange($event, 'backup')),
+                  onCancel: $event => (delete $event.target.dataset.targetApp)
+                }, null, 40 /* PROPS, NEED_HYDRATION */, ["onChange", "onCancel"])
               ]),
               (_ctx.skillsList.length > 0)
                 ? (_openBlock(), _createElementBlock("div", {
