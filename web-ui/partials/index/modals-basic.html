@@ -1,14 +1,27 @@
         <div v-if="showAppUpdateModal" class="modal-overlay" @click.self="closeAppUpdateModal">
             <div class="modal app-update-modal" role="dialog" aria-modal="true" aria-labelledby="app-update-title" aria-describedby="app-update-versions app-update-hint">
                 <div id="app-update-title" class="modal-title">{{ t('side.update.available') }}</div>
-                <div id="app-update-versions" class="form-group confirm-dialog-message">{{ t('side.update.metaVersions', { current: normalizePackageVersion(appVersion), latest: normalizePackageVersion(appLatestVersion) }) }}</div>
-                <div class="docs-command-box">
-                    <input id="app-update-command" class="install-command" type="text" :value="appUpdateCommand()" readonly :aria-label="t('common.command')" @focus="$event.target.select()">
-                    <button type="button" class="btn-mini docs-copy-btn" @click="copyInstallCommand(appUpdateCommand())">{{ t('common.copy') }}</button>
-                </div>
-                <p id="app-update-hint" class="form-hint">{{ t('side.update.commandHint') }}</p>
+                <div id="app-update-versions" class="form-group confirm-dialog-message">{{ appLatestVersion ? t('side.update.metaVersions', { current: normalizePackageVersion(appVersion), latest: normalizePackageVersion(appLatestVersion) }) : t('side.update.currentOnly', { current: normalizePackageVersion(appVersion) }) }}</div>
+                <template v-if="appUpdateAction === 'download'">
+                    <p id="app-update-hint" class="form-hint">{{ appVersionStatusLoading ? t('side.update.checking') : appVersionStatusError || (appUpdateAsset ? appUpdateAsset.name : t(isAppUpdateAvailable() ? 'side.update.assetUnavailable' : 'side.update.upToDate')) }}</p>
+                    <p v-if="appUpdateDownloadStatus" class="form-hint" role="status">{{ t('side.update.download.' + appUpdateDownloadStatus) }}</p>
+                </template>
+                <template v-else>
+                    <div class="docs-command-box">
+                        <input id="app-update-command" class="install-command" type="text" :value="appUpdateCommand()" readonly :aria-label="t('common.command')" @focus="$event.target.select()">
+                        <button type="button" class="btn-mini docs-copy-btn" @click="copyInstallCommand(appUpdateCommand())">{{ t('common.copy') }}</button>
+                    </div>
+                    <p id="app-update-hint" class="form-hint">{{ t('side.update.commandHint') }}</p>
+                </template>
                 <div class="btn-group">
-                    <button type="button" class="btn btn-cancel" @click="closeAppUpdateModal">{{ t('common.close') }}</button>
+                    <template v-if="appUpdateAction === 'download'">
+                        <button v-if="appUpdateDownloadStatus === 'unavailable' || (!appUpdateAsset && (isAppUpdateAvailable() || appVersionStatusError || appVersionStatusLoading))"
+                            id="app-update-primary" type="button" class="btn" :disabled="appVersionStatusLoading" @click="retryAppUpdateDownloadCheck">{{ t('side.update.retry') }}</button>
+                        <button v-else-if="appUpdateAsset && hasNativeAppUpdateDownload()" id="app-update-primary" type="button" class="btn"
+                            :disabled="appUpdateDownloadPending" @click="downloadAppUpdate">{{ t(appUpdateDownloadPending ? 'side.update.downloading' : 'side.update.downloadPackage') }}</button>
+                        <a v-else-if="appUpdateAsset" id="app-update-primary" class="btn" :href="appUpdateAsset.url" target="_blank" rel="noopener noreferrer">{{ t('side.update.downloadPackage') }}</a>
+                    </template>
+                    <button id="app-update-close" type="button" class="btn btn-cancel" @click="closeAppUpdateModal">{{ t('common.close') }}</button>
                 </div>
             </div>
         </div>

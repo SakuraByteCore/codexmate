@@ -521,6 +521,10 @@ test('captured bundled app skeleton only exposes expected data key drift versus 
         'sysPromptHighlightHtml'
     ];
     allowedExtraCurrentKeys.push(
+        'appUpdateAction',
+        'appUpdateAsset',
+        'appUpdateDownloadPending',
+        'appUpdateDownloadStatus',
         'usageRecords',
         'usageRecordsError',
         'usageRecordsLoading',
@@ -947,6 +951,9 @@ test('captured bundled app skeleton only exposes expected data key drift versus 
         'scrollSessionsUsageDayIntoView'
     ];
     allowedExtraCurrentMethodKeys.push(
+        'hasNativeAppUpdateDownload',
+        'downloadAppUpdate',
+        'retryAppUpdateDownloadCheck',
         'toggleUsageRecords',
         'loadUsageRecords',
         'formatUsageRecordCount',

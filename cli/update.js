@@ -3,6 +3,7 @@ const path = require('path');
 const os = require('os');
 const https = require('https');
 const { execSync, spawn } = require('child_process');
+const { fetchDesktopRelease, selectDesktopAsset } = require('./desktop-release');
 
 /**
  * 快速更新命令实现
@@ -125,29 +126,40 @@ function comparePackageVersions(left, right) {
     return 0;
 }
 
-let latestVersionStatusCache = null;
+const latestVersionStatusCache = new Map();
 
 async function fetchLatestVersionStatus(options = {}) {
+    const { desktopTarget } = options;
     const currentVersion = normalizePackageVersion(options.currentVersion) || String(options.currentVersion || '');
     const timeoutMs = Number.isFinite(Number(options.timeoutMs)) ? Number(options.timeoutMs) : 5000;
     const cacheTtlMs = Number.isFinite(Number(options.cacheTtlMs)) ? Math.max(0, Number(options.cacheTtlMs)) : 10 * 60 * 1000;
     const now = typeof options.now === 'function' ? options.now() : Date.now();
-    if (latestVersionStatusCache && cacheTtlMs > 0 && now - latestVersionStatusCache.checkedAtMs < cacheTtlMs) {
-        return { ...latestVersionStatusCache.payload, cached: true };
-    }
+    const source = desktopTarget ? 'github' : 'npm';
+    const cacheKey = desktopTarget ? `${source}:${desktopTarget.platform}:${desktopTarget.arch}` : source;
+    const cached = latestVersionStatusCache.get(cacheKey);
+    const useCache = cached && cacheTtlMs > 0 && now - cached.checkedAtMs < cacheTtlMs;
+    if (!useCache) latestVersionStatusCache.delete(cacheKey);
 
-    const latestVersionRaw = await fetchLatestVersion({ timeoutMs });
-    const latestVersion = normalizePackageVersion(latestVersionRaw) || String(latestVersionRaw || '');
-    const payload = {
-        currentVersion,
-        latestVersion,
-        updateAvailable: !!currentVersion && !!latestVersion && comparePackageVersions(currentVersion, latestVersion) < 0,
-        source: 'npm',
-        checkedAt: new Date(now).toISOString(),
-        cached: false
+    let metadata;
+    if (useCache) {
+        metadata = cached.metadata;
+    } else if (desktopTarget) {
+        const release = await fetchDesktopRelease(timeoutMs);
+        metadata = { latestVersion: normalizePackageVersion(release.tag_name), asset: selectDesktopAsset(release, desktopTarget) };
+    } else {
+        const raw = await fetchLatestVersion({ timeoutMs });
+        metadata = { latestVersion: normalizePackageVersion(raw) || String(raw || '') };
+    }
+    const { latestVersion, asset } = metadata;
+    const checkedAtMs = useCache ? cached.checkedAtMs : now;
+    latestVersionStatusCache.set(cacheKey, { checkedAtMs, metadata });
+    const updateAvailable = !!currentVersion && !!latestVersion && comparePackageVersions(currentVersion, latestVersion) < 0;
+    return {
+        currentVersion, latestVersion, updateAvailable, source,
+        checkedAt: new Date(checkedAtMs).toISOString(),
+        cached: !!useCache,
+        ...(desktopTarget ? { updateAction: 'download', asset: updateAvailable ? asset : null } : {})
     };
-    latestVersionStatusCache = { checkedAtMs: now, payload };
-    return payload;
 }
 
 function detectInstallMethod() {

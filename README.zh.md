@@ -127,7 +127,7 @@ Codex Mate 管理已有工具和本地记录，不是新的 AI 模型，也不�
 - **Usage 统计**: 可视化消息趋势与热门项目统计
 - **提示词模板**: 调用时弹窗填写变量，支持单模板 JSON 分享、插件模板配置历史 Diff 与回滚。`git_diff` 需粘贴差异文本，不执行命令。
 - **MCP 集成**: 通过 MCP stdio 暴露本地工具与资源
-- **自动更新**: 点击 Web UI 的新版本提示，弹窗查看版本与复制 `codexmate update`；在服务主机终端执行，更新成功后重启服务。点击与复制不执行更新
+- **版本更新**: Windows、macOS、Linux 桌面安装版可在更新弹窗下载对应的 GitHub 安装包，再手动安装。CLI + Web 版仍可复制 `codexmate update`，在服务主机执行，更新成功后重启服务。
 - **KiloCode 配置桥接**: 在 CLI 或 Web UI 配置 KiloCode Provider，写入 `~/.config/kilo/kilo.jsonc`，保留已存储的 API key。
 
 </details>

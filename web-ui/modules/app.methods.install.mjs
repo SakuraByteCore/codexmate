@@ -72,7 +72,7 @@ export function createInstallMethods(options = {}) {
         },
 
         appUpdateNoticeMeta() {
-            if (this.appVersionStatusLoading) return this.t('side.update.checkingMeta');
+            if (this.appVersionStatusLoading) return this.t(this.appUpdateAction === 'download' ? 'side.update.checking' : 'side.update.checkingMeta');
             if (this.appVersionStatusError) return this.appVersionStatusError;
             const current = this.normalizePackageVersion(this.appVersion);
             const latest = this.normalizePackageVersion(this.appLatestVersion);
@@ -106,10 +106,39 @@ export function createInstallMethods(options = {}) {
             return APP_UPDATE_COMMAND;
         },
 
+        hasNativeAppUpdateDownload() {
+            return typeof window !== 'undefined' && typeof window.desktopBridge?.downloadUpdate === 'function';
+        },
+
+        async downloadAppUpdate() {
+            const asset = this.appUpdateAsset;
+            if (this.appUpdateAction !== 'download' || !asset || this.appUpdateDownloadPending || !this.hasNativeAppUpdateDownload()) return;
+            this.appUpdateDownloadStatus = '';
+            this.appUpdateDownloadPending = true;
+            try {
+                const result = await window.desktopBridge.downloadUpdate(asset.url);
+                if (this.appUpdateAsset === asset) {
+                    this.appUpdateDownloadStatus = ['completed', 'cancelled', 'unavailable'].includes(result?.status)
+                        ? result.status : 'failed';
+                }
+            } catch (_) {
+                if (this.appUpdateAsset === asset) this.appUpdateDownloadStatus = 'failed';
+            } finally {
+                this.appUpdateDownloadPending = false;
+                if (this.showAppUpdateModal) this.$nextTick(() => (document.getElementById('app-update-primary') || document.getElementById('app-update-close'))?.focus());
+            }
+        },
+
+        async retryAppUpdateDownloadCheck() {
+            await this.loadAppVersionStatus({ silent: true, force: true });
+            if (this.showAppUpdateModal) this.$nextTick(() => (document.getElementById('app-update-primary') || document.getElementById('app-update-close'))?.focus());
+        },
+
         openAppUpdateModal(trigger) {
             this._appUpdateTrigger = trigger || document.activeElement;
             this.showAppUpdateModal = true;
-            this.$nextTick(() => document.getElementById('app-update-command')?.focus());
+            const focusId = this.appUpdateAction === 'download' ? 'app-update-primary' : 'app-update-command';
+            this.$nextTick(() => document.getElementById(focusId)?.focus());
         },
 
         closeAppUpdateModal() {
@@ -126,6 +155,8 @@ export function createInstallMethods(options = {}) {
             this.appVersionStatusError = '';
             this.appVersionStatusChecked = false;
             this.appLatestVersion = '';
+            this.appUpdateAsset = null;
+            this.appUpdateDownloadStatus = '';
             this.appVersionStatusSource = '';
             this.appVersionStatusCheckedAt = '';
             try {
@@ -133,12 +164,17 @@ export function createInstallMethods(options = {}) {
                 if (!this.appVersion) {
                     this.appVersion = this.normalizePackageVersion(res?.currentVersion);
                 }
+                if (res?.updateAction === 'download') this.appUpdateAction = 'download';
                 if (res?.error) throw new Error(res.error);
                 const latestVersion = this.normalizePackageVersion(res?.latestVersion);
                 if (!latestVersion || !this.normalizePackageVersion(this.appVersion)) {
                     throw new Error(this.t('side.update.checkFailed'));
                 }
                 this.appLatestVersion = latestVersion;
+                this.appUpdateAction = res.updateAction === 'download' ? 'download' : 'command';
+                if (this.appUpdateAction === 'download' && this.isAppUpdateAvailable() && res.asset?.url && res.asset?.name) {
+                    this.appUpdateAsset = res.asset;
+                }
                 this.appVersionStatusSource = typeof res.source === 'string' ? res.source : '';
                 this.appVersionStatusCheckedAt = typeof res.checkedAt === 'string' ? res.checkedAt : '';
                 this.appVersionStatusChecked = true;

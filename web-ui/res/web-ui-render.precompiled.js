@@ -11835,29 +11835,78 @@ return function render(_ctx, _cache) {
             _createElementVNode("div", {
               id: "app-update-versions",
               class: "form-group confirm-dialog-message"
-            }, _toDisplayString(_ctx.t('side.update.metaVersions', { current: _ctx.normalizePackageVersion(_ctx.appVersion), latest: _ctx.normalizePackageVersion(_ctx.appLatestVersion) })), 1 /* TEXT */),
-            _createElementVNode("div", { class: "docs-command-box" }, [
-              _createElementVNode("input", {
-                id: "app-update-command",
-                class: "install-command",
-                type: "text",
-                value: _ctx.appUpdateCommand(),
-                readonly: "",
-                "aria-label": _ctx.t('common.command'),
-                onFocus: $event => ($event.target.select())
-              }, null, 40 /* PROPS, NEED_HYDRATION */, ["value", "aria-label", "onFocus"]),
-              _createElementVNode("button", {
-                type: "button",
-                class: "btn-mini docs-copy-btn",
-                onClick: $event => (_ctx.copyInstallCommand(_ctx.appUpdateCommand()))
-              }, _toDisplayString(_ctx.t('common.copy')), 9 /* TEXT, PROPS */, ["onClick"])
-            ]),
-            _createElementVNode("p", {
-              id: "app-update-hint",
-              class: "form-hint"
-            }, _toDisplayString(_ctx.t('side.update.commandHint')), 1 /* TEXT */),
+            }, _toDisplayString(_ctx.appLatestVersion ? _ctx.t('side.update.metaVersions', { current: _ctx.normalizePackageVersion(_ctx.appVersion), latest: _ctx.normalizePackageVersion(_ctx.appLatestVersion) }) : _ctx.t('side.update.currentOnly', { current: _ctx.normalizePackageVersion(_ctx.appVersion) })), 1 /* TEXT */),
+            (_ctx.appUpdateAction === 'download')
+              ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
+                  _createElementVNode("p", {
+                    id: "app-update-hint",
+                    class: "form-hint"
+                  }, _toDisplayString(_ctx.appVersionStatusLoading ? _ctx.t('side.update.checking') : _ctx.appVersionStatusError || (_ctx.appUpdateAsset ? _ctx.appUpdateAsset.name : _ctx.t(_ctx.isAppUpdateAvailable() ? 'side.update.assetUnavailable' : 'side.update.upToDate'))), 1 /* TEXT */),
+                  (_ctx.appUpdateDownloadStatus)
+                    ? (_openBlock(), _createElementBlock("p", {
+                        key: 0,
+                        class: "form-hint",
+                        role: "status"
+                      }, _toDisplayString(_ctx.t('side.update.download.' + _ctx.appUpdateDownloadStatus)), 1 /* TEXT */))
+                    : _createCommentVNode("v-if", true)
+                ], 64 /* STABLE_FRAGMENT */))
+              : (_openBlock(), _createElementBlock(_Fragment, { key: 1 }, [
+                  _createElementVNode("div", { class: "docs-command-box" }, [
+                    _createElementVNode("input", {
+                      id: "app-update-command",
+                      class: "install-command",
+                      type: "text",
+                      value: _ctx.appUpdateCommand(),
+                      readonly: "",
+                      "aria-label": _ctx.t('common.command'),
+                      onFocus: $event => ($event.target.select())
+                    }, null, 40 /* PROPS, NEED_HYDRATION */, ["value", "aria-label", "onFocus"]),
+                    _createElementVNode("button", {
+                      type: "button",
+                      class: "btn-mini docs-copy-btn",
+                      onClick: $event => (_ctx.copyInstallCommand(_ctx.appUpdateCommand()))
+                    }, _toDisplayString(_ctx.t('common.copy')), 9 /* TEXT, PROPS */, ["onClick"])
+                  ]),
+                  _createElementVNode("p", {
+                    id: "app-update-hint",
+                    class: "form-hint"
+                  }, _toDisplayString(_ctx.t('side.update.commandHint')), 1 /* TEXT */)
+                ], 64 /* STABLE_FRAGMENT */)),
             _createElementVNode("div", { class: "btn-group" }, [
+              (_ctx.appUpdateAction === 'download')
+                ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
+                    (_ctx.appUpdateDownloadStatus === 'unavailable' || (!_ctx.appUpdateAsset && (_ctx.isAppUpdateAvailable() || _ctx.appVersionStatusError || _ctx.appVersionStatusLoading)))
+                      ? (_openBlock(), _createElementBlock("button", {
+                          key: 0,
+                          id: "app-update-primary",
+                          type: "button",
+                          class: "btn",
+                          disabled: _ctx.appVersionStatusLoading,
+                          onClick: _ctx.retryAppUpdateDownloadCheck
+                        }, _toDisplayString(_ctx.t('side.update.retry')), 9 /* TEXT, PROPS */, ["disabled", "onClick"]))
+                      : (_ctx.appUpdateAsset && _ctx.hasNativeAppUpdateDownload())
+                        ? (_openBlock(), _createElementBlock("button", {
+                            key: 1,
+                            id: "app-update-primary",
+                            type: "button",
+                            class: "btn",
+                            disabled: _ctx.appUpdateDownloadPending,
+                            onClick: _ctx.downloadAppUpdate
+                          }, _toDisplayString(_ctx.t(_ctx.appUpdateDownloadPending ? 'side.update.downloading' : 'side.update.downloadPackage')), 9 /* TEXT, PROPS */, ["disabled", "onClick"]))
+                        : (_ctx.appUpdateAsset)
+                          ? (_openBlock(), _createElementBlock("a", {
+                              key: 2,
+                              id: "app-update-primary",
+                              class: "btn",
+                              href: _ctx.appUpdateAsset.url,
+                              target: "_blank",
+                              rel: "noopener noreferrer"
+                            }, _toDisplayString(_ctx.t('side.update.downloadPackage')), 9 /* TEXT, PROPS */, ["href"]))
+                          : _createCommentVNode("v-if", true)
+                  ], 64 /* STABLE_FRAGMENT */))
+                : _createCommentVNode("v-if", true),
               _createElementVNode("button", {
+                id: "app-update-close",
                 type: "button",
                 class: "btn btn-cancel",
                 onClick: _ctx.closeAppUpdateModal
