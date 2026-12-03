@@ -14,26 +14,32 @@ test('sidebar tabs share a consistent top spacing rhythm', () => {
     const settingsTabsBlock = settingsStyles.match(/\.settings-tab-header\s*\{[^}]*\}/);
 
     assert.ok(topbarBlock && statusBlock && segmentedBlock && settingsTabsBlock);
-    assert.match(topbarBlock[0], /margin:\s*0 -16px 12px;/);
-    assert.match(topbarBlock[0], /padding:\s*0 16px 8px;/);
-    assert.match(statusBlock[0], /margin-top:\s*8px;/);
-    assert.match(statusBlock[0], /margin-bottom:\s*8px;/);
+    assert.match(topbarBlock[0], /margin:\s*0 -16px var\(--panel-top-gap\);/);
+    assert.match(topbarBlock[0], /padding:\s*0 16px;/);
+    assert.match(topbarBlock[0], /display:\s*flex;\s*flex-direction:\s*column;\s*gap:\s*8px;/);
+    assert.match(statusBlock[0], /margin:\s*0;/);
+    assert.match(navigationStyles, /\.panel-header-refined\s*\{[^}]*margin:\s*0;/);
     assert.match(segmentedBlock[0], /margin-bottom:\s*12px;/);
     assert.match(settingsTabsBlock[0], /margin:\s*0 0 12px;/);
     assert.doesNotMatch(html, /session-status-topbar/);
     assert.doesNotMatch(html, /status-strip-placeholder/);
 });
 
-test('every topbar spacing override resolves to the same 12px gap', () => {
+test('every topbar spacing override resolves to the same 2.4px gap', () => {
     const css = postcss.parse(readBundledWebUiCss());
     let overrides = 0;
-    css.walkDecls('--panel-top-gap', (declaration) => assert.equal(declaration.value, '12px'));
-    assert.match(css.toString(), /--panel-top-gap:\s*12px;/);
+    css.walkDecls('--panel-top-gap', (declaration) => assert.equal(declaration.value, '2.4px'));
+    assert.match(css.toString(), /--panel-top-gap:\s*2\.4px;/);
     css.walkRules((rule) => {
         if (!rule.selector.endsWith('.main-panel-topbar')) return;
+        rule.walkDecls(/^padding(?:-bottom|-block-end)?$/, declaration => {
+            assert.match(declaration.value, /^(?:0(?: (?:16|20)px)?)$/, rule.selector);
+        });
         const margins = rule.nodes.filter((node) => node.type === 'decl' && ['margin', 'margin-bottom', 'margin-block-end'].includes(node.prop));
         if (!margins.length) return;
-        assert.ok(margins.at(-1).value.endsWith('var(--panel-top-gap)'), rule.selector);
+        for (const margin of margins) {
+            assert.ok(margin.value.endsWith('var(--panel-top-gap)'), rule.selector);
+        }
         overrides += 1;
     });
     assert.equal(overrides, 7, 'base, compact layout and all five responsive overrides must share the gap');
@@ -43,6 +49,8 @@ test('leading tools do not add margins while session viewport layout remains int
     const navigation = readProjectFile('web-ui/styles/navigation-panels.css');
     const features = readProjectFile('web-ui/styles/session-features.css');
     const preview = readProjectFile('web-ui/styles/sessions-preview.css');
+    const plugins = readProjectFile('web-ui/styles/plugins-panel.css');
+    assert.match(plugins, /\.plugins-panel-head:has\(> \.sr-only:only-child\)\s*\{\s*margin-bottom:\s*0;/);
     assert.match(navigation, /\.content-wrapper\s*\{[^}]*display:\s*flow-root;/);
     assert.match(features, /#panel-sessions > div > \.session-features,\s*#panel-settings > \.feature-diagnostics\s*\{\s*margin-block-start: 0;/);
     assert.match(features, /#panel-sessions > div > \.session-features > \.feature-toolbar\s*\{\s*padding-block-start: 0;/);

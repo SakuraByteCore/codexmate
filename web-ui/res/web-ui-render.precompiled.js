@@ -693,8 +693,8 @@ return function render(_ctx, _cache) {
                   ])),
                   _createElementVNode("div", {
                     class: "side-item-title",
-                    title: _ctx.t('side.plugins.tools')
-                  }, _toDisplayString(_ctx.t('side.plugins.tools')), 9 /* TEXT, PROPS */, ["title"]),
+                    title: _ctx.t('plugins.catalog.promptTemplates.title')
+                  }, _toDisplayString(_ctx.t('plugins.catalog.promptTemplates.title')), 9 /* TEXT, PROPS */, ["title"]),
                   _createElementVNode("div", { class: "side-item-meta" }, [
                     _createElementVNode("span", null, _toDisplayString(_ctx.t('side.plugins.templatesCount', { count: _ctx.promptTemplatesList.length })), 1 /* TEXT */)
                   ])
@@ -973,7 +973,7 @@ return function render(_ctx, _cache) {
                 class: "panel-header panel-header-refined"
               }, [
                 _createElementVNode("div", { class: "panel-header-copy" }, [
-                  (_ctx.mainTabKicker)
+                  (_ctx.mainTabKicker && _ctx.mainTab !== 'plugins')
                     ? (_openBlock(), _createElementBlock("div", {
                         key: 0,
                         class: "panel-kicker"
@@ -9668,24 +9668,14 @@ return function render(_ctx, _cache) {
             role: "tabpanel",
             "aria-labelledby": "tab-plugins"
           }, [
-            _createElementVNode("div", {
-              class: _normalizeClass(['plugins-layout', { 'plugins-layout-single': !_ctx.pluginsSidebarVisible }])
-            }, [
+            _createElementVNode("div", { class: "plugins-layout" }, [
               (_ctx.pluginsSidebarVisible)
-                ? (_openBlock(), _createElementBlock("aside", {
+                ? (_openBlock(), _createElementBlock("nav", {
                     key: 0,
                     class: "plugins-sidebar",
                     "aria-label": _ctx.t('plugins.sidebar.ariaList')
                   }, [
-                    _createElementVNode("div", { class: "selector-header plugins-sidebar-header" }, [
-                      _createElementVNode("div", null, [
-                        _createElementVNode("span", { class: "selector-title" }, _toDisplayString(_ctx.t('plugins.sidebar.title')), 1 /* TEXT */)
-                      ])
-                    ]),
-                    _createElementVNode("div", {
-                      class: "plugins-list",
-                      role: "list"
-                    }, [
+                    _createElementVNode("div", { class: "plugins-list" }, [
                       (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.pluginsCatalog, (plugin) => {
                         return (_openBlock(), _createElementBlock("button", {
                           key: 'plugin-' + plugin.id,
@@ -9696,13 +9686,7 @@ return function render(_ctx, _cache) {
                           disabled: _ctx.loading || !!_ctx.initError || _ctx.pluginsLoading,
                           onClick: $event => (_ctx.selectPlugin(plugin.id))
                         }, [
-                          _createElementVNode("div", { class: "plugins-item-main" }, [
-                            _createElementVNode("div", { class: "plugins-item-title" }, _toDisplayString(plugin.title), 1 /* TEXT */),
-                            _createElementVNode("div", { class: "plugins-item-meta" }, _toDisplayString(plugin.description), 1 /* TEXT */)
-                          ]),
-                          _createElementVNode("span", {
-                            class: _normalizeClass(['pill', plugin.tone])
-                          }, _toDisplayString(plugin.statusLabel), 3 /* TEXT, CLASS */)
+                          _createElementVNode("span", { class: "plugins-item-title" }, _toDisplayString(plugin.title), 1 /* TEXT */)
                         ], 10 /* CLASS, PROPS */, ["data-plugin-id", "aria-current", "disabled", "onClick"]))
                       }), 128 /* KEYED_FRAGMENT */))
                     ])
@@ -9736,9 +9720,7 @@ return function render(_ctx, _cache) {
                           class: "plugins-panel"
                         }, [
                           _createElementVNode("div", { class: "plugins-panel-head" }, [
-                            _createElementVNode("div", null, [
-                              _createElementVNode("h2", { class: "plugins-panel-title" }, _toDisplayString(_ctx.t('plugins.promptTemplates.title')), 1 /* TEXT */)
-                            ]),
+                            _createElementVNode("h2", { class: "sr-only" }, _toDisplayString(_ctx.t('plugins.promptTemplates.title')), 1 /* TEXT */),
                             (!_ctx.pluginsSidebarVisible)
                               ? (_openBlock(), _createElementBlock("div", {
                                   key: 0,
@@ -9764,39 +9746,14 @@ return function render(_ctx, _cache) {
                               "aria-selected": _ctx.promptTemplatesMode === 'compose',
                               class: _normalizeClass(['mode-pill', { active: _ctx.promptTemplatesMode === 'compose' }]),
                               onClick: $event => {_ctx.promptTemplatesMode = 'compose'; if(typeof _ctx.saveNavState==='function')_ctx.saveNavState()}
-                            }, [
-                              (_openBlock(), _createElementBlock("svg", {
-                                style: {"width":"12px","height":"12px","vertical-align":"-1px","margin-right":"4px"},
-                                viewBox: "0 0 20 20",
-                                fill: "none",
-                                stroke: "currentColor",
-                                "stroke-width": "2",
-                                "stroke-linecap": "round"
-                              }, [
-                                _createElementVNode("path", { d: "M4 4h12v12H4z" }),
-                                _createElementVNode("path", { d: "M8 8h4M8 11h2" })
-                              ])),
-                              _createTextVNode(_toDisplayString(_ctx.t('plugins.promptTemplates.mode.compose')), 1 /* TEXT */)
-                            ], 10 /* CLASS, PROPS */, ["aria-selected", "onClick"]),
+                            }, _toDisplayString(_ctx.t('plugins.promptTemplates.mode.compose')), 11 /* TEXT, CLASS, PROPS */, ["aria-selected", "onClick"]),
                             _createElementVNode("button", {
                               type: "button",
                               role: "tab",
                               "aria-selected": _ctx.promptTemplatesMode !== 'compose',
                               class: _normalizeClass(['mode-pill', { active: _ctx.promptTemplatesMode !== 'compose' }]),
                               onClick: $event => {_ctx.promptTemplatesMode = 'manage'; if(typeof _ctx.saveNavState==='function')_ctx.saveNavState()}
-                            }, [
-                              (_openBlock(), _createElementBlock("svg", {
-                                style: {"width":"12px","height":"12px","vertical-align":"-1px","margin-right":"4px"},
-                                viewBox: "0 0 20 20",
-                                fill: "none",
-                                stroke: "currentColor",
-                                "stroke-width": "2",
-                                "stroke-linecap": "round"
-                              }, [
-                                _createElementVNode("path", { d: "M3 5h14M3 10h10M3 15h12" })
-                              ])),
-                              _createTextVNode(_toDisplayString(_ctx.t('plugins.promptTemplates.mode.manage')), 1 /* TEXT */)
-                            ], 10 /* CLASS, PROPS */, ["aria-selected", "onClick"])
+                            }, _toDisplayString(_ctx.t('plugins.promptTemplates.mode.manage')), 11 /* TEXT, CLASS, PROPS */, ["aria-selected", "onClick"])
                           ], 8 /* PROPS */, ["aria-label"]),
                           (_ctx.promptTemplatesMode === 'compose')
                             ? (_openBlock(), _createElementBlock("div", {
@@ -10002,9 +9959,12 @@ return function render(_ctx, _cache) {
                                                   _createElementVNode("span", { class: "mono" }, _toDisplayString(tpl.updatedLabel), 1 /* TEXT */)
                                                 ])
                                               ]),
-                                              _createElementVNode("span", {
-                                                class: _normalizeClass(['pill', tpl.isBuiltin ? 'configured' : 'source'])
-                                              }, _toDisplayString(tpl.isBuiltin ? _ctx.t('plugins.promptTemplates.manage.builtin') : _ctx.t('plugins.promptTemplates.manage.custom')), 3 /* TEXT, CLASS */)
+                                              (tpl.isBuiltin)
+                                                ? (_openBlock(), _createElementBlock("span", {
+                                                    key: 0,
+                                                    class: "prompt-template-origin"
+                                                  }, _toDisplayString(_ctx.t('plugins.promptTemplates.manage.builtin')), 1 /* TEXT */))
+                                                : _createCommentVNode("v-if", true)
                                             ], 10 /* CLASS, PROPS */, ["aria-current", "onClick"]))
                                           }), 128 /* KEYED_FRAGMENT */))
                                         ]))
@@ -10269,27 +10229,32 @@ return function render(_ctx, _cache) {
                             key: 3,
                             class: "plugins-panel plugins-panel-text-tools"
                           }, [
-                            _createElementVNode("div", { class: "plugins-panel-head" }, [
-                              _createElementVNode("div", null, [
-                                _createElementVNode("h2", { class: "plugins-panel-title" }, _toDisplayString(_ctx.t('plugins.textTools.title')), 1 /* TEXT */)
-                              ])
-                            ]),
-                            _createElementVNode("div", {
-                              class: "prompt-templates-modebar",
-                              role: "tablist",
-                              "aria-label": _ctx.t('plugins.textTools.tools.aria')
-                            }, [
-                              (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.textToolsList, (tool) => {
-                                return (_openBlock(), _createElementBlock("button", {
-                                  key: 'text-tool-' + tool.id,
-                                  type: "button",
-                                  role: "tab",
-                                  "aria-selected": _ctx.textToolsActiveToolId === tool.id,
-                                  class: _normalizeClass(['mode-pill', { active: _ctx.textToolsActiveToolId === tool.id }]),
-                                  onClick: $event => (_ctx.textToolsActiveToolId = tool.id)
-                                }, _toDisplayString(tool.label), 11 /* TEXT, CLASS, PROPS */, ["aria-selected", "onClick"]))
-                              }), 128 /* KEYED_FRAGMENT */))
-                            ], 8 /* PROPS */, ["aria-label"]),
+                            (_ctx.textToolsList.length === 1)
+                              ? (_openBlock(), _createElementBlock("div", {
+                                  key: 0,
+                                  class: "plugins-panel-head"
+                                }, [
+                                  _createElementVNode("h2", { class: "plugins-panel-title" }, _toDisplayString(_ctx.textToolsList[0].label), 1 /* TEXT */)
+                                ]))
+                              : (_ctx.textToolsList.length > 1)
+                                ? (_openBlock(), _createElementBlock("div", {
+                                    key: 1,
+                                    class: "prompt-templates-modebar",
+                                    role: "tablist",
+                                    "aria-label": _ctx.t('plugins.textTools.title')
+                                  }, [
+                                    (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.textToolsList, (tool) => {
+                                      return (_openBlock(), _createElementBlock("button", {
+                                        key: 'text-tool-' + tool.id,
+                                        type: "button",
+                                        role: "tab",
+                                        "aria-selected": _ctx.textToolsActiveToolId === tool.id,
+                                        class: _normalizeClass(['mode-pill', { active: _ctx.textToolsActiveToolId === tool.id }]),
+                                        onClick: $event => (_ctx.textToolsActiveToolId = tool.id)
+                                      }, _toDisplayString(tool.label), 11 /* TEXT, CLASS, PROPS */, ["aria-selected", "onClick"]))
+                                    }), 128 /* KEYED_FRAGMENT */))
+                                  ], 8 /* PROPS */, ["aria-label"]))
+                                : _createCommentVNode("v-if", true),
                             _createElementVNode("div", { class: "prompt-compose" }, [
                               _createElementVNode("div", { class: "prompt-compose-workspace" }, [
                                 _createElementVNode("div", { class: "prompt-compose-main" }, [
@@ -10342,7 +10307,7 @@ return function render(_ctx, _cache) {
                               id: "plugin-file-sharing"
                             }, [
                               _createElementVNode("div", { class: "plugins-panel-head" }, [
-                                _createElementVNode("h2", { class: "plugins-panel-title" }, _toDisplayString(_ctx.t('plugins.fileSharing.title')), 1 /* TEXT */),
+                                _createElementVNode("h2", { class: "sr-only" }, _toDisplayString(_ctx.t('plugins.fileSharing.title')), 1 /* TEXT */),
                                 _createElementVNode("div", { class: "file-sharing-actions" }, [
                                   _createElementVNode("button", {
                                     type: "button",
@@ -10527,7 +10492,7 @@ return function render(_ctx, _cache) {
                               class: "skills-empty-state"
                             }, _toDisplayString(_ctx.t('plugins.promptTemplates.noPluginSelected')), 1 /* TEXT */))
               ], 8 /* PROPS */, ["aria-label"])
-            ], 2 /* CLASS */)
+            ])
           ], 512 /* NEED_PATCH */), [
             [_vShow, _ctx.mainTab === 'plugins']
           ]),

@@ -4,15 +4,9 @@
                     id="panel-plugins"
                     role="tabpanel"
                     aria-labelledby="tab-plugins">
-                    <div :class="['plugins-layout', { 'plugins-layout-single': !pluginsSidebarVisible }]">
-                        <aside v-if="pluginsSidebarVisible" class="plugins-sidebar" :aria-label="t('plugins.sidebar.ariaList')">
-                            <div class="selector-header plugins-sidebar-header">
-                                <div>
-                                    <span class="selector-title">{{ t('plugins.sidebar.title') }}</span>
-                                </div>
-                            </div>
-
-                            <div class="plugins-list" role="list">
+                    <div class="plugins-layout">
+                        <nav v-if="pluginsSidebarVisible" class="plugins-sidebar" :aria-label="t('plugins.sidebar.ariaList')">
+                            <div class="plugins-list">
                                 <button
                                     v-for="plugin in pluginsCatalog"
                                     :key="'plugin-' + plugin.id"
@@ -22,14 +16,10 @@
                                     :aria-current="pluginsActiveId === plugin.id ? 'page' : null"
                                     :disabled="loading || !!initError || pluginsLoading"
                                     @click="selectPlugin(plugin.id)">
-                                    <div class="plugins-item-main">
-                                        <div class="plugins-item-title">{{ plugin.title }}</div>
-                                        <div class="plugins-item-meta">{{ plugin.description }}</div>
-                                    </div>
-                                    <span :class="['pill', plugin.tone]">{{ plugin.statusLabel }}</span>
+                                    <span class="plugins-item-title">{{ plugin.title }}</span>
                                 </button>
                             </div>
-                        </aside>
+                        </nav>
 
                         <section class="plugins-main" :aria-label="t('plugins.main.ariaWorkspace')">
                             <div v-if="pluginsLoading" class="skills-empty-state">{{ t('common.loading') }}</div>
@@ -39,9 +29,7 @@
                             </div>
                             <div v-else-if="pluginsActiveId === 'prompt-templates'" class="plugins-panel">
                                 <div class="plugins-panel-head">
-                                    <div>
-                                        <h2 class="plugins-panel-title">{{ t('plugins.promptTemplates.title') }}</h2>
-                                    </div>
+                                    <h2 class="sr-only">{{ t('plugins.promptTemplates.title') }}</h2>
                                     <div v-if="!pluginsSidebarVisible" class="settings-tab-actions">
                                         <button type="button" class="btn-tool btn-tool-compact" @click="loadPluginsOverview({ forceRefresh: true, silent: false })" :disabled="loading || !!initError || pluginsLoading">
                                             {{ pluginsLoading ? t('plugins.refreshing') : t('plugins.refresh') }}
@@ -55,13 +43,13 @@
                                         role="tab"
                                         :aria-selected="promptTemplatesMode === 'compose'"
                                         :class="['mode-pill', { active: promptTemplatesMode === 'compose' }]"
-                                        @click="promptTemplatesMode = 'compose'; if(typeof saveNavState==='function')saveNavState()"><svg style="width:12px;height:12px;vertical-align:-1px;margin-right:4px" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h12v12H4z"/><path d="M8 8h4M8 11h2"/></svg>{{ t('plugins.promptTemplates.mode.compose') }}</button>
+                                        @click="promptTemplatesMode = 'compose'; if(typeof saveNavState==='function')saveNavState()">{{ t('plugins.promptTemplates.mode.compose') }}</button>
                                     <button
                                         type="button"
                                         role="tab"
                                         :aria-selected="promptTemplatesMode !== 'compose'"
                                         :class="['mode-pill', { active: promptTemplatesMode !== 'compose' }]"
-                                        @click="promptTemplatesMode = 'manage'; if(typeof saveNavState==='function')saveNavState()"><svg style="width:12px;height:12px;vertical-align:-1px;margin-right:4px" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h14M3 10h10M3 15h12"/></svg>{{ t('plugins.promptTemplates.mode.manage') }}</button>
+                                        @click="promptTemplatesMode = 'manage'; if(typeof saveNavState==='function')saveNavState()">{{ t('plugins.promptTemplates.mode.manage') }}</button>
                                 </div>
 
                                 <div v-if="promptTemplatesMode === 'compose'" class="prompt-compose">
@@ -159,7 +147,7 @@
                                                         <span class="mono">{{ tpl.updatedLabel }}</span>
                                                     </div>
                                                 </div>
-                                                <span :class="['pill', tpl.isBuiltin ? 'configured' : 'source']">{{ tpl.isBuiltin ? t('plugins.promptTemplates.manage.builtin') : t('plugins.promptTemplates.manage.custom') }}</span>
+                                                <span v-if="tpl.isBuiltin" class="prompt-template-origin">{{ t('plugins.promptTemplates.manage.builtin') }}</span>
                                             </button>
                                         </div>
                                     </div>
@@ -258,13 +246,10 @@
                                 </div>
                             </div>
                             <div v-else-if="pluginsActiveId === 'text-tools'" class="plugins-panel plugins-panel-text-tools">
-                                <div class="plugins-panel-head">
-                                    <div>
-                                        <h2 class="plugins-panel-title">{{ t('plugins.textTools.title') }}</h2>
-                                    </div>
+                                <div v-if="textToolsList.length === 1" class="plugins-panel-head">
+                                    <h2 class="plugins-panel-title">{{ textToolsList[0].label }}</h2>
                                 </div>
-
-                                <div class="prompt-templates-modebar" role="tablist" :aria-label="t('plugins.textTools.tools.aria')">
+                                <div v-else-if="textToolsList.length > 1" class="prompt-templates-modebar" role="tablist" :aria-label="t('plugins.textTools.title')">
                                     <button
                                         v-for="tool in textToolsList"
                                         :key="'text-tool-' + tool.id"
