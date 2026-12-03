@@ -20,6 +20,9 @@ win:
   target:
     - nsis
 nsis:
+  # The desktop updater downloads the full EXE; Release does not ship blockmaps.
+  # Let maximum compression use a solid 7z archive instead of the differential profile.
+  differentialPackage: false
   oneClick: true
   perMachine: false
   artifactName: codexmate-setup-${version}.${ext}
