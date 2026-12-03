@@ -1,6 +1,6 @@
                             <div v-else-if="pluginsActiveId === 'file-sharing'" class="plugins-panel" id="plugin-file-sharing">
                                 <div class="plugins-panel-head">
-                                    <h2 class="plugins-panel-title">{{ t('plugins.fileSharing.title') }}</h2>
+                                    <h2 class="sr-only">{{ t('plugins.fileSharing.title') }}</h2>
                                     <div class="file-sharing-actions">
                                         <button type="button" class="btn-mini" :disabled="fileSharingBusy" @click="$refs.fileSharingFiles.click()">{{ t('plugins.fileSharing.chooseFiles') }}</button>
                                         <button type="button" class="btn-mini" :disabled="fileSharingBusy" @click="$refs.fileSharingFolder.click()">{{ t('plugins.fileSharing.chooseFolder') }}</button>

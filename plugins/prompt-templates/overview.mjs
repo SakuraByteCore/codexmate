@@ -42,17 +42,11 @@ export async function loadPromptTemplatesOverview(ctx, options = {}) {
 
     app.promptTemplatesLoadedOnce = true;
 
-    if (!app.promptTemplatesMode) {
-        app.promptTemplatesMode = 'compose';
-    }
     if (app.promptTemplatesMode !== 'compose' && app.promptTemplatesMode !== 'manage') {
         app.promptTemplatesMode = 'compose';
     }
-    if (app.mainTab === 'plugins') {
-        app.promptTemplatesMode = 'compose';
-    }
 
-    if (app.mainTab === 'plugins' && app.promptTemplatesMode === 'compose') {
+    if (app.mainTab === 'plugins') {
         const list = Array.isArray(app.promptTemplatesList) ? app.promptTemplatesList : [];
         const storedSelected = readPromptTemplateSelectedIdFromStorage(localStorage);
         const exists = list.some((item) => item && item.id === app.promptComposerSelectedTemplateId);

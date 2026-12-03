@@ -179,3 +179,16 @@
         --sub-tab-transition: none;
     }
 }
+
+@media (max-width: 820px) {
+    #panel-plugins .plugins-sidebar .plugins-list {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    #panel-plugins .plugins-sidebar .plugins-item {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}

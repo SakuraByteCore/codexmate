@@ -382,6 +382,10 @@ async function runFileSharingAcceptance() {
 
         await page.locator('#side-tab-plugins').click();
         const panel = page.locator('#panel-plugins');
+        assert.equal(await panel.locator('.plugins-sidebar').isVisible(), false, 'desktop already has plugin navigation in the sidebar');
+        assert.equal(await compact.locator('#panel-plugins .plugins-sidebar').isVisible(), true, 'compact layout needs in-panel plugin navigation');
+        assert.deepEqual(await compact.locator('#panel-plugins .plugins-item').evaluateAll(items => items.map(item => item.dataset.pluginId)),
+            ['prompt-templates', 'text-tools', 'file-sharing']);
         await panel.locator('.prompt-compose-template-select').waitFor();
         assert.doesNotMatch(await panel.locator('.plugins-panel-head').innerText(), /ymkiux/);
         assert.equal(await panel.locator('.prompt-compose-form .plugins-panel-note').count(), 0);
@@ -395,17 +399,66 @@ async function runFileSharingAcceptance() {
         await panel.locator('.prompt-compose-preview button').click();
         // Windows clipboard normalizes textarea line breaks to CRLF.
         assert.equal((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n'), generated);
+        await panel.locator('.prompt-compose-template-select').selectOption('builtin_rule_ack');
+        const savedManage = page.waitForResponse(response => {
+            if (!response.ok() || !response.url().endsWith('/api')) return false;
+            const request = response.request().postDataJSON();
+            return request?.action === 'set-web-ui-preferences'
+                && request.params?.preferences?.navigation?.promptTemplatesMode === 'manage';
+        });
         await panel.locator('.mode-pill').nth(1).click();
         await panel.locator('.prompt-template-item').first().click();
         assert.equal(await panel.locator('.prompt-editor-name').isDisabled(), true);
         assert.equal(await panel.locator('.prompt-editor-head .plugins-panel-note').count(), 1);
         assert.doesNotMatch(await panel.locator('.prompt-editor-head').innerText(), /ymkiux/);
+        await savedManage;
+        await page.reload();
+        await panel.locator('.prompt-template-item').first().waitFor();
+        assert.equal(await panel.locator('.mode-pill').nth(1).getAttribute('aria-selected'), 'true');
+        assert.equal(await panel.locator('.prompt-templates-pane-editor .prompt-editor-name').isDisabled(), true);
+        await panel.locator('.mode-pill').first().click();
+        assert.equal(await panel.locator('.prompt-compose-template-select').inputValue(), 'builtin_rule_ack');
         await page.locator('#side-tab-plugins-text-tools').click();
         await panel.locator('textarea').first().fill('alpha\n beta');
+        assert.equal(await panel.locator('.prompt-templates-modebar').count(), 0, 'one text tool does not need a tab bar');
         assert.equal(await panel.locator('textarea').nth(1).inputValue(), 'alpha beta');
         await panel.locator('.prompt-compose-preview button').click();
         assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'alpha beta');
         assert.doesNotMatch(await panel.locator('.plugins-panel-head').innerText(), /ymkiux/);
+        await page.locator('#side-tab-settings').click();
+        await page.locator('#settings-tab-general').click();
+        await page.locator('#settings-language-select').selectOption('ja');
+        await page.locator('#side-tab-plugins-file-sharing').click();
+        assert.equal(await page.locator('.main-title').innerText(), 'プラグインとテンプレート');
+        for (const width of [390, 820]) {
+            await page.setViewportSize({ width, height: 844 });
+            const navigation = panel.locator('.plugins-sidebar');
+            await navigation.scrollIntoViewIfNeeded();
+            const clipped = await navigation.locator('.plugins-item').evaluateAll(items => items.filter(item => {
+                const box = item.getBoundingClientRect();
+                const panel = item.closest('.main-panel').getBoundingClientRect();
+                return box.left < panel.left || box.right > panel.right || box.width < 44 || box.height < 44
+                    || item.scrollWidth > item.clientWidth + 1
+                    || !item.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+            }).map(item => item.dataset.pluginId));
+            assert.deepEqual(clipped, [], `plugin buttons must fit and be clickable at ${width}px`);
+            const plugin = id => navigation.locator(`[data-plugin-id="${id}"]`);
+            const fileSharing = plugin('file-sharing');
+            assert.equal(await fileSharing.getAttribute('aria-current'), 'page');
+            await plugin('text-tools').click();
+            await panel.locator('#plugin-text-input').waitFor();
+            await plugin('prompt-templates').click();
+            await panel.locator('.prompt-compose-template-select').waitFor();
+            const [switcher, modes, form] = await Promise.all([
+                navigation.boundingBox(), panel.locator('.prompt-templates-modebar').boundingBox(),
+                panel.locator('.prompt-compose-template-select').boundingBox()
+            ]);
+            assert.ok(switcher.y + switcher.height <= modes.y && modes.y + modes.height <= form.y,
+                `plugin switcher, template modes and form must not overlap at ${width}px`);
+            await fileSharing.click();
+            await panel.locator('.file-sharing-actions button').first().waitFor();
+            assert.equal(await fileSharing.getAttribute('aria-current'), 'page');
+        }
         console.log('PASS: template generation, readonly management, text compress and copy; no attribution');
     } finally {
         await browser?.close();

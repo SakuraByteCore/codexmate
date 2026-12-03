@@ -346,7 +346,7 @@
                         @pointerdown="onPluginsTabPointerDown('prompt-templates', $event)"
                         @click="onPluginsTabClick('prompt-templates', $event)">
                         <svg class="side-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 9-9 9-9-9zm0 5 4 4-4 4-4-4z"/></svg>
-                        <div class="side-item-title" :title="t('side.plugins.tools')">{{ t('side.plugins.tools') }}</div>
+                        <div class="side-item-title" :title="t('plugins.catalog.promptTemplates.title')">{{ t('plugins.catalog.promptTemplates.title') }}</div>
                         <div class="side-item-meta">
                             <span>{{ t('side.plugins.templatesCount', { count: promptTemplatesList.length }) }}</span>
                         </div>
@@ -461,7 +461,7 @@
                 <div class="main-panel-topbar">
                     <div class="panel-header panel-header-refined" v-if="!sessionStandalone">
                         <div class="panel-header-copy">
-                            <div v-if="mainTabKicker" class="panel-kicker">{{ mainTabKicker }}</div>
+                            <div v-if="mainTabKicker && mainTab !== 'plugins'" class="panel-kicker">{{ mainTabKicker }}</div>
                             <h1 class="main-title">{{ mainTabTitle }}</h1>
                         </div>
                     </div>

@@ -26,7 +26,7 @@ textarea:focus-visible {
 
     .main-panel-topbar {
         margin: 0 -20px var(--panel-top-gap);
-        padding: 0 20px 10px;
+        padding: 0 20px;
     }
 
 }
@@ -49,7 +49,7 @@ textarea:focus-visible {
     }
     .main-panel-topbar {
         margin: 0 -16px var(--panel-top-gap);
-        padding: 0 16px 10px;
+        padding: 0 16px;
     }
     .top-tabs {
         display: none !important;
@@ -154,7 +154,7 @@ textarea:focus-visible {
         top: 0;
         z-index: 20;
         margin: 0 0 var(--panel-top-gap);
-        padding: 0 0 8px;
+        padding: 0;
         background: rgba(255, 248, 241, 0.96);
         backdrop-filter: blur(14px) saturate(130%);
     }
@@ -260,7 +260,6 @@ textarea:focus-visible {
         gap: 8px;
         overflow-x: auto;
         overflow-y: hidden;
-        padding-bottom: 2px;
         scrollbar-width: none;
         -webkit-overflow-scrolling: touch;
     }
@@ -691,8 +690,9 @@ textarea:focus-visible {
         overflow: hidden;
     }
 
-    .app-shell {
-        grid-template-columns: 1fr;
+    .app-shell,
+    .app-shell.sidebar-collapsed {
+        grid-template-columns: minmax(0, 1fr);
         flex: 1 1 auto;
         min-height: 0;
         height: auto;
@@ -740,7 +740,7 @@ textarea:focus-visible {
         top: 0;
         z-index: 20;
         margin: 0 0 var(--panel-top-gap);
-        padding: 0 0 8px;
+        padding: 0;
         background: rgba(255, 248, 241, 0.96);
         backdrop-filter: blur(14px) saturate(130%);
     }
