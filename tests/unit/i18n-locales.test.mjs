@@ -7,7 +7,8 @@ import { DICT } from '../../web-ui/modules/i18n.dict.mjs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '..', '..');
-const localeDir = path.join(repoRoot, 'web-ui', 'modules', 'i18n', 'locales');
+const localeDir = path.join(repoRoot, 'tools', 'i18n', 'locales');
+const { buildWebLocales } = await import('../../tools/dev/generate-web-locales.mjs');
 const expectedLocales = ['zh', 'zh-tw', 'en', 'ja', 'vi'];
 
 function placeholders(value) {
@@ -21,7 +22,8 @@ function readLocaleSource(code) {
 }
 
 function localeSourceKeys(code) {
-    return [...readLocaleSource(code).matchAll(/^\s*'([^']+)'\s*:/gm)].map(match => match[1]);
+    return [...readLocaleSource(code).matchAll(/^\s*(?:'([^']+)'|("(?:[^"\\]|\\.)*"))\s*:/gm)]
+        .map(([, singleQuoted, doubleQuoted]) => singleQuoted ?? JSON.parse(doubleQuoted));
 }
 
 function makeT(lang) {
@@ -41,7 +43,7 @@ test('i18n dictionaries are split into locale modules', () => {
         .filter(name => name.endsWith('.mjs'))
         .sort();
     assert.deepStrictEqual(localeFiles, expectedLocales.map(code => `${code}.mjs`).sort());
-    assert.deepStrictEqual(Object.keys(DICT).sort(), expectedLocales.sort());
+    assert.deepStrictEqual(Object.keys(DICT).sort(), [...expectedLocales].sort());
 
     const aggregator = fs.readFileSync(path.join(repoRoot, 'web-ui', 'modules', 'i18n.dict.mjs'), 'utf8');
     assert(aggregator.length < 1200, 'i18n.dict.mjs should stay as a small locale aggregator');
@@ -427,5 +429,18 @@ test('workflow status and validation translate while preserving submission autho
         assert.deepStrictEqual(calls[0], { action: 'workflow-submit', params: { id: 'diagnose-config', input: { goal: 'keep input' }, allowWrite: true } });
         await vm.controlWorkflowRun({ id: 'run-1' }, 'resume');
         assert.deepStrictEqual(calls[3], { action: 'workflow-resume', params: { runId: 'run-1', input: { goal: 'keep input' }, allowWrite: true } });
+    }
+});
+
+test('generated web locales preserve every translation and enumeration order', async () => {
+    for (const code of expectedLocales) {
+        const source = await import(`../../tools/i18n/locales/${code}.mjs`);
+        const [dictionary] = Object.values(source);
+        assert.deepStrictEqual(Object.entries(DICT[code]), Object.entries(dictionary), code);
+        assert(Object.isFrozen(DICT[code]), code);
+    }
+    for (const [file, expected] of buildWebLocales()) {
+        const generated = fs.readFileSync(path.join(repoRoot, 'web-ui', 'modules', 'i18n', 'locales', file), 'utf8');
+        assert.strictEqual(generated.replace(/\r\n/g, '\n'), expected, `regenerate ${file}`);
     }
 });

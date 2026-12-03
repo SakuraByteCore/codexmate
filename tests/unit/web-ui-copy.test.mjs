@@ -1,3 +1,4 @@
+import { DICT } from '../../web-ui/modules/i18n.dict.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -69,5 +70,5 @@ test('project prompts omit the duplicate editing-path hint but retain path contr
     assert.match(html, /@change="selectProjectClaudeMdPath\(\$event\.target\.value\)"/);
     assert.match(html, /@change="setProjectClaudeMdPathManual\(\$event\.target\.value\)"/);
     assert.match(html, /:title="agentsPath"[\s\S]*<code>\{\{ agentsPath \}\}<\/code>/);
-    for (const locale of ['zh', 'zh-tw', 'en', 'ja', 'vi']) assert.ok(!fs.readFileSync(new URL(`../../web-ui/modules/i18n/locales/${locale}.mjs`, import.meta.url), 'utf8').includes('prompts.project.detected'), locale);
+    for (const [locale, dictionary] of Object.entries(DICT)) assert.ok(!Object.hasOwn(dictionary, 'prompts.project.detected'), locale);
 });

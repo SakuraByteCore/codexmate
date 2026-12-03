@@ -2,7 +2,8 @@ import { readFileSync, writeFileSync } from 'fs';
 const OpenCC = (await import('opencc-js')).default;
 const converter = OpenCC.Converter({ from: 'cn', to: 'tw' });
 
-const src = readFileSync('web-ui/modules/i18n/locales/zh.mjs', 'utf8');
+const localesDirectory = new URL('./i18n/locales/', import.meta.url);
+const src = readFileSync(new URL('zh.mjs', localesDirectory), 'utf8');
 
 // Taiwan vocab overrides (applied AFTER OpenCC cn→tw conversion)
 // Keys must be Traditional forms (post-OpenCC output)
@@ -58,5 +59,7 @@ const fixed = converted
   .replace(/^export \{ zh \};/m, 'export { zhTw };')
   .replace(/^export default zh;/m, 'export default zhTw;');
 
-writeFileSync('web-ui/modules/i18n/locales/zh-tw.mjs', fixed, 'utf8');
+writeFileSync(new URL('zh-tw.mjs', localesDirectory), fixed, 'utf8');
+const { writeWebLocales } = await import('./dev/generate-web-locales.mjs');
+writeWebLocales();
 console.log('zh-tw.mjs generated, lines:', fixed.split('\n').length);
