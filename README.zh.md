@@ -150,7 +150,7 @@ Codex Mate 管理已有工具和本地记录，不是新的 AI 模型，也不�
 <a id="路由组"></a>
 ### 模型测试
 
-Codex／Pi 子页签选择会保存，刷新后恢复。选择已有配置中的供应商与模型，手动输入问题后发送。查看 Markdown 回复、返回模型 ID 与耗时秒数。测试消耗 API 额度；不启动 CLI、不改配置、不保存测试记录。单次只发一个请求，不自动重试，不设本地响应超时，输出上限 2048 Token。支持配置中的 Responses、Chat Completions、Completions 与 Anthropic Messages；原生登录与命令式凭据暂不接入。Web 已移除模型组设置入口，已有后端分配与 OpenAI Chat API 保持原行为。详见 [Web UI 指南](https://sakurabytecore.github.io/codexmate/guide/web-ui)。
+Codex／Pi 子页签选择会保存，刷新后恢复。选择已有配置中的供应商与模型，手动输入问题后发送。查看 Markdown 回复、返回模型 ID 与耗时秒数。测试消耗 API 额度；不启动 CLI、不改配置、不保存测试记录。在「模型」下拉中选择「全部」，再点「发送测试」，即可读取所选供应商的完整模型目录。确认后，每个模型接收一次相同内容，单项失败不阻断后续测试。生成请求不自动重试，不设本地响应超时，输出上限 2048 Token。支持配置中的 Responses、Chat Completions、Completions 与 Anthropic Messages；原生登录与命令式凭据暂不接入。Web 已移除模型组设置入口，已有后端分配与 OpenAI Chat API 保持原行为。详见 [Web UI 指南](https://sakurabytecore.github.io/codexmate/guide/web-ui)。
 
 测试请求使用 Codex UA／Originator 或 Pi 的 SDK 请求头，已有自定义 UA 优先。读取 Codex 的推理／输出配置及 Pi 模型的 Token 上限与兼容参数。无法读取客户端版本时使用带版本的 CodexMate 测试标识，不伪造客户端版本。
 

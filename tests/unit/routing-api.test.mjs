@@ -35,7 +35,14 @@ test('routing API enforces permissions, revisions, binding and live group failov
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'codexmate-routing-api-'));
     const calls = [];
     const testRequests = [];
+    const catalogRequests = [];
     const upstream = http.createServer((req, res) => {
+        if (req.method === 'GET') {
+            catalogRequests.push({ path: req.url, route: req.headers['x-test-route'], agent: req.headers['user-agent'] });
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({ data: [{ id: 'first-remote' }, { id: 'alpha-model' }, { id: 'last-remote' }] }));
+            return;
+        }
         let text = '';
         req.on('data', chunk => { text += chunk; });
         req.on('end', () => {
@@ -167,6 +174,24 @@ test('routing API enforces permissions, revisions, binding and live group failov
     assert.equal(calls.length - beforeCalls, 2, 'real tests must make one upstream call each');
     assert.equal((await jsonRequest(port, '/api', { action: 'model-test-run' }, 'wrong-token')).status, 401);
     assert.equal((await api('model-test-run', { target: 'pi', provider: 'saved', model: 'missing', prompt: 'no' })).ok, false);
+    assert.equal(catalogRequests.length, 0, 'ordinary catalog and single tests never discover remote models');
+    assert.equal((await jsonRequest(port, '/api', { action: 'model-test-discover' }, 'wrong-token')).status, 401);
+    assert.equal(typeof (await api('model-test-discover', { target: 'codex', provider: 'missing' })).error, 'string');
+    for (const [target, provider, agent, route] of [['codex', 'beta', 'configured-codex/1', 'env-route'], ['pi', 'saved', 'provider-pi/1', undefined]]) {
+        const remote = await api('model-test-discover', { target, provider });
+        assert.deepEqual(remote.models, ['first-remote', 'alpha-model', 'last-remote']);
+        assert.deepEqual(catalogRequests.at(-1), { path: '/v1/models', route, agent });
+        assert.doesNotMatch(JSON.stringify(remote), /mock-pi-test-key|test-secret-not-public|127\.0\.0\.1/);
+        const start = calls.length;
+        for (const model of remote.models) {
+            const result = await api('model-test-run', { target, provider, model, catalogId: remote.catalogId, prompt: '同一测试内容' });
+            assert.equal(result.ok, model !== 'alpha-model');
+            assert.equal(result.model, model);
+            assert.equal(testRequests.at(-1).payload.input[0].content[0].text, '同一测试内容');
+        }
+        assert.deepEqual(calls.slice(start), remote.models);
+    }
+    assert.equal(catalogRequests.length, 2);
     assert.equal(fs.readFileSync(configPath, 'utf8'), snapshots[0]);
     assert.equal(fs.readFileSync(piPath, 'utf8'), snapshots[1]);
     assert.equal(fs.readFileSync(storage, 'utf8'), snapshots[2]);

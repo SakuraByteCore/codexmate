@@ -103,9 +103,9 @@ test('routing removes every group action and retains only real-test controls', (
     ].sort();
     for (const [event, action] of expected) assert.equal(events.some(entry => entry[0] === event && entry[1] === action), false, action);
     assert.deepEqual(events, [
-        ['@change', 'selectModelTestProvider'], ['@click', 'loadModelTestCatalog'],
+        ['@change', 'selectModelTestProvider'], ['@change', 'saveModelTestSelection'], ['@click', 'loadModelTestCatalog'],
         ['@click', 'setModelTestTarget(target)'], ['@click', 'switchConfigMode(modelTestTarget)'],
-        ['@submit.prevent', 'runModelTest']
+        ['@submit.prevent', 'runModelTest'], ['@toggle', 'toggleModelTestResult(result, $event)']
     ].sort());
     assert.match(html, /:class="\['segment', \{ active: modelTestTarget === target \}\]"/);
     assert.doesNotMatch(html, /segmented-option/);

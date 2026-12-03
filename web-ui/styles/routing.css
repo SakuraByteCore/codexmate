@@ -63,6 +63,14 @@
 #panel-routing .routing-test-result-head { color: var(--color-text-primary); overflow-wrap: anywhere; }
 #panel-routing .routing-test-question { margin: 16px 0 24px; color: var(--color-text-tertiary); white-space: pre-wrap; overflow-wrap: anywhere; }
 #panel-routing .routing-test-answer { max-width: 72ch; color: var(--color-text-primary); line-height: var(--line-height-normal); overflow-wrap: anywhere; }
+#panel-routing .routing-batch-result summary {
+    min-height: 44px;
+    box-sizing: border-box;
+    padding-block: 12px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+#panel-routing .routing-batch-result summary:focus-visible { outline: 2px solid var(--color-brand); }
 #panel-routing .routing-test-plain { white-space: pre-wrap; }
 #panel-routing .routing-test-answer :is(h1, h2, h3, h4) { font-size: var(--font-size-body); margin: 24px 0 8px; }
 #panel-routing .routing-test-answer :is(p, ul, ol) { margin: 12px 0; }
