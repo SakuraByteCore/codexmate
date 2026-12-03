@@ -1,6 +1,6 @@
 {
   "name": "codexmate",
-  "version": "0.1.38",
+  "version": "0.1.39",
   "description": "Codex/Claude Code/OpenClaw 配置、会话与任务编排 CLI + Web 工具",
   "main": "cli.js",
   "bin": {
@@ -31,6 +31,8 @@
     "start": "node cli.js",
     "reset": "node tools/dev/reset-main.js",
     "release:npm": "node tools/release/publish-npm.js",
+    "generate:web-render": "node tools/dev/generate-web-render.js",
+    "generate:web-locales": "node tools/dev/generate-web-locales.mjs",
     "docs:dev": "node ./node_modules/vitepress/dist/node/cli.js dev site",
     "docs:build": "node ./node_modules/vitepress/dist/node/cli.js build site",
     "docs:preview": "node ./node_modules/vitepress/dist/node/cli.js preview site",

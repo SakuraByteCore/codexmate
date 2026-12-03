@@ -1,6 +1,7 @@
 appId: io.github.sakurabytecore.codexmate
 productName: Codex Mate
 copyright: Copyright © SakuraByteCore
+compression: maximum
 directories:
   output: dist
   buildResources: build

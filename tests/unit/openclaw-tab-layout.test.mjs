@@ -5,6 +5,7 @@ import { readProjectFile } from './helpers/web-ui-source.mjs';
 const require = createRequire(import.meta.url);
 const postcss = require('postcss');
 const sourceBundle = require('../../web-ui/source-bundle.cjs');
+const { minifyWebUiRenderScript } = require('../../tools/dev/generate-web-render.js');
 const panel = readProjectFile('web-ui/partials/index/panel-config-openclaw.html');
 const css = readProjectFile('web-ui/styles/openclaw-structured.css');
 const tabStyles = css.slice(css.indexOf('/* Keep OpenClaw layout isolated'));
@@ -50,7 +51,7 @@ test('OpenClaw styles remain scoped with wrapping, selection and accessible cont
 });
 
 test('served precompiled template matches the current OpenClaw markup', () => {
-    assert.strictEqual(sourceBundle.readPrecompiledWebUiRenderScript(), sourceBundle.compileWebUiTemplateToRenderScript());
+    assert.strictEqual(sourceBundle.readPrecompiledWebUiRenderScript(), minifyWebUiRenderScript(sourceBundle.compileWebUiTemplateToRenderScript()));
 });
 
 test('OpenClaw permission card inherits the same surface as adjacent config tabs', () => {

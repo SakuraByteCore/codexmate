@@ -16,6 +16,7 @@ import { captureCurrentBundledAppOptions as captureBundledAppOptions } from './h
 
 const require = createRequire(import.meta.url);
 const sourceBundle = require('../../web-ui/source-bundle.cjs');
+const { minifyWebUiRenderScript } = require('../../tools/dev/generate-web-render.js');
 
 test('bundled web ui html inlines partials without leaking include directives', () => {
     const html = readBundledWebUiHtml();
@@ -84,7 +85,7 @@ test('executable web ui app bundle uses checked-in precompiled render without ru
     const compiled = sourceBundle.compileWebUiTemplateToRenderScript();
     const originalLoad = require('module')._load;
 
-    assert.strictEqual(precompiled, compiled, 'precompiled Web UI render must match the current template');
+    assert.strictEqual(precompiled, minifyWebUiRenderScript(compiled), 'precompiled Web UI render must match the current template');
 
     try {
         require('module')._load = function patchedLoad(request, parent, isMain) {
