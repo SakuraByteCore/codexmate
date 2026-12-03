@@ -4513,7 +4513,7 @@ return function render(_ctx, _cache) {
               _createElementVNode("form", {
                 novalidate: "",
                 onSubmit: _withModifiers(_ctx.runModelTest, ["prevent"]),
-                "aria-busy": _ctx.modelTestRunning
+                "aria-busy": _ctx.modelTestRunning || _ctx.modelTestDiscovering
               }, [
                 _createElementVNode("fieldset", {
                   disabled: _ctx.modelTestRunning || _ctx.modelTestLoading
@@ -4531,14 +4531,15 @@ return function render(_ctx, _cache) {
                           type: "button",
                           class: _normalizeClass(['segment', { active: _ctx.modelTestTarget === target }]),
                           "aria-pressed": _ctx.modelTestTarget === target,
+                          disabled: _ctx.modelTestDiscovering,
                           onClick: $event => (_ctx.setModelTestTarget(target))
-                        }, _toDisplayString(target === 'codex' ? 'Codex' : 'Pi'), 11 /* TEXT, CLASS, PROPS */, ["aria-pressed", "onClick"])
+                        }, _toDisplayString(target === 'codex' ? 'Codex' : 'Pi'), 11 /* TEXT, CLASS, PROPS */, ["aria-pressed", "disabled", "onClick"])
                       }), 64 /* STABLE_FRAGMENT */))
                     ], 8 /* PROPS */, ["aria-label"]),
                     _createElementVNode("button", {
                       type: "button",
                       class: "btn-tool routing-icon-btn",
-                      disabled: _ctx.modelTestLoading || _ctx.modelTestRunning,
+                      disabled: _ctx.modelTestLoading || _ctx.modelTestRunning || _ctx.modelTestDiscovering,
                       "aria-label": _ctx.t('routing.refresh'),
                       title: _ctx.t('routing.refresh'),
                       onClick: _ctx.loadModelTestCatalog
@@ -4559,6 +4560,7 @@ return function render(_ctx, _cache) {
                       _createElementVNode("span", { class: "form-label" }, _toDisplayString(_ctx.t('routing.provider')), 1 /* TEXT */),
                       _withDirectives(_createElementVNode("select", {
                         class: "model-select",
+                        disabled: _ctx.modelTestDiscovering,
                         "onUpdate:modelValue": $event => ((_ctx.modelTestProvider) = $event),
                         onChange: _ctx.selectModelTestProvider
                       }, [
@@ -4572,7 +4574,7 @@ return function render(_ctx, _cache) {
                             value: provider.name
                           }, _toDisplayString(provider.name), 9 /* TEXT, PROPS */, ["value"]))
                         }), 128 /* KEYED_FRAGMENT */))
-                      ], 40 /* PROPS, NEED_HYDRATION */, ["onUpdate:modelValue", "onChange"]), [
+                      ], 40 /* PROPS, NEED_HYDRATION */, ["disabled", "onUpdate:modelValue", "onChange"]), [
                         [_vModelSelect, _ctx.modelTestProvider]
                       ])
                     ]),
@@ -4580,19 +4582,27 @@ return function render(_ctx, _cache) {
                       _createElementVNode("span", { class: "form-label" }, _toDisplayString(_ctx.t('routing.model')), 1 /* TEXT */),
                       _withDirectives(_createElementVNode("select", {
                         class: "model-select",
-                        "onUpdate:modelValue": $event => ((_ctx.modelTestModel) = $event)
+                        disabled: _ctx.modelTestDiscovering,
+                        "onUpdate:modelValue": $event => ((_ctx.modelTestModel) = $event),
+                        onChange: _ctx.saveModelTestSelection
                       }, [
                         _createElementVNode("option", {
                           value: "",
                           disabled: ""
                         }, _toDisplayString(_ctx.t('modelTest.selectModel')), 1 /* TEXT */),
+                        (_ctx.modelTestProvider)
+                          ? (_openBlock(), _createElementBlock("option", {
+                              key: 0,
+                              value: null
+                            }, _toDisplayString(_ctx.t('modelTest.allModels')), 1 /* TEXT */))
+                          : _createCommentVNode("v-if", true),
                         (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.modelTestModels(), (model) => {
                           return (_openBlock(), _createElementBlock("option", {
                             key: model,
                             value: model
                           }, _toDisplayString(model), 9 /* TEXT, PROPS */, ["value"]))
                         }), 128 /* KEYED_FRAGMENT */))
-                      ], 8 /* PROPS */, ["onUpdate:modelValue"]), [
+                      ], 40 /* PROPS, NEED_HYDRATION */, ["disabled", "onUpdate:modelValue", "onChange"]), [
                         [_vModelSelect, _ctx.modelTestModel]
                       ])
                     ])
@@ -4606,18 +4616,20 @@ return function render(_ctx, _cache) {
                         _createElementVNode("button", {
                           type: "button",
                           class: "btn-tool",
+                          disabled: _ctx.modelTestDiscovering,
                           onClick: $event => (_ctx.switchConfigMode(_ctx.modelTestTarget))
-                        }, _toDisplayString(_ctx.t('routing.openConfig')), 9 /* TEXT, PROPS */, ["onClick"])
+                        }, _toDisplayString(_ctx.t('routing.openConfig')), 9 /* TEXT, PROPS */, ["disabled", "onClick"])
                       ]))
                     : _createCommentVNode("v-if", true),
                   _createElementVNode("label", { class: "routing-field routing-test-prompt" }, [
                     _createElementVNode("span", { class: "form-label" }, _toDisplayString(_ctx.t('modelTest.prompt')), 1 /* TEXT */),
                     _withDirectives(_createElementVNode("textarea", {
                       class: "form-input",
+                      disabled: _ctx.modelTestDiscovering,
                       "onUpdate:modelValue": $event => ((_ctx.modelTestPrompt) = $event),
                       rows: "4",
                       maxlength: "8000"
-                    }, null, 8 /* PROPS */, ["onUpdate:modelValue"]), [
+                    }, null, 8 /* PROPS */, ["disabled", "onUpdate:modelValue"]), [
                       [_vModelText, _ctx.modelTestPrompt]
                     ])
                   ]),
@@ -4625,7 +4637,7 @@ return function render(_ctx, _cache) {
                     _createElementVNode("button", {
                       type: "submit",
                       class: "btn-tool btn-primary",
-                      disabled: !_ctx.modelTestPrompt.trim() || !_ctx.modelTestModels().length
+                      disabled: _ctx.modelTestDiscovering || !_ctx.modelTestPrompt.trim() || !_ctx.canRunModelTest()
                     }, _toDisplayString(_ctx.t(_ctx.modelTestRunning ? 'modelTest.running' : 'modelTest.run')), 9 /* TEXT, PROPS */, ["disabled"])
                   ])
                 ], 8 /* PROPS */, ["disabled"])
@@ -4637,50 +4649,63 @@ return function render(_ctx, _cache) {
                     role: "alert"
                   }, _toDisplayString(_ctx.modelTestError), 1 /* TEXT */))
                 : _createCommentVNode("v-if", true),
-              _createElementVNode("div", {
-                class: "routing-test-response",
-                "aria-live": "polite",
-                "aria-busy": _ctx.modelTestRunning
-              }, [
-                (_ctx.modelTestLoading)
-                  ? (_openBlock(), _createElementBlock("p", {
-                      key: 0,
+              (_ctx.modelTestDiscovering)
+                ? (_openBlock(), _createElementBlock("p", {
+                    key: 1,
+                    class: "routing-hint",
+                    role: "status"
+                  }, _toDisplayString(_ctx.t('modelTest.discovering')), 1 /* TEXT */))
+                : _createCommentVNode("v-if", true),
+              (_ctx.modelTestBatch)
+                ? (_openBlock(), _createElementBlock("section", {
+                    key: 2,
+                    class: "routing-test-response"
+                  }, [
+                    _createElementVNode("strong", { class: "routing-test-result-head" }, _toDisplayString(_ctx.modelTestBatch.provider), 1 /* TEXT */),
+                    _createElementVNode("p", {
                       class: "routing-hint",
                       role: "status"
-                    }, _toDisplayString(_ctx.t('modelTest.loading')), 1 /* TEXT */))
-                  : (_ctx.modelTestResult)
-                    ? (_openBlock(), _createElementBlock(_Fragment, { key: 1 }, [
-                        _createElementVNode("div", { class: "routing-test-result-head" }, [
-                          _createElementVNode("strong", null, _toDisplayString(_ctx.modelTestResult.provider) + " / " + _toDisplayString(_ctx.modelTestResult.responseModel || _ctx.modelTestResult.model), 1 /* TEXT */),
-                          _createElementVNode("span", { class: "routing-hint" }, [
-                            _createTextVNode(_toDisplayString(_ctx.t(_ctx.modelTestRunning ? 'modelTest.running' : _ctx.modelTestResult.ok ? 'modelTest.completed' : 'modelTest.failed')), 1 /* TEXT */),
-                            (!_ctx.modelTestRunning)
-                              ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
-                                  _createTextVNode(" · " + _toDisplayString(_ctx.modelTestDuration()), 1 /* TEXT */)
-                                ], 64 /* STABLE_FRAGMENT */))
-                              : _createCommentVNode("v-if", true)
-                          ])
+                    }, [
+                      _createTextVNode(_toDisplayString(_ctx.t('modelTest.progressAll', { done: _ctx.modelTestBatch.results.length, total: _ctx.modelTestBatch.total })), 1 /* TEXT */),
+                      (_ctx.modelTestBatch.current)
+                        ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
+                            _createTextVNode(" · " + _toDisplayString(_ctx.modelTestBatch.current), 1 /* TEXT */)
+                          ], 64 /* STABLE_FRAGMENT */))
+                        : _createCommentVNode("v-if", true)
+                    ]),
+                    _createElementVNode("p", { class: "routing-test-question" }, _toDisplayString(_ctx.modelTestBatch.prompt), 1 /* TEXT */),
+                    (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.modelTestBatch.results, (result) => {
+                      return (_openBlock(), _createElementBlock("details", {
+                        key: result.model,
+                        class: "routing-batch-result",
+                        open: !!result.open,
+                        onToggle: $event => (_ctx.toggleModelTestResult(result, $event))
+                      }, [
+                        _createElementVNode("summary", null, [
+                          _createElementVNode("strong", null, _toDisplayString(result.model), 1 /* TEXT */),
+                          (result.responseModel && result.responseModel !== result.model)
+                            ? (_openBlock(), _createElementBlock("span", { key: 0 }, " → " + _toDisplayString(result.responseModel), 1 /* TEXT */))
+                            : _createCommentVNode("v-if", true),
+                          _createElementVNode("span", { class: "routing-hint" }, " · " + _toDisplayString(_ctx.t(result.ok ? 'modelTest.completed' : 'modelTest.failed')) + " · " + _toDisplayString(_ctx.modelTestDuration(result)), 1 /* TEXT */)
                         ]),
-                        _createElementVNode("p", { class: "routing-test-question" }, _toDisplayString(_ctx.modelTestResult.prompt), 1 /* TEXT */),
-                        (!_ctx.modelTestRunning && !_ctx.modelTestResult.ok)
+                        (result.open && !result.ok)
                           ? (_openBlock(), _createElementBlock("p", {
                               key: 0,
-                              class: "routing-error",
-                              role: "alert"
-                            }, _toDisplayString(_ctx.modelTestResult.error), 1 /* TEXT */))
-                          : (!_ctx.modelTestRunning)
+                              class: "routing-error"
+                            }, _toDisplayString(result.error), 1 /* TEXT */))
+                          : (result.open && result.rendered)
                             ? (_openBlock(), _createElementBlock(_Fragment, { key: 1 }, [
-                                (_ctx.modelTestRenderedResponse.html)
+                                (result.rendered.html)
                                   ? (_openBlock(), _createElementBlock("div", {
                                       key: 0,
                                       class: "routing-test-answer",
-                                      innerHTML: _ctx.modelTestRenderedResponse.html
+                                      innerHTML: result.rendered.html
                                     }, null, 8 /* PROPS */, ["innerHTML"]))
                                   : (_openBlock(), _createElementBlock("p", {
                                       key: 1,
                                       class: "routing-test-answer routing-test-plain"
-                                    }, _toDisplayString(_ctx.modelTestResult.text), 1 /* TEXT */)),
-                                (_ctx.modelTestResult.incomplete)
+                                    }, _toDisplayString(result.text), 1 /* TEXT */)),
+                                (result.incomplete)
                                   ? (_openBlock(), _createElementBlock("p", {
                                       key: 2,
                                       class: "routing-hint"
@@ -4688,9 +4713,64 @@ return function render(_ctx, _cache) {
                                   : _createCommentVNode("v-if", true)
                               ], 64 /* STABLE_FRAGMENT */))
                             : _createCommentVNode("v-if", true)
-                      ], 64 /* STABLE_FRAGMENT */))
-                    : _createCommentVNode("v-if", true)
-              ], 8 /* PROPS */, ["aria-busy"])
+                      ], 40 /* PROPS, NEED_HYDRATION */, ["open", "onToggle"]))
+                    }), 128 /* KEYED_FRAGMENT */))
+                  ]))
+                : (_openBlock(), _createElementBlock("div", {
+                    key: 3,
+                    class: "routing-test-response",
+                    "aria-live": "polite",
+                    "aria-busy": _ctx.modelTestRunning
+                  }, [
+                    (_ctx.modelTestLoading)
+                      ? (_openBlock(), _createElementBlock("p", {
+                          key: 0,
+                          class: "routing-hint",
+                          role: "status"
+                        }, _toDisplayString(_ctx.t('modelTest.loading')), 1 /* TEXT */))
+                      : (_ctx.modelTestResult)
+                        ? (_openBlock(), _createElementBlock(_Fragment, { key: 1 }, [
+                            _createElementVNode("div", { class: "routing-test-result-head" }, [
+                              _createElementVNode("strong", null, _toDisplayString(_ctx.modelTestResult.provider) + " / " + _toDisplayString(_ctx.modelTestResult.responseModel || _ctx.modelTestResult.model), 1 /* TEXT */),
+                              _createElementVNode("span", { class: "routing-hint" }, [
+                                _createTextVNode(_toDisplayString(_ctx.t(_ctx.modelTestRunning ? 'modelTest.running' : _ctx.modelTestResult.ok ? 'modelTest.completed' : 'modelTest.failed')), 1 /* TEXT */),
+                                (!_ctx.modelTestRunning)
+                                  ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
+                                      _createTextVNode(" · " + _toDisplayString(_ctx.modelTestDuration()), 1 /* TEXT */)
+                                    ], 64 /* STABLE_FRAGMENT */))
+                                  : _createCommentVNode("v-if", true)
+                              ])
+                            ]),
+                            _createElementVNode("p", { class: "routing-test-question" }, _toDisplayString(_ctx.modelTestResult.prompt), 1 /* TEXT */),
+                            (!_ctx.modelTestRunning && !_ctx.modelTestResult.ok)
+                              ? (_openBlock(), _createElementBlock("p", {
+                                  key: 0,
+                                  class: "routing-error",
+                                  role: "alert"
+                                }, _toDisplayString(_ctx.modelTestResult.error), 1 /* TEXT */))
+                              : (!_ctx.modelTestRunning)
+                                ? (_openBlock(), _createElementBlock(_Fragment, { key: 1 }, [
+                                    (_ctx.modelTestRenderedResponse.html)
+                                      ? (_openBlock(), _createElementBlock("div", {
+                                          key: 0,
+                                          class: "routing-test-answer",
+                                          innerHTML: _ctx.modelTestRenderedResponse.html
+                                        }, null, 8 /* PROPS */, ["innerHTML"]))
+                                      : (_openBlock(), _createElementBlock("p", {
+                                          key: 1,
+                                          class: "routing-test-answer routing-test-plain"
+                                        }, _toDisplayString(_ctx.modelTestResult.text), 1 /* TEXT */)),
+                                    (_ctx.modelTestResult.incomplete)
+                                      ? (_openBlock(), _createElementBlock("p", {
+                                          key: 2,
+                                          class: "routing-hint"
+                                        }, _toDisplayString(_ctx.t('modelTest.incomplete')), 1 /* TEXT */))
+                                      : _createCommentVNode("v-if", true)
+                                  ], 64 /* STABLE_FRAGMENT */))
+                                : _createCommentVNode("v-if", true)
+                          ], 64 /* STABLE_FRAGMENT */))
+                        : _createCommentVNode("v-if", true)
+                  ], 8 /* PROPS */, ["aria-busy"]))
             ])
           ], 512 /* NEED_PATCH */), [
             [_vShow, _ctx.mainTab === 'routing']

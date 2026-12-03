@@ -513,7 +513,7 @@ function getModelTestProviders(target) {
             const key = typeof provider.apiKey === 'string' ? provider.apiKey.trim() : '';
             const models = Array.isArray(provider.models) ? provider.models : [];
             return { name, baseUrl: provider.baseUrl, api: apis[provider.api] || provider.api,
-                apiKey: process.env[key] || key, headers: provider.headers,
+                apiKey: process.env[key] || key, headers: provider.headers, compat: provider.compat,
                 error: key.startsWith('!') ? '命令式凭据暂不支持真实测试，请使用已有环境变量配置' : '',
                 models: models.map(model => model.id).filter(id => typeof id === 'string' && id.trim()),
                 modelOptions: Object.fromEntries(models.filter(model => model && model.id).map(model => [model.id, {
@@ -15311,6 +15311,9 @@ function createWebServer({ htmlPath, assetsDir, webDir, host, port, openBrowser 
                             break;
                         case 'model-test-catalog':
                             result = { catalogs: modelTests.catalog() };
+                            break;
+                        case 'model-test-discover':
+                            result = await modelTests.discover(params || {});
                             break;
                         case 'model-test-run':
                             result = await modelTests.run(params || {});
