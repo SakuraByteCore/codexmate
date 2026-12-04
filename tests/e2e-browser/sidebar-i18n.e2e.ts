@@ -4,11 +4,11 @@ import { expect } from 'e2e';
 import accessToken from './access-token.cjs';
 
 const LANGUAGES = [
-    { htmlLang: 'en', name: 'English', session: 'Session Browser' },
-    { htmlLang: 'vi', name: 'Tiếng Việt', session: 'Trình duyệt phiên' },
-    { htmlLang: 'ja', name: '日本語', session: 'セッション閲覧' },
-    { htmlLang: 'zh-TW', name: '繁體中文', session: '會話瀏覽' },
-    { htmlLang: 'zh-CN', name: '中文', session: '会话浏览' }
+    { htmlLang: 'en', name: 'English', session: 'Session Browser', knowledge: 'Shared Knowledge' },
+    { htmlLang: 'vi', name: 'Tiếng Việt', session: 'Trình duyệt phiên', knowledge: 'Kho tri thức' },
+    { htmlLang: 'ja', name: '日本語', session: 'セッション閲覧', knowledge: '共有ナレッジ' },
+    { htmlLang: 'zh-TW', name: '繁體中文', session: '會話瀏覽', knowledge: '共享知識庫' },
+    { htmlLang: 'zh-CN', name: '中文', session: '会话浏览', knowledge: '共享知识库' }
 ];
 
 async function clippedSidebarText(browser: Browser) {
@@ -71,7 +71,7 @@ test('侧栏完整显示五种语言的导航、更新提示和语言菜单', as
     await expect(update).toHaveAttribute('class', /side-update-notice--available/);
     for (const viewport of [{ width: 1440, height: 900 }, { width: 821, height: 450 }]) {
         await browser.setViewport(viewport);
-        for (const { htmlLang, name, session } of LANGUAGES) {
+        for (const { htmlLang, name, session, knowledge } of LANGUAGES) {
             await trigger.tap();
             await expect(menu).toBeVisible();
             await expect(browser.locator('.side-language-option')).toHaveCount(LANGUAGES.length);
@@ -80,6 +80,7 @@ test('侧栏完整显示五种语言的导航、更新提示和语言菜单', as
             await expect(browser.locator('html')).toHaveAttribute('lang', htmlLang);
             await expect(menu).toBeHidden();
             await expect(browser.locator('#side-tab-sessions .side-item-title')).toHaveText(session);
+            await expect(browser.locator('#side-tab-knowledge .side-item-title')).toHaveText(knowledge);
             await trigger.tap();
             await expect(option).toHaveAttribute('aria-checked', 'true');
             assert.deepEqual(await clippedSidebarText(browser), [], `${htmlLang} at ${viewport.width}×${viewport.height}`);
@@ -116,4 +117,53 @@ test('侧栏完整显示五种语言的导航、更新提示和语言菜单', as
     await expect(browser.locator('#panel-dashboard')).toBeVisible();
     await topSessions.tap();
     await expect(browser.locator('#panel-sessions')).toBeVisible();
+});
+
+
+test('共享知识库支持侧栏、紧凑导航、刷新恢复与显式直达', async ({ app, browser }) => {
+    async function waitForSavedTab(tab: string) {
+        const savedTab = await browser.evaluate(async ({ tab, token }) => {
+            let saved = '';
+            for (let attempt = 0; attempt < 25; attempt++) {
+                const response = await fetch('/api', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                    body: JSON.stringify({ action: 'get-web-ui-preferences' })
+                });
+                if (!response.ok) throw new Error(`get-web-ui-preferences: ${response.status}`);
+                saved = (await response.json()).preferences.navigation.mainTab;
+                if (saved === tab) return saved;
+                await new Promise(resolve => setTimeout(resolve, 120));
+            }
+            return saved;
+        }, { tab, token: accessToken.token });
+        assert.equal(savedTab, tab);
+    }
+    const panel = browser.locator('#panel-knowledge');
+    const side = browser.locator('#side-tab-knowledge');
+    const top = browser.locator('#tab-knowledge');
+    await browser.setViewport({ width: 1440, height: 900 });
+    await app.open(`${accessToken.entryPath}&tab=dashboard`);
+    await expect(browser.locator('#panel-dashboard')).toBeVisible();
+    await side.tap();
+    await expect(side).toHaveAttribute('aria-current', 'page');
+    await expect(panel).toBeVisible();
+    await waitForSavedTab('knowledge');
+    await browser.reload();
+    await expect(side).toHaveAttribute('aria-current', 'page');
+    await expect(panel).toBeVisible();
+    await browser.setViewport({ width: 390, height: 844 });
+    await expect(side).toBeHidden();
+    await expect(top).toHaveAttribute('aria-selected', 'true');
+    await browser.locator('#tab-dashboard').tap();
+    await expect(browser.locator('#panel-dashboard')).toBeVisible();
+    await top.tap();
+    await expect(top).toHaveAttribute('aria-selected', 'true');
+    await expect(panel).toBeVisible();
+    await browser.locator('#tab-dashboard').tap();
+    await expect(browser.locator('#panel-dashboard')).toBeVisible();
+    await waitForSavedTab('dashboard');
+    await app.open(`${accessToken.entryPath}&tab=knowledge`);
+    await expect(top).toHaveAttribute('aria-selected', 'true');
+    await expect(panel).toBeVisible();
+    await expect(browser.locator('#knowledge-file')).toBeVisible();
 });

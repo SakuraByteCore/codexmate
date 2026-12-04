@@ -1,0 +1,227 @@
+#panel-knowledge {
+    display: grid;
+    grid-template-columns: minmax(248px, 320px) minmax(0, 640px);
+    align-items: start;
+    gap: 48px;
+    padding-bottom: 40px;
+    font: 400 16px/24px var(--font-family-body);
+}
+
+#panel-knowledge :is(.knowledge-browser, .knowledge-detail, .knowledge-toolbar, .knowledge-search, .knowledge-editor, .knowledge-entry) {
+    min-width: 0;
+}
+
+.knowledge-toolbar, .knowledge-search, .knowledge-new-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.knowledge-toolbar {
+    gap: 8px;
+}
+
+.knowledge-search {
+    flex: 1;
+    border-radius: 12px;
+    background: var(--color-surface-alt);
+}
+
+#panel-knowledge :is(input, textarea, button) {
+    border: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+}
+
+#panel-knowledge :is(input, textarea, button):focus-visible {
+    outline: 2px solid var(--color-brand-dark);
+    outline-offset: -2px;
+}
+
+#knowledge-query {
+    appearance: none;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 0 8px 12px;
+    border-radius: 8px;
+    background: transparent;
+}
+
+#panel-knowledge .knowledge-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 160ms ease, opacity 160ms ease;
+}
+
+#panel-knowledge :is(.knowledge-search-action, .knowledge-new-actions > .knowledge-action) {
+    padding: 8px;
+}
+
+#panel-knowledge :is(.knowledge-action:disabled, .knowledge-upload--disabled) {
+    opacity: .5;
+    cursor: default;
+}
+
+#panel-knowledge .knowledge-action:not(:disabled, .knowledge-upload--disabled):active,
+#panel-knowledge .knowledge-entry[aria-current='true'] {
+    background: var(--color-surface-alt);
+}
+
+.knowledge-upload {
+    position: relative;
+}
+
+#knowledge-file {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: inherit;
+}
+
+.knowledge-upload:focus-within {
+    outline: 2px solid var(--color-brand-dark);
+    outline-offset: -2px;
+}
+
+#side-tab-knowledge .knowledge-icon {
+    width: 24px;
+    height: 24px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    #panel-knowledge .knowledge-action:not(:disabled, .knowledge-upload--disabled):hover {
+        background: var(--color-surface-alt);
+    }
+
+    #panel-knowledge .knowledge-search:not(:hover, :focus-within) .knowledge-search-action,
+    #panel-knowledge .knowledge-entry:not(:hover, :focus-visible) .knowledge-entry-indicator {
+        opacity: 0;
+    }
+}
+
+.knowledge-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    flex: none;
+}
+
+.knowledge-entry-indicator {
+    transition: opacity 160ms ease;
+}
+
+.knowledge-icon > svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+}
+
+.knowledge-entries {
+    display: grid;
+    gap: 4px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+#panel-knowledge .knowledge-entry {
+    width: 100%;
+    justify-content: space-between;
+    text-align: start;
+    gap: 12px;
+}
+
+.knowledge-entry > span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.knowledge-detail, .knowledge-editor, .knowledge-compare {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+}
+
+.knowledge-compare {
+    width: 100%;
+}
+
+.knowledge-editor, #panel-knowledge textarea, #knowledge-title {
+    width: 100%;
+    min-width: 0;
+}
+
+#panel-knowledge #knowledge-title {
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: transparent;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+#panel-knowledge textarea {
+    display: block;
+    min-height: 144px;
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--color-surface-alt);
+    resize: vertical;
+}
+
+#panel-knowledge :is(.knowledge-message, .knowledge-compare label) {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+}
+
+.knowledge-message {
+    margin: 16px 0 0;
+}
+
+.knowledge-detail .knowledge-message {
+    margin: 0;
+}
+
+#panel-knowledge [role='alert'] {
+    color: var(--color-danger, var(--color-text-primary));
+}
+
+#panel-knowledge #knowledge-save {
+    padding-inline: 24px;
+    color: var(--color-surface);
+    background: var(--color-text-primary);
+    font-weight: 500;
+}
+
+#panel-knowledge #knowledge-save:not(:disabled):hover {
+    background: var(--color-text-secondary);
+}
+
+@media (max-width: 820px) {
+    #panel-knowledge {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 32px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #panel-knowledge, #panel-knowledge :is(.knowledge-action, .knowledge-entry-indicator) {
+        animation: none;
+        transition: none;
+    }
+}

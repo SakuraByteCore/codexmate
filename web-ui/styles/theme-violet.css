@@ -302,12 +302,6 @@
 [data-theme="violet"] .mode-content {
     box-shadow:none;
 }
-[data-theme="violet"] .main-title {
-    -webkit-text-fill-color:var(--color-text-primary);
-}
-[data-theme="violet"] .main-title .accent {
-    -webkit-text-fill-color:var(--color-text-primary);
-}
 [data-theme="violet"] .segmented-control {
     background-color:color-mix(in oklch, var(--color-surface) 48%, transparent);
     box-shadow:none;
@@ -1410,18 +1404,6 @@
 [data-theme="violet"] .btn-link:hover:not(:disabled) {
     background-color:color-mix(in oklch, var(--color-brand-dark) 10%, transparent);
 }
-[data-theme="violet"] .plugins-sidebar {
-    background-image:none; background-color:color-mix(in oklch, var(--color-surface) 92%, transparent);
-    box-shadow:none;
-}
-[data-theme="violet"] .plugins-item:hover {
-    background-color:color-mix(in oklch, var(--color-surface) 70%, transparent);
-}
-[data-theme="violet"] .plugins-item.active {
-    border-color:color-mix(in oklch, var(--color-brand-dark) 20%, transparent);
-    background-image:none; background-color:color-mix(in oklch, var(--color-surface) 96%, transparent);
-    box-shadow:none;
-}
 [data-theme="violet"] .plugins-panel {
     background-image:none; background-color:color-mix(in oklch, var(--color-surface) 95%, transparent);
     box-shadow:none;
@@ -1484,9 +1466,6 @@
     background-color:color-mix(in oklch, var(--color-surface) 60%, transparent);
 }
 [data-theme="violet"] .prompt-var-input.is-missing {
-    box-shadow:none;
-}
-[data-theme="violet"] #panel-plugins .plugins-sidebar {
     box-shadow:none;
 }
 [data-theme="violet"] #panel-plugins .plugins-panel {

@@ -1,0 +1,68 @@
+    <section v-if="mainTab === 'knowledge'" id="panel-knowledge" class="mode-content knowledge-workspace"
+        role="tabpanel" :aria-label="t('tab.knowledge')">
+        <div class="knowledge-browser">
+            <div class="knowledge-toolbar">
+                <form class="knowledge-search" @submit.prevent="loadKnowledgeEntries()">
+                    <input id="knowledge-query" type="search" maxlength="255" v-model="knowledgeQuery"
+                        :aria-label="t('knowledge.searchLabel')" :placeholder="t('knowledge.searchPlaceholder')">
+                    <button class="knowledge-action knowledge-search-action" type="submit"
+                        :aria-label="t('knowledge.search')" :title="t('knowledge.search')">
+                        <span class="knowledge-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="/res/reicon-knowledge.svg#search"/></svg></span>
+                    </button>
+                </form>
+                <div class="knowledge-new-actions">
+                    <button class="knowledge-action" type="button" :disabled="knowledgeWriting"
+                        :aria-label="t('knowledge.new')" :title="t('knowledge.new')" @click="newKnowledgeEntry()">
+                        <span class="knowledge-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="/res/reicon-knowledge.svg#plus"/></svg></span>
+                    </button>
+                    <label class="knowledge-action knowledge-upload" :title="t('knowledge.upload')" :class="{ 'knowledge-upload--disabled': knowledgeWriting }">
+                        <span class="knowledge-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="/res/reicon-knowledge.svg#upload"/></svg></span>
+                        <input id="knowledge-file" type="file" accept=".md,.txt" :aria-label="t('knowledge.upload')"
+                            :disabled="knowledgeWriting" @change="chooseKnowledgeFile($event)">
+                    </label>
+                </div>
+            </div>
+            <p v-if="knowledgeListLoading" class="knowledge-message" role="status">{{ t('knowledge.loading') }}</p>
+            <p v-else-if="knowledgeListError" class="knowledge-message" role="alert">{{ t(knowledgeListError) }}</p>
+            <p v-else-if="!knowledgeEntries.length" class="knowledge-message" role="status">{{ t('knowledge.empty') }}</p>
+            <ul v-else class="knowledge-entries">
+                <li v-for="entry in knowledgeEntries" :key="entry.id">
+                    <button class="knowledge-action knowledge-entry" type="button" :disabled="knowledgeWriting"
+                        :aria-current="knowledgeDraft && knowledgeDraft.id === entry.id ? 'true' : null"
+                        @click="openKnowledgeEntry(entry.id)">
+                        <span>{{ entry.title }}</span>
+                        <span class="knowledge-icon knowledge-entry-indicator" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="/res/reicon-knowledge.svg#arrow-right"/></svg></span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+        <div class="knowledge-detail" v-if="knowledgeLoadingId || knowledgeDetailError || knowledgeDraft || knowledgeWriteError || knowledgeNotice">
+            <p v-if="knowledgeLoadingId" class="knowledge-message" role="status">{{ t('knowledge.loading') }}</p>
+            <p v-if="knowledgeDetailError" class="knowledge-message" role="alert">{{ t(knowledgeDetailError) }}</p>
+            <p v-if="knowledgeWriteError" class="knowledge-message" role="alert">{{ t(knowledgeWriteError) }}</p>
+            <p v-if="knowledgeNotice" class="knowledge-message" role="status">{{ t(knowledgeNotice) }}</p>
+            <form v-if="knowledgeDraft" class="knowledge-editor" @submit.prevent="saveKnowledgeEntry()">
+                <input id="knowledge-title" type="text" required maxlength="160"
+                    :aria-label="t('knowledge.title')" :placeholder="t('knowledge.title')"
+                    :readonly="knowledgeWriting" v-model="knowledgeDraft.title">
+                <textarea id="knowledge-content" rows="12" spellcheck="false"
+                    :aria-label="t('knowledge.content')" :placeholder="t('knowledge.content')"
+                    :readonly="knowledgeWriting" v-model="knowledgeDraft.content"></textarea>
+                <button v-if="knowledgeWriteError === 'knowledge.conflict' && !knowledgeLatest" class="knowledge-action"
+                    type="button" :disabled="!!knowledgeLoadingId" @click="openKnowledgeEntry(knowledgeDraft.id, true)">
+                    {{ t('knowledge.loadLatest') }}
+                </button>
+                <div v-if="knowledgeLatest" class="knowledge-compare">
+                    <label for="knowledge-latest">{{ t('knowledge.latest') }}</label>
+                    <textarea id="knowledge-latest" readonly rows="6" :value="knowledgeLatest.content"></textarea>
+                    <button class="knowledge-action" type="button" @click="useLatestKnowledgeRevision()">
+                        {{ t('knowledge.keepDraft') }}
+                    </button>
+                </div>
+                <button id="knowledge-save" class="knowledge-action" type="submit"
+                    :disabled="knowledgeWriting || !!knowledgeLoadingId || knowledgeWriteError === 'knowledge.conflict'">
+                    {{ t(knowledgeWriting ? 'knowledge.saving' : 'knowledge.save') }}
+                </button>
+            </form>
+        </div>
+    </section>

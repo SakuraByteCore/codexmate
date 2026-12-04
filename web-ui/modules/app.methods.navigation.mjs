@@ -15,7 +15,8 @@
         'docs',
         'settings',
         'trash',
-        'prompts'
+        'prompts',
+        'knowledge'
     ];
     const MAIN_TAB_SET = new Set(MAIN_TAB_ORDER);
     const DISABLED_MAIN_TAB_SET = new Set();
