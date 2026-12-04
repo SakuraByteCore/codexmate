@@ -107,6 +107,16 @@
                 @pointerdown="onMainTabPointerDown('prompts', $event)"
                 @click="onMainTabClick('prompts', $event)">{{ t('tab.prompts') }}</button>
             <button type="button" class="top-tab"
+                id="tab-knowledge"
+                role="tab"
+                data-main-tab="knowledge"
+                :tabindex="mainTab === 'knowledge' ? 0 : -1"
+                :aria-selected="mainTab === 'knowledge'"
+                aria-controls="panel-knowledge"
+                :class="{ active: isMainTabNavActive('knowledge') }"
+                @pointerdown="onMainTabPointerDown('knowledge', $event)"
+                @click="onMainTabClick('knowledge', $event)">{{ t('tab.knowledge') }}</button>
+            <button type="button" class="top-tab"
                 id="tab-settings"
                 role="tab"
                 data-main-tab="settings"
@@ -302,6 +312,16 @@
                     </button>
 
                     <button
+                        id="side-tab-knowledge"
+                        data-main-tab="knowledge"
+                        :aria-current="mainTab === 'knowledge' ? 'page' : null"
+                        :class="['side-item', { active: isMainTabNavActive('knowledge') }]"
+                        @pointerdown="onMainTabPointerDown('knowledge', $event)"
+                        @click="onMainTabClick('knowledge', $event)">
+                        <span class="knowledge-icon side-item-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="/res/reicon-knowledge.svg#book"/></svg></span>
+                        <div class="side-item-title" :title="t('tab.knowledge')">{{ t('tab.knowledge') }}</div>
+                    </button>
+                    <button
                         id="side-tab-usage"
                         data-main-tab="usage"
                         :aria-current="mainTab === 'usage' ? 'page' : null"
@@ -460,10 +480,7 @@
             <main class="main-panel">
                 <div class="main-panel-topbar">
                     <div class="panel-header panel-header-refined" v-if="!sessionStandalone">
-                        <div class="panel-header-copy">
-                            <div v-if="mainTabKicker && mainTab !== 'plugins'" class="panel-kicker">{{ mainTabKicker }}</div>
-                            <h1 class="main-title">{{ mainTabTitle }}</h1>
-                        </div>
+                        <h1 class="panel-kicker">{{ mainTabKicker || mainTabTitle }}</h1>
                     </div>
 
                     <div class="status-strip" v-if="!sessionStandalone && mainTab === 'config'">

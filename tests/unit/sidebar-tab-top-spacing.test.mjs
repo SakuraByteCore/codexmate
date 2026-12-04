@@ -16,20 +16,21 @@ test('sidebar tabs share a consistent top spacing rhythm', () => {
     assert.ok(topbarBlock && statusBlock && segmentedBlock && settingsTabsBlock);
     assert.match(topbarBlock[0], /margin:\s*0 -16px var\(--panel-top-gap\);/);
     assert.match(topbarBlock[0], /padding:\s*0 16px;/);
-    assert.match(topbarBlock[0], /display:\s*flex;\s*flex-direction:\s*column;\s*gap:\s*8px;/);
+    assert.match(topbarBlock[0], /display:\s*flex;\s*flex-direction:\s*column;\s*gap:\s*var\(--panel-top-gap\);/);
     assert.match(statusBlock[0], /margin:\s*0;/);
-    assert.match(navigationStyles, /\.panel-header-refined\s*\{[^}]*margin:\s*0;/);
+    assert.match(statusBlock[0], /align-items:\s*flex-start;/);
+    assert.match(navigationStyles, /\.panel-header-refined\s*\{[^}]*margin:\s*0;[^}]*padding:\s*20px 0 var\(--panel-top-gap\);/);
     assert.match(segmentedBlock[0], /margin-bottom:\s*12px;/);
     assert.match(settingsTabsBlock[0], /margin:\s*0 0 12px;/);
     assert.doesNotMatch(html, /session-status-topbar/);
     assert.doesNotMatch(html, /status-strip-placeholder/);
 });
 
-test('every topbar spacing override resolves to the same 2.4px gap', () => {
+test('every topbar spacing override resolves to the same 8px gap', () => {
     const css = postcss.parse(readBundledWebUiCss());
     let overrides = 0;
-    css.walkDecls('--panel-top-gap', (declaration) => assert.equal(declaration.value, '2.4px'));
-    assert.match(css.toString(), /--panel-top-gap:\s*2\.4px;/);
+    css.walkDecls('--panel-top-gap', (declaration) => assert.equal(declaration.value, '8px'));
+    assert.match(css.toString(), /--panel-top-gap:\s*8px;/);
     css.walkRules((rule) => {
         if (!rule.selector.endsWith('.main-panel-topbar')) return;
         rule.walkDecls(/^padding(?:-bottom|-block-end)?$/, declaration => {

@@ -1,26 +1,3 @@
-/* ============================================
-   主标题
-   ============================================ */
-.main-title {
-    font-size: clamp(18px, 1.3vw, 22px);
-    font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    margin-bottom: 0;
-    color: var(--color-text-primary);
-    font-family: var(--font-family-display);
-    background: none;
-    -webkit-background-clip: border-box;
-    -webkit-text-fill-color: currentColor;
-    background-clip: border-box;
-}
-
-.main-title .accent {
-    color: var(--color-brand);
-    -webkit-text-fill-color: var(--color-brand);
-    position: relative;
-}
-
 .subtitle {
     font-size: 13px;
     color: var(--color-text-secondary);

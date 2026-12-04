@@ -2,7 +2,31 @@
 import { expandWebLocale } from './expand.mjs';
 import { zh } from './zh.mjs';
 
-const en = expandWebLocale([[0,802],[806,53],[802,4],[859,609],[1470,4],[1468,2],[1474,466]], [
+const en = expandWebLocale([[0,826],[830,53],[826,4],[883,609],[1494,4],[1492,2],[1498,466]], [
+"Shared Knowledge",
+"Search",
+"Search titles, filenames, or content",
+"Search / Refresh",
+"Loading…",
+"No matching entries.",
+"New text entry",
+"Choose a file",
+"Title",
+"Content",
+"View latest version",
+"Saved content",
+"Keep draft and edit against this version",
+"Saving…",
+"Save",
+"Entry saved.",
+"Check the title and filename, then try again.",
+"Entry not found.",
+"Another client updated this entry. Review the latest version and merge changes before saving.",
+"Content exceeds 256 KiB.",
+"Knowledge storage is full.",
+"Knowledge operation failed. Try again.",
+"Access denied. Reopen the app through an authorized Web entry point.",
+"Choose a valid UTF-8 .md or .txt file.",
 "Live test",
 "Choose a test model",
 "Configuration source",

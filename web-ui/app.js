@@ -1,3 +1,4 @@
+import { sharedKnowledgeMixin } from './modules/shared-knowledge.mjs';
 import { modelTestMixin } from './modules/model-test.mjs';
 import { configChangeMixin } from './modules/app.methods.config-changes.mjs';
 import { threadHandoffMixin } from './modules/thread-handoff.mjs';
@@ -61,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const appOptions = {
-        mixins: [threadHandoffMixin, configChangeMixin],
+        mixins: [threadHandoffMixin, configChangeMixin, sharedKnowledgeMixin],
         data() {
             return {
                 workflowDefinitions: [], workflowRuns: [], workflowId: 'diagnose-config',
@@ -707,7 +708,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 this.agentsModalHint = this.t('modal.agents.hint');
             }
             {
-                const mainTabSet = new Set(['dashboard', 'config', 'routing', 'sessions', 'usage', 'market', 'plugins', 'docs', 'settings', 'trash', 'prompts']);
+                const mainTabSet = new Set(['dashboard', 'config', 'routing', 'sessions', 'usage', 'market', 'plugins', 'docs', 'settings', 'trash', 'prompts', 'knowledge']);
                 let urlMainTab = '';
                 try {
                     const url = new URL(window.location.href);

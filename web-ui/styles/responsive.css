@@ -162,21 +162,13 @@ textarea:focus-visible {
     .panel-header-refined {
         margin-left: 0;
         margin-right: 0;
-        padding: 14px 0 12px;
-    }
-
-    .main-title {
-        font-size: 18px;
+        padding-top: 14px;
     }
 
     .subtitle {
         font-size: 12px;
         margin-bottom: 0;
         line-height: 1.4;
-    }
-
-    .panel-kicker {
-        display: none;
     }
 
     .top-tabs {

@@ -39,6 +39,11 @@ test('web UI drops repeated descriptions while keeping navigation data', () => {
     }
 });
 
+test('main tabs render one semantic heading with the kicker or localized fallback', () => {
+    const header = template('layout-header').match(/<div class="panel-header panel-header-refined" v-if="!sessionStandalone">([\s\S]*?)<\/div>/)?.[1];
+    assert.equal(header?.trim(), '<h1 class="panel-kicker">{{ mainTabKicker || mainTabTitle }}</h1>');
+});
+
 test('web UI keeps safety boundaries, errors, states and handoff recovery semantics', () => {
     const html = readBundledWebUiHtml();
     const requiredKeys = [

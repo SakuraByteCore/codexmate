@@ -152,6 +152,7 @@ const { createPluginConfigController } = require('./cli/plugin-config');
 const { createSessionContextHealthController } = require('./lib/session-context-health');
 const { createSessionUsageReportController, exportSessionUsageReport } = require('./lib/session-usage-report');
 const { createSessionFeatures } = require('./lib/session-features');
+const { createSharedKnowledge } = require('./lib/shared-knowledge');
 const { listHandoffs } = require('./lib/thread-handoff');
 const { discoverServers, probeServer } = require('./lib/handoff-mcp');
 const {
@@ -1175,7 +1176,7 @@ function normalizeSettingsTabPreference(value) {
 
 function normalizeMainTabPreference(value) {
     const normalized = typeof value === 'string' ? value.trim().toLowerCase() : '';
-    const allowed = new Set(['dashboard', 'config', 'routing', 'sessions', 'usage', 'market', 'plugins', 'docs', 'settings', 'trash', 'prompts']);
+    const allowed = new Set(['dashboard', 'config', 'routing', 'sessions', 'usage', 'market', 'plugins', 'docs', 'settings', 'trash', 'prompts', 'knowledge']);
     return allowed.has(normalized) ? normalized : 'dashboard';
 }
 
@@ -10040,6 +10041,7 @@ const { readSessionContextHealth, readSessionContextNode, iterateSessionContextN
 
 const sessionUsageReport = createSessionUsageReportController({ fs, listSessionUsage, iterateSessionUsageRecords });
 
+const sharedKnowledge = createSharedKnowledge(path.join(CODEXMATE_DIR, 'shared-knowledge.json'));
 const sessionFeatures = createSessionFeatures({ root: path.join(CODEXMATE_DIR, 'session-features'),
     usageReport: sessionUsageReport,
     readNode: readSessionContextNode, nodes: iterateSessionContextNodes,
@@ -14545,7 +14547,7 @@ function createWebServer({ htmlPath, assetsDir, webDir, host, port, openBrowser 
                 sendJson(405, { error: 'Method Not Allowed' });
                 return;
             }
-            let body = '';
+            const bodyChunks = [];
             let bodySize = 0;
             let bodyTooLarge = false;
             req.on('data', chunk => {
@@ -14559,13 +14561,13 @@ function createWebServer({ htmlPath, assetsDir, webDir, host, port, openBrowser 
                     req.destroy();
                     return;
                 }
-                body += chunk;
+                bodyChunks.push(chunk);
             });
             req.on('end', async () => {
                 if (bodyTooLarge) return;
                 let leaveToolConfigWriteGuard = null;
                 try {
-                    const { action, params } = JSON.parse(body || '{}');
+                    const { action, params } = JSON.parse(Buffer.concat(bodyChunks, bodySize).toString('utf8') || '{}');
                     leaveToolConfigWriteGuard = typeof enterToolConfigWriteGuard === 'function'
                         ? enterToolConfigWriteGuard()
                         : () => {};
@@ -14603,6 +14605,14 @@ function createWebServer({ htmlPath, assetsDir, webDir, host, port, openBrowser 
                         case 'get-tool-config-permissions':
                             result = { permissions: readToolConfigPermissions() };
                             break;
+                        case 'knowledge-list':
+                        case 'knowledge-get':
+                        case 'knowledge-create':
+                        case 'knowledge-update': {
+                            const { status, payload } = sharedKnowledge(action, params);
+                            sendJson(status, payload);
+                            return;
+                        }
                         case 'get-web-ui-preferences':
                             result = { preferences: readWebUiPreferences() };
                             break;
@@ -15555,6 +15565,20 @@ function createWebServer({ htmlPath, assetsDir, webDir, host, port, openBrowser 
                 fileName: path.basename(legacyFilePath),
                 deleteAfterDownload: false
             });
+        } else if (requestPath === '/res/geist/index.css' || /^\/res\/geist\/files\/geist-(?:latin|latin-ext|vietnamese|cyrillic|cyrillic-ext)-wght-normal\.woff2$/.test(requestPath)) {
+            const asset = requestPath.slice('/res/geist/'.length);
+            try {
+                const fontPath = require.resolve(`@fontsource-variable/geist/${asset}`);
+                const mime = asset === 'index.css' ? 'text/css; charset=utf-8' : 'font/woff2';
+                const stream = fs.createReadStream(fontPath);
+                stream.once('error', error => writeWebUiAssetError(res, requestPath, error));
+                stream.once('open', () => {
+                    res.writeHead(200, { 'Content-Type': mime, 'Cache-Control': 'no-store, max-age=0' });
+                    stream.pipe(res);
+                });
+            } catch (error) {
+                writeWebUiAssetError(res, requestPath, error);
+            }
         } else if (requestPath.startsWith('/res/')) {
             const normalized = path.normalize(requestPath.slice('/res/'.length)).replace(/^([\\.\\/])+/, '');
             const filePath = path.join(assetsDir, normalized);
@@ -15575,7 +15599,7 @@ function createWebServer({ htmlPath, assetsDir, webDir, host, port, openBrowser 
                     ? 'text/html; charset=utf-8'
                     : ext === '.json'
                         ? 'application/json; charset=utf-8'
-                        : 'application/octet-stream';
+                        : ext === '.svg' ? 'image/svg+xml' : 'application/octet-stream';
             res.writeHead(200, {
                 'Content-Type': mime,
                 'Cache-Control': 'no-store, max-age=0'
