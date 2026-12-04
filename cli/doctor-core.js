@@ -536,7 +536,7 @@ async function buildDoctorReport(params = {}, deps = {}) {
 
     sources.status = getStatusPayload();
     if (options.includeInstall !== false) {
-        sources.install = buildInstallStatusReport();
+        sources.install = await buildInstallStatusReport();
     }
 
     if (buildConfigHealthReport) {

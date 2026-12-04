@@ -12,7 +12,10 @@ const JSON5 = require('json5');
 const zipLib = require('zip-lib');
 const yauzl = require('yauzl');
 const zlib = require('node:zlib');
-const { exec, execSync, execFileSync, spawn, spawnSync } = require('child_process');
+const { exec, execFile, execSync, execFileSync, spawn, spawnSync } = require('child_process');
+const { promisify } = require('util');
+const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 const http = require('http');
 const https = require('https');
 const net = require('net');
@@ -13415,7 +13418,7 @@ function isPrivateNetworkHost(hostname) {
     return false;
 }
 
-function detectPreferredPackageManager() {
+async function detectPreferredPackageManager() {
     const userAgent = typeof process.env.npm_config_user_agent === 'string'
         ? process.env.npm_config_user_agent.trim().toLowerCase()
         : '';
@@ -13423,8 +13426,14 @@ function detectPreferredPackageManager() {
     if (userAgent.startsWith('bun/')) return 'bun';
     if (userAgent.startsWith('npm/')) return 'npm';
 
-    if (commandExists('pnpm', '--version')) return 'pnpm';
-    if (commandExists('bun', '--version')) return 'bun';
+    for (const manager of ['pnpm', 'bun']) {
+        const options = { windowsHide: true, timeout: 5000 };
+        try {
+            if (process.platform === 'win32') await execAsync(`${manager} --version`, options);
+            else await execFileAsync(manager, ['--version'], options);
+            return manager;
+        } catch (_) { /* Try the next available package manager. */ }
+    }
     return 'npm';
 }
 
@@ -13450,12 +13459,14 @@ function resolveCommandPath(command) {
     }
 }
 
-function resolveSpawnCommand(command) {
-    if (!command) return '';
-    if (process.platform === 'win32') {
-        return command;
+async function locateInstallBinary(command) {
+    const locator = process.platform === 'win32' ? 'where' : 'which';
+    try {
+        const { stdout } = await execFileAsync(locator, [command], { windowsHide: true, timeout: 2500 });
+        return stdout.split(/\r?\n/).map(line => line.trim()).find(Boolean) || '';
+    } catch (_) {
+        return '';
     }
-    return resolveCommandPath(command) || command;
 }
 
 function parseBinaryVersionOutput(text) {
@@ -13468,71 +13479,45 @@ function parseBinaryVersionOutput(text) {
     return line.length > 120 ? `${line.slice(0, 117)}...` : line;
 }
 
-function probeCliBinary(binName) {
-    const attempts = [['--version'], ['-v'], ['version']];
+async function probeCliBinary(binName) {
+    const isWindows = process.platform === 'win32';
+    const executable = isWindows ? binName : (await locateInstallBinary(binName) || binName);
+    const options = { windowsHide: true, timeout: 5000 };
     let lastError = '';
 
-    for (const args of attempts) {
+    for (const flag of ['--version', '-v', 'version']) {
+        let output;
         try {
-            let output = '';
-            let status = 0;
-            if (process.platform === 'win32') {
-                const argString = args.join(' ').trim();
-                const commandLine = argString ? `${binName} ${argString}` : binName;
-                const stdout = execSync(commandLine, {
-                    encoding: 'utf8',
-                    windowsHide: true,
-                    timeout: 5000,
-                    stdio: ['ignore', 'pipe', 'pipe'],
-                    shell: true
-                });
-                output = String(stdout || '');
+            if (isWindows) {
+                const { stdout } = await execAsync(`${executable} ${flag}`, options);
+                output = stdout;
             } else {
-                const cmd = resolveSpawnCommand(binName);
-                const probe = spawnSync(cmd, args, {
-                    encoding: 'utf8',
-                    windowsHide: true,
-                    timeout: 5000,
-                    stdio: ['ignore', 'pipe', 'pipe']
-                });
-                status = Number.isFinite(probe.status) ? probe.status : (probe.error ? 1 : 0);
-                output = `${probe.stdout || ''}\n${probe.stderr || ''}`.trim();
+                const { stdout, stderr } = await execFileAsync(executable, [flag], options);
+                output = `${stdout}\n${stderr}`;
             }
-            const version = parseBinaryVersionOutput(output);
-            return {
-                installed: true,
-                bin: binName,
-                version: version || 'unknown',
-                path: resolveCommandPath(binName),
-                error: ''
-            };
         } catch (error) {
-            const err = error || {};
-            const stdout = typeof err.stdout === 'string' ? err.stdout : String(err.stdout || '');
-            const stderr = typeof err.stderr === 'string' ? err.stderr : String(err.stderr || '');
-            const output = `${stdout}\n${stderr}`.trim();
-            const version = parseBinaryVersionOutput(output);
-            const status = Number.isFinite(err.status) ? err.status : null;
-            if (version && status === 0) {
-                return {
-                    installed: true,
-                    bin: binName,
-                    version,
-                    path: resolveCommandPath(binName),
-                    error: ''
-                };
-            }
-            if (version) {
-                lastError = status !== null
-                    ? `${binName} exited with ${status}: ${version}`
-                    : `${binName} failed: ${version}`;
+            const version = parseBinaryVersionOutput(`${error.stdout || ''}\n${error.stderr || ''}`);
+            if (!isWindows && Number.isInteger(error.code)) {
+                // The executable exists even if its version flag exits nonzero.
+                output = version;
+            } else {
+                if (version) {
+                    lastError = Number.isInteger(error.code)
+                        ? `${binName} exited with ${error.code}: ${version}`
+                        : `${binName} failed: ${version}`;
+                } else if (error.message && !/ENOENT/i.test(error.message)) {
+                    lastError = error.message;
+                }
                 continue;
             }
-            const message = err && err.message ? String(err.message) : '';
-            if (message && !/ENOENT/i.test(message)) {
-                lastError = message;
-            }
         }
+        return {
+            installed: true,
+            bin: binName,
+            version: parseBinaryVersionOutput(output) || 'unknown',
+            path: await locateInstallBinary(binName),
+            error: ''
+        };
     }
 
     return {
@@ -13582,13 +13567,15 @@ function resolveInstallCommandsByPackageManager(packageManager) {
     };
 }
 
-function buildInstallStatusReport() {
-    const packageManager = detectPreferredPackageManager();
-    const targetReports = CLI_INSTALL_TARGETS.map((target) => {
+async function buildInstallStatusReport() {
+    // Version probes must not block the server while startup reads its configuration.
+    const packageManager = await detectPreferredPackageManager();
+    const targetReports = [];
+    for (const target of CLI_INSTALL_TARGETS) {
         let hit = null;
         let lastError = '';
         for (const binName of target.bins) {
-            const probe = probeCliBinary(binName);
+            const probe = await probeCliBinary(binName);
             if (probe.installed) {
                 hit = probe;
                 break;
@@ -13597,7 +13584,7 @@ function buildInstallStatusReport() {
                 lastError = probe.error;
             }
         }
-        return {
+        targetReports.push({
             id: target.id,
             name: target.name,
             packageName: target.packageName,
@@ -13606,8 +13593,8 @@ function buildInstallStatusReport() {
             version: hit ? hit.version : '',
             commandPath: hit ? hit.path : '',
             error: hit ? '' : lastError
-        };
-    });
+        });
+    }
 
     const commandSpec = resolveInstallCommandsByPackageManager(packageManager);
     return {
@@ -14708,7 +14695,7 @@ function createWebServer({ htmlPath, assetsDir, webDir, host, port, openBrowser 
                             break;
                         }
                         case 'install-status':
-                            result = buildInstallStatusReport();
+                            result = await buildInstallStatusReport();
                             break;
                         case 'version-status': {
                             const currentVersion = (() => {
