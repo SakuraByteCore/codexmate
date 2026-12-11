@@ -90,9 +90,6 @@ body { background: var(--site-paper); }
 .site-text-link { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--site-ink); font-size: 14px; font-weight: 700; text-decoration: none; }
 .site-text-link:hover { color: var(--site-accent); }
 .site-hero-art svg { display: block; width: 100%; height: auto; }
-.site-tools { display: flex; align-items: center; justify-content: center; padding-block: 24px; border-block: 1px solid var(--site-rule); }
-.site-tools ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 28px; list-style: none; padding: 0; margin: 0; }
-.site-tools li { font-size: 15px; font-weight: 750; }
 .site-section { padding-block: 72px; }
 .site-section-copy .site-text-link { margin-top: 16px; }
 .site-start { display: grid; grid-template-columns: 1fr 1fr; gap: 88px; align-items: center; }
@@ -132,8 +129,6 @@ body { background: var(--site-paper); }
   .site-hero h1 { font-size: 42px; line-height: 1.3; letter-spacing: -1.2px; }
   .site-lead { font-size: 16px; line-height: 1.8; }
   .site-actions { gap: 12px 20px; margin-block: 24px 16px; }
-  .site-tools ul { gap: 12px 24px; }
-  .site-tools li { font-size: 14px; }
   .site-section { padding-block: 48px; }
   .site-home h2 { font-size: 29px; letter-spacing: -0.5px; }
   .site-home h3 { font-size: 18px; }

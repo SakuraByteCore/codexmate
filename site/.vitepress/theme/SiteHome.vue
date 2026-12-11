@@ -1,5 +1,9 @@
 <script setup>
 import { withBase } from 'vitepress';
+
+const SESSION_BROWSER_SOURCES = ['Codex', 'Claude Code', 'Gemini CLI', 'CodeBuddy Code', 'WorkBuddy AI', 'Pi', 'OpenCode', 'Zed'];
+const WORKSPACE_SOURCE_ROW_TOP = 202;
+const WORKSPACE_SOURCE_ROW_STEP = 38;
 </script>
 
 <template>
@@ -14,40 +18,45 @@ import { withBase } from 'vitepress';
         </div>
       </div>
       <div class="site-hero-art">
-        <svg viewBox="0 0 580 450" role="img" aria-labelledby="workspace-art-title" xmlns="http://www.w3.org/2000/svg">
-          <title id="workspace-art-title">不同工具的本地对话汇聚到同一工作台，并导出 Markdown 的示意图</title>
+        <svg viewBox="0 0 580 564" role="img" aria-labelledby="workspace-art-title" xmlns="http://www.w3.org/2000/svg">
+          <title id="workspace-art-title">Codex、Claude Code、Gemini CLI、CodeBuddy Code、WorkBuddy AI、Pi、OpenCode、Zed 的会话浏览与 Markdown 导出示意图</title>
           <g fill="none" stroke="var(--site-ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M464 340c23 14 38 18 63 10m-9-7 11 5-6 11" />
             <path d="m504 73 5-13 5 13 13 5-13 5-5 13-5-13-13-5z" />
             <path d="M44 277c-9 3-13 11-9 17 4 6 12 7 17 2" />
-            <rect x="65" y="105" width="452" height="264" rx="20" fill="var(--site-paper-soft)" />
-            <path d="M66 153h450" />
+            <rect data-region="workspace-window" x="65" y="105" width="488" height="418" rx="20" fill="var(--site-paper-soft)" />
+            <path data-region="workspace-header-divider" d="M66 153h486" />
             <circle cx="89" cy="129" r="4" /><circle cx="105" cy="129" r="4" /><circle cx="121" cy="129" r="4" />
-            <path d="M213 154v214" />
-            <path d="M234 256h256m-256 20h222m-222 20h245" stroke="var(--site-rule)" />
-            <rect x="80" y="202" width="117" height="35" rx="9" fill="var(--site-accent-soft)" stroke="none" />
-            <path d="m93 215 6 5-6 5m12 0h10" />
-            <path d="m93 253 6 5-6 5m12 0h10m-17 20h11m-6-5v10" />
-            <rect x="380" y="322" width="130" height="67" rx="13" fill="var(--site-paper)" />
-            <path d="M397 341h33m-33 12h58m-58 12h44" />
-            <path d="m474 344 8 8-8 8m8-8h-24" />
+            <path data-region="workspace-source-divider" d="M263 153v370" />
+            <path d="M284 313h242m-242 20h210m-210 20h232" stroke="var(--site-rule)" />
+            <path data-region="workspace-flow" d="M336 365c0 22 16 36 34 36m-8-7 9 7-9 7" />
+            <rect data-region="workspace-export" x="380" y="379" width="130" height="67" rx="13" fill="var(--site-paper)" />
+            <path d="M397 398h33m-33 12h58m-58 12h44" />
+            <path d="m474 401 8 8-8 8m8-8h-24" />
+          </g>
+          <g data-region="workspace-sources" font-family="var(--vp-font-family-base)">
+            <g
+              v-for="(source, index) in SESSION_BROWSER_SOURCES"
+              :key="source"
+              :data-source="source"
+              :transform="`translate(0, ${WORKSPACE_SOURCE_ROW_TOP + index * WORKSPACE_SOURCE_ROW_STEP})`">
+              <rect
+                data-region="workspace-source-row" x="80" y="0" width="167" height="35" rx="9"
+                :fill="index === 0 ? 'var(--site-accent-soft)' : 'none'"
+                :stroke="index === 0 ? 'var(--site-accent)' : 'var(--site-rule)'"
+                stroke-width="1.5" />
+              <path d="m93 13 6 5-6 5m12 0h10" fill="none" stroke="var(--site-ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              <text x="124" y="22" font-size="13" :font-weight="index === 0 ? 700 : 400" fill="var(--site-ink)" stroke="none">{{ source }}</text>
+            </g>
           </g>
           <g fill="var(--site-ink)" font-family="var(--vp-font-family-base)">
-            <text x="221" y="137" font-size="13" font-weight="700">Codex Mate</text>
-            <text x="89" y="184" font-size="11" fill="var(--site-muted)">会话来源</text>
-            <text x="124" y="224" font-size="13" font-weight="700">Codex</text>
-            <text x="124" y="263" font-size="13">Claude</text>
-            <text x="124" y="301" font-size="13">Pi</text>
-            <text x="236" y="187" font-size="11" fill="var(--site-muted)">项目 · 上周</text>
-            <text x="236" y="221" font-size="19" font-weight="750">部署方案</text>
-            <text x="444" y="378" font-size="11" fill="var(--site-muted)">.md</text>
+            <text data-region="workspace-title" x="221" y="137" font-size="13" font-weight="700">Codex Mate</text>
+            <text data-region="workspace-source-title" x="89" y="184" font-size="11" fill="var(--site-muted)">会话浏览</text>
+            <text data-region="workspace-conversation-meta" x="284" y="244" font-size="11" fill="var(--site-muted)">项目 · 上周</text>
+            <text data-region="workspace-conversation-title" x="284" y="278" font-size="19" font-weight="750">部署方案</text>
+            <text data-region="workspace-export-label" x="444" y="435" font-size="11" fill="var(--site-muted)">.md</text>
           </g>
         </svg>
       </div>
-    </section>
-
-    <section class="site-tools site-container" aria-label="支持的工具">
-      <ul><li>Codex</li><li>Claude Code</li><li>Gemini CLI</li><li>OpenCode</li><li>Pi</li></ul>
     </section>
 
     <section class="site-section site-container site-start" aria-labelledby="site-start-title">

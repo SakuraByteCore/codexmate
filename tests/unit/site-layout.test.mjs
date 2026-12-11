@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import fs from 'node:fs';
 import { parse, compileTemplate } from '@vue/compiler-sfc';
 import postcss from 'postcss';
+import { createSessionComputed } from '../../web-ui/modules/app.computed.session.mjs';
+import { DICT } from '../../web-ui/modules/i18n.dict.mjs';
 
 const read = file => fs.readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
 
@@ -86,4 +88,41 @@ test('site removes promotional descriptions but retains essential guidance and a
     assert.ok(home.includes(`>${heading}</h2>`), heading);
   }
   assert.equal((home.match(/:href="withBase\(/g) || []).length, 10);
+});
+
+test('workspace illustration draws all sources and keeps rows and export inside its window', () => {
+  const home = read('site/.vitepress/theme/SiteHome.vue');
+  const setup = parse(home).descriptor.scriptSetup.content;
+  const sourceList = setup.match(/const SESSION_BROWSER_SOURCES = \[(.*?)\]/)[1];
+  const sources = [...sourceList.matchAll(/'([^']+)'/g)].map(match => match[1]);
+  const options = createSessionComputed().sessionSourceOptions.call({ t: key => DICT.en[key] })
+    .filter(option => option.value !== 'all');
+  const indexedSources = [...read('lib/session-search-index.js').match(/const SOURCES = \[(.*?)\]/)[1]
+    .matchAll(/'([^']+)'/g)].map(match => match[1]);
+  assert.equal(options.length, 8);
+  assert.deepEqual(sources, options.map(option => option.label));
+  assert.deepEqual(options.map(option => option.value), indexedSources);
+  assert.equal((home.match(/in SESSION_BROWSER_SOURCES/g) || []).length, 1);
+  assert.match(home, /data-region="workspace-source-title"[^>]*>会话浏览<\/text>/);
+  assert.doesNotMatch(home, /site-tools/);
+  assert.doesNotMatch(read('site/.vitepress/theme/style.css'), /\.site-tools\b/);
+  assert.match(home, /:data-source="source"/);
+  assert.doesNotMatch(home, /clipPath|textLength|lengthAdjust/);
+  const rectangles = Object.fromEntries([...home.matchAll(/<rect\s+data-region="(workspace-(?:window|export|source-row))"([^>]+)>/g)].map(match => {
+    const dimensions = Object.fromEntries([...match[2].matchAll(/\b(x|y|width|height)="(\d+)"/g)].map(attribute => [attribute[1], Number(attribute[2])]));
+    return [match[1], dimensions];
+  }));
+  const window = rectangles['workspace-window'];
+  const card = rectangles['workspace-export'];
+  const row = rectangles['workspace-source-row'];
+  const rowTop = Number(setup.match(/WORKSPACE_SOURCE_ROW_TOP = (\d+)/)[1]);
+  const rowStep = Number(setup.match(/WORKSPACE_SOURCE_ROW_STEP = (\d+)/)[1]);
+  assert.ok(card.x >= window.x && card.y >= window.y);
+  assert.ok(card.x + card.width <= window.x + window.width);
+  assert.ok(card.y + card.height <= window.y + window.height);
+  for (const [index, source] of sources.entries()) {
+    const top = rowTop + index * rowStep;
+    assert.ok(row.x >= window.x && row.x + row.width <= window.x + window.width, source);
+    assert.ok(top >= window.y && top + row.height <= window.y + window.height, source);
+  }
 });
