@@ -26,16 +26,6 @@
                 @pointerdown="onMainTabPointerDown('dashboard', $event)"
                 @click="onMainTabClick('dashboard', $event)">{{ t('tab.dashboard') }}</button>
             <button type="button" class="top-tab"
-                id="tab-docs"
-                role="tab"
-                data-main-tab="docs"
-                :tabindex="mainTab === 'docs' ? 0 : -1"
-                :aria-selected="mainTab === 'docs'"
-                aria-controls="panel-docs"
-                :class="{ active: isMainTabNavActive('docs') }"
-                @pointerdown="onMainTabPointerDown('docs', $event)"
-                @click="onMainTabClick('docs', $event)">{{ t('tab.docs') }}</button>
-            <button type="button" class="top-tab"
                 id="tab-config"
                 role="tab"
                 data-main-tab="config"
@@ -171,22 +161,6 @@
                         <div class="side-item-title" :title="t('side.overview.doctor')">{{ t('side.overview.doctor') }}</div>
                         <div class="side-item-meta">
                             <span>{{ inspectorHealthStatus }}</span>
-                        </div>
-                    </button>
-                </div>
-                <div class="side-section" role="navigation" :aria-label="t('side.docs')">
-                    <div class="side-section-title" :title="t('side.docs')">{{ t('side.docs') }}</div>
-                    <button
-                        id="side-tab-docs"
-                        data-main-tab="docs"
-                        :aria-current="mainTab === 'docs' ? 'page' : null"
-                        :class="['side-item', { active: isMainTabNavActive('docs') }]"
-                        @pointerdown="onMainTabPointerDown('docs', $event)"
-                        @click="onMainTabClick('docs', $event)">
-                        <svg class="side-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h8"/></svg>
-                        <div class="side-item-title" :title="t('side.docs.cliInstall')">{{ t('side.docs.cliInstall') }}</div>
-                        <div class="side-item-meta">
-                            <span>{{ String(installPackageManager || 'npm').toUpperCase() }} · {{ installCommandAction === 'update' ? t('common.update') : (installCommandAction === 'uninstall' ? t('common.uninstall') : t('common.install')) }}</span>
                         </div>
                     </button>
                 </div>
@@ -609,20 +583,6 @@
                         <div class="status-chip">
                             <span class="label">{{ t('status.importableDirect') }}</span>
                             <span class="value">{{ skillsImportConfiguredCount }}</span>
-                        </div>
-                    </div>
-                    <div class="status-strip" v-else-if="!sessionStandalone && mainTab === 'docs'">
-                        <div class="status-chip">
-                            <span class="label">{{ t('status.pm') }}</span>
-                            <span class="value">{{ String(installPackageManager || 'npm').toUpperCase() }}</span>
-                        </div>
-                        <div class="status-chip">
-                            <span class="label">{{ t('status.action') }}</span>
-                            <span class="value">{{ installCommandAction === 'update' ? t('common.update') : (installCommandAction === 'uninstall' ? t('common.uninstall') : t('common.install')) }}</span>
-                        </div>
-                        <div class="status-chip">
-                            <span class="label">{{ t('status.registry') }}</span>
-                            <span class="value">{{ installRegistryPreview || 'npmmirror' }}</span>
                         </div>
                     </div>
                     <div

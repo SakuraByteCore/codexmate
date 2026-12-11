@@ -46,4 +46,4 @@
 基于 DAG 的任务队列,支持依赖追踪、执行与日志,适合编排多步任务。
 
 ## 下一步
-能力清单看完,去 [快速开始](/guide/quick-start) 跑起来,或看 [架构总览](/guide/architecture) 懂内部怎么连。
+继续阅读 [快速开始](/guide/quick-start)。

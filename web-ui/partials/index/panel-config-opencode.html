@@ -16,13 +16,13 @@
                     <section class="tool-config-write-card" :aria-label="t('opencode.writeAria')">
                         <div class="tool-config-write-copy">
                             <div class="tool-config-write-title">{{ t('toolConfig.opencode.title') }}</div>
-                            <p class="tool-config-write-desc">{{ t('toolConfig.opencode.desc') }}</p>
                         </div>
-                        <label class="settings-toggle-row tool-config-write-toggle">
+                        <label class="settings-toggle-row tool-config-write-toggle" :title="t('toolConfig.opencode.desc')">
                             <input
                                 type="checkbox"
                                 autocomplete="off"
                                 :checked="isToolConfigWriteAllowed('opencode')"
+                                :aria-description="t('toolConfig.opencode.desc')"
                                 :disabled="toolConfigPermissionSaving.opencode"
                                 @change="setToolConfigPermission('opencode', $event.target.checked)">
                             <span class="toggle-track">

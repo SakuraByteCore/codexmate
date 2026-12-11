@@ -455,12 +455,6 @@
     font-size: 13px;
 }
 
-#panel-config-openclaw .openclaw-diagnostic-note {
-    color: var(--color-text-tertiary);
-    font-size: 12px;
-    line-height: 1.5;
-}
-
 #panel-config-openclaw .openclaw-tools-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));

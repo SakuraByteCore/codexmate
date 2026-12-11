@@ -5,14 +5,21 @@ export default {
   description: "找回散落在不同 AI 编程工具里的对话。本地查看、筛选与导出会话，集中管理 Provider、Skills 与任务。",
   base,
   cleanUrls: true,
+  srcExclude: ['guide/architecture.md'],
+  lang: 'zh-CN',
   lastUpdated: true,
   themeConfig: {
     nav: [
-      { text: "目录", link: "/" },
-      { text: "从这里开始", link: "/guide/start-here" },
-      { text: "架构", link: "/guide/architecture" },
-      { text: "GitHub", link: "https://github.com/SakuraByteCore/codexmate" }
+      { text: '功能', link: '/#features' },
+      { text: '文档', link: '/guide/start-here' },
+      { text: '快速开始', link: '/guide/quick-start' }
     ],
+    outline: { label: '本页目录' },
+    docFooter: { prev: '上一页', next: '下一页' },
+    sidebarMenuLabel: '文档目录',
+    returnToTopLabel: '返回顶部',
+    darkModeSwitchLabel: '外观',
+    lastUpdatedText: '最后更新',
     sidebar: [
       {
         text: "目录",
@@ -25,7 +32,6 @@ export default {
           { text: "会话管理", link: "/guide/sessions" },
           { text: "Skills 与提示词", link: "/guide/skills-prompt" },
           { text: "任务编排", link: "/guide/tasks" },
-          { text: "架构总览", link: "/guide/architecture" },
           { text: "设计边界", link: "/guide/limits" },
           { text: "GitHub Pages 部署", link: "/guide/github-pages" }
         ]

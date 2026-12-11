@@ -1,9 +1,5 @@
-/* ============================================
-   Settings Panel — 乔布斯式极简设计
-   原则：删除一切非必要元素，每个像素服务于功能
-   ============================================ */
+/* Settings use a compact grid; unrelated operations keep their own cards. */
 
-/* ---- 容器与布局 —— 呼吸感优先 ---- */
 .settings-layout {
     padding: 0;
 }
@@ -14,6 +10,29 @@
     gap: 8px;
 }
 
+#panel-settings .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+}
+
+#settings-panel-general .settings-card:last-child {
+    grid-column: 1 / -1;
+}
+.settings-install-section {
+    margin-top: 16px;
+}
+.settings-install-section .selector-section {
+    margin-bottom: 16px;
+}
+.settings-install-section .docs-toolbar-grid {
+    margin-top: 12px;
+}
+@media (max-width: 900px) {
+    #panel-settings .settings-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
 /* ---- 分段控制器：苹果风格 ---- */
 .settings-tab-header {
     margin: 0 0 12px;
@@ -30,6 +49,7 @@
 
 .settings-tab-header .segmented-option {
     padding: 8px 18px;
+    min-height: 44px;
     font-size: 13px;
     font-weight: 500;
     color: var(--color-text-secondary);
@@ -64,6 +84,18 @@
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1);
     position: relative;
+}
+
+#panel-settings .settings-card {
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+    gap: 12px;
+    padding: 16px;
+    background: var(--color-surface);
+    border-radius: 12px;
+    border-color: var(--color-border-soft);
+    box-shadow: none;
 }
 
 .settings-card:hover {
@@ -387,8 +419,12 @@
     padding: 10px 16px;
 }
 
-#settings-panel-about .settings-card-action {
+#panel-settings .settings-card-action {
     min-height: 44px;
+    justify-content: center;
+}
+#panel-settings .settings-card-actions {
+    flex-wrap: wrap;
 }
 
 /* ---- 危险操作 ---- */

@@ -140,26 +140,6 @@
     letter-spacing: 0.03em;
 }
 
-.docs-command-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    font-size: 11px;
-    color: var(--color-text-tertiary);
-}
-
-.docs-meta-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 8px;
-    border-radius: 999px;
-    border: 1px solid var(--color-border-soft);
-    background: var(--color-surface-alt);
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--color-text-secondary);
-}
-
 .docs-copy-btn {
     flex-shrink: 0;
     min-width: 64px;

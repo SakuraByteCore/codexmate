@@ -1495,7 +1495,7 @@ const ja = Object.freeze({
 
     // Settings panel
     'settings.tab.general': '一般',
-    'settings.tab.data': 'データ',
+    'settings.tab.data': 'メンテナンス',
     'settings.tabs.aria': '設定カテゴリ',
     'settings.tab.about': '情報',
     'settings.about.update': 'ソフトウェア更新',

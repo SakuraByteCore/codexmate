@@ -14,13 +14,13 @@
                     <section class="tool-config-write-card" :aria-label="t('toolConfig.openclaw.title')">
                         <div class="tool-config-write-copy">
                             <div class="tool-config-write-title">{{ t('toolConfig.openclaw.title') }}</div>
-                            <p class="tool-config-write-desc">{{ t('toolConfig.openclaw.desc') }}</p>
                         </div>
-                        <label class="settings-toggle-row tool-config-write-toggle">
+                        <label class="settings-toggle-row tool-config-write-toggle" :title="t('toolConfig.openclaw.desc')">
                             <input
                                 type="checkbox"
                                 autocomplete="off"
                                 :checked="isToolConfigWriteAllowed('openclaw')"
+                                :aria-description="t('toolConfig.openclaw.desc')"
                                 :disabled="toolConfigPermissionSaving.openclaw"
                                 @change="setToolConfigPermission('openclaw', $event.target.checked)">
                             <span class="toggle-track"><span class="toggle-thumb"></span></span>
@@ -38,9 +38,6 @@
                                     <div class="summary-item-label">{{ item.label }}</div>
                                     <div class="summary-item-value">{{ item.value }}</div>
                                 </div>
-                            </div>
-                            <div class="openclaw-diagnostic-note">
-                                本页仅管理配置与工作区文件。
                             </div>
                         </div>
                     </section>

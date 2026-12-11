@@ -1,4 +1,4 @@
-const SETTINGS_TABS = ['general', 'data', 'about'];
+const SETTINGS_TABS = ['general', 'data'];
 
 export function createSessionTrashMethods(options = {}) {
     const {
@@ -215,6 +215,8 @@ export function createSessionTrashMethods(options = {}) {
         },
 
         normalizeSettingsTab(tab) {
+            // Old About preferences now select the shared maintenance workspace.
+            if (tab === 'about') return 'data';
             return SETTINGS_TABS.includes(tab) ? tab : 'general';
         },
 

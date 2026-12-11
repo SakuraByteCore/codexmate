@@ -138,8 +138,8 @@ test('config template keeps expected config tabs in top and side navigation', ()
     }
     assert.match(html, /id="side-tab-market"/);
     assert.match(html, /id="tab-market"/);
-    assert.match(html, /id="side-tab-docs"/);
-    assert.match(html, /id="tab-docs"/);
+    assert.doesNotMatch(html, /id="side-tab-docs"/);
+    assert.doesNotMatch(html, /id="tab-docs"/);
     assert.match(html, /id="side-tab-usage"/);
     assert.match(html, /id="tab-usage"/);
     assert.match(html, /data-main-tab="usage"/);
@@ -163,13 +163,10 @@ test('config template keeps expected config tabs in top and side navigation', ()
     assert.match(html, /:aria-selected="mainTab === 'market'"/);
     assert.match(html, /id="panel-market"/);
     assert.match(html, /v-show="mainTab === 'market'"/);
-    assert.match(html, /data-main-tab="docs"/);
-    assert.match(html, /onMainTabPointerDown\('docs', \$event\)/);
-    assert.match(html, /onMainTabClick\('docs', \$event\)/);
-    assert.match(html, /aria-controls="panel-docs"/);
-    assert.match(html, /:aria-selected="mainTab === 'docs'"/);
+    assert.doesNotMatch(html, /data-main-tab="docs"/);
     assert.match(html, /id="panel-docs"/);
-    assert.match(html, /v-show="mainTab === 'docs'"/);
+    assert.match(html, /class="docs-mode-content settings-install-section"/);
+    assert.doesNotMatch(html, /v-show="mainTab === 'docs'"/);
     assert.match(html, /\{\{\s*t\('docs\.title'\)\s*\}\}/);
     assert.match(html, /installTargetCards/);
     assert.match(html, /installTroubleshootingTips/);
@@ -193,7 +190,7 @@ test('config template keeps expected config tabs in top and side navigation', ()
     assert.match(html, /class="side-section" role="navigation" :aria-label="t\('side\.config'\)"/);
     assert.match(html, /class="side-section" role="navigation" :aria-label="t\('side\.workspace'\)"/);
     assert.match(html, /class="side-section" role="navigation" :aria-label="t\('side\.skills'\)"/);
-    assert.match(html, /class="side-section" role="navigation" :aria-label="t\('side\.docs'\)"/);
+    assert.doesNotMatch(html, /class="side-section" role="navigation" :aria-label="t\('side\.docs'\)"/);
     assert.match(html, /class="side-section" role="navigation" :aria-label="t\('side\.system'\)"/);
     assert.match(html, /class="segmented-control"[\s\S]*@click="switchConfigMode\('codex'\)"/);
     assert.match(html, /class="segmented-control"[\s\S]*@click="switchConfigMode\('claude'\)"/);
@@ -211,7 +208,7 @@ test('config template keeps expected config tabs in top and side navigation', ()
         assert.match(sideRail, new RegExp(`id="side-tab-config-${mode}"[^>]*:class="\\['side-item', \\{ active: isConfigModeNavActive\\('${mode}'\\) \\}\\]"[^>]*>\\s*<svg class="side-item-icon"`));
     }
     assert.match(layoutShell, /\.side-item\s*\{[^}]*gap:\s*10px;[^}]*min-height:\s*34px;[^}]*border-radius:\s*8px;/);
-    assert.match(sideRail, /id="side-tab-docs"[\s\S]*:aria-current="mainTab === 'docs' \? 'page' : null"/);
+    assert.doesNotMatch(sideRail, /id="side-tab-docs"/);
     assert.match(sideRail, /id="side-tab-settings"[\s\S]*:aria-current="mainTab === 'settings' \? 'page' : null"/);
     assert.match(html, /skillsDefaultRootPath/);
     assert.doesNotMatch(html, /在线生态目录/);
@@ -545,7 +542,8 @@ test('web ui script defines provider mode metadata for codex only', () => {
     assert.match(appScript, /sessionTrashHasMoreItems\(\)/);
     assert.match(appScript, /sessionTrashHiddenCount\(\)/);
     assert.match(appScript, /normalizeSettingsTab\(tab\)/);
-    assert.match(appScript, /const SETTINGS_TABS = \['general', 'data', 'about'\]/);
+    assert.match(appScript, /const SETTINGS_TABS = \['general', 'data'\]/);
+    assert.match(appScript, /if \(tab === 'about'\) return 'data'/);
     assert.match(appScript, /return SETTINGS_TABS\.includes\(tab\) \? tab : 'general'/);
     assert.match(appScript, /switchSettingsTab\(tab,\s*options = \{\}\)/);
     assert.match(appScript, /loadSessionTrash\(options = \{\}\)/);

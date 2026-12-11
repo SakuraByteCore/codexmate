@@ -32,16 +32,6 @@
                                 :class="['segmented-option', { active: settingsTab === 'data' }]"
                                 @click="onSettingsTabClick('data')"
                                 @keydown="onSettingsTabKeydown($event, 'data')">{{ t('settings.tab.data') }}</button>
-                            <button
-                                id="settings-tab-about"
-                                type="button"
-                                role="tab"
-                                aria-controls="settings-panel-about"
-                                :aria-selected="settingsTab === 'about'"
-                                :tabindex="settingsTab === 'about' ? 0 : -1"
-                                :class="['segmented-option', { active: settingsTab === 'about' }]"
-                                @click="onSettingsTabClick('about')"
-                                @keydown="onSettingsTabKeydown($event, 'about')">{{ t('settings.tab.about') }}</button>
                         </div>
                     </div>
 
@@ -116,12 +106,13 @@
                                         <select
                                             id="settings-share-prefix"
                                             class="model-select"
+                                            :title="t('settings.sharePrefix.hint')"
+                                            :aria-description="t('settings.sharePrefix.hint')"
                                             :value="shareCommandPrefix"
                                             @change="setShareCommandPrefix($event.target.value)">
                                             <option value="npm start">npm start</option>
                                             <option value="codexmate">codexmate</option>
                                         </select>
-                                        <p class="settings-card-hint">{{ t('settings.sharePrefix.hint') }}</p>
                                     </div>
                                 </div>
                             </section>
@@ -267,26 +258,6 @@
                                     </button>
                                 </div>
                             </section>
-                            <section class="settings-card settings-card--destructive" :aria-label="t('settings.reset.title')">
-                                <div class="settings-card-main">
-                                    <div class="settings-card-content">
-                                        <div class="settings-card-title">{{ t('settings.reset.title') }}</div>
-                                        <p class="settings-card-hint">{{ t('settings.reset.hint') }}</p>
-                                    </div>
-                                </div>
-                                <button class="settings-card-action settings-card-action--danger" @click="resetConfig" :disabled="resetConfigLoading || loading || !!initError">
-                                    {{ resetConfigLoading ? t('settings.reset.loading') : t('settings.reset.button') }}
-                                </button>
-                            </section>
-                        </div>
-                    </div>
-
-                    <div
-                        v-show="settingsTab === 'about'"
-                        id="settings-panel-about"
-                        role="tabpanel"
-                        aria-labelledby="settings-tab-about">
-                        <div class="settings-grid">
                             <section class="settings-card" aria-labelledby="settings-about-update-title">
                                 <div class="settings-card-main">
                                     <div class="settings-card-content">
@@ -313,6 +284,18 @@
                                         @click="openAppUpdateModal($event.currentTarget)">{{ t('settings.about.viewUpdate') }}</button>
                                 </div>
                             </section>
+                            <section class="settings-card settings-card--destructive" :aria-label="t('settings.reset.title')">
+                                <div class="settings-card-main">
+                                    <div class="settings-card-content">
+                                        <div class="settings-card-title">{{ t('settings.reset.title') }}</div>
+                                        <p class="settings-card-hint">{{ t('settings.reset.hint') }}</p>
+                                    </div>
+                                </div>
+                                <button class="settings-card-action settings-card-action--danger" @click="resetConfig" :disabled="resetConfigLoading || loading || !!initError">
+                                    {{ resetConfigLoading ? t('settings.reset.loading') : t('settings.reset.button') }}
+                                </button>
+                            </section>
                         </div>
+                        <!-- @include ./panel-docs.html -->
                     </div>
                 </div>
