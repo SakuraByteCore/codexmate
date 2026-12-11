@@ -21,7 +21,7 @@
                                     <button type="button" class="btn-mini docs-copy-btn" :disabled="!getInstallCommand('claude', 'install')" @click="copyInstallCommand(getInstallCommand('claude', 'install'))">{{ t('common.copy') }}</button>
                                 </div>
                             </div>
-                            <button type="button" class="btn-tool btn-tool-compact" @click="mainTab = 'docs'; setInstallCommandAction('install')">{{ t('cli.missing.openDocs') }}</button>
+                            <button type="button" class="btn-tool btn-tool-compact" @click="switchMainTab('docs'); setInstallCommandAction('install')">{{ t('cli.missing.openDocs') }}</button>
                         </div>
                     </div>
                 </template>
@@ -29,13 +29,13 @@
                 <section class="tool-config-write-card" :aria-label="t('toolConfig.claude.title')">
                     <div class="tool-config-write-copy">
                         <div class="tool-config-write-title">{{ t('toolConfig.claude.title') }}</div>
-                        <p class="tool-config-write-desc">{{ t('toolConfig.claude.desc') }}</p>
                     </div>
-                    <label class="settings-toggle-row tool-config-write-toggle">
+                    <label class="settings-toggle-row tool-config-write-toggle" :title="t('toolConfig.claude.desc')">
                         <input
                             type="checkbox"
                             autocomplete="off"
                             :checked="isToolConfigWriteAllowed('claude')"
+                            :aria-description="t('toolConfig.claude.desc')"
                             :disabled="toolConfigPermissionSaving.claude"
                             @change="setToolConfigPermission('claude', $event.target.checked)">
                         <span class="toggle-track">

@@ -1492,7 +1492,7 @@ const en = Object.freeze({
 
     // Settings panel
     'settings.tab.general': 'General',
-    'settings.tab.data': 'Data',
+    'settings.tab.data': 'Maintenance',
     'settings.tabs.aria': 'Settings categories',
     'settings.tab.about': 'About',
     'settings.about.update': 'Software update',

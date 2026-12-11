@@ -1491,7 +1491,7 @@ const zh = Object.freeze({
 
     // Settings panel
     'settings.tab.general': '通用',
-    'settings.tab.data': '数据',
+    'settings.tab.data': '维护',
     'settings.tabs.aria': '设置分类',
     'settings.tab.about': '关于',
     'settings.about.update': '软件更新',

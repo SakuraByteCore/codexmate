@@ -1438,7 +1438,7 @@ const en = expandWebLocale([[0,826],[830,53],[826,4],[883,609],[1494,4],[1492,2]
 "Quick switch provider",
 "Local stats / Trends",
 "General",
-"Data",
+"Maintenance",
 "Settings categories",
 "About",
 "Software update",

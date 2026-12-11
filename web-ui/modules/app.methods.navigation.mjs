@@ -12,7 +12,6 @@
         'usage',
         'market',
         'plugins',
-        'docs',
         'settings',
         'trash',
         'prompts',
@@ -20,9 +19,10 @@
     ];
     const MAIN_TAB_SET = new Set(MAIN_TAB_ORDER);
     const DISABLED_MAIN_TAB_SET = new Set();
-    const normalizeMainTab = (tab) => typeof tab === 'string'
-        ? tab.trim().toLowerCase()
-        : '';
+    const normalizeMainTab = (tab) => {
+        const normalized = typeof tab === 'string' ? tab.trim().toLowerCase() : '';
+        return normalized === 'docs' ? 'settings' : normalized;
+    };
     const isMainTabSelectable = (tab) => {
         const normalized = normalizeMainTab(tab);
         return !!(normalized && MAIN_TAB_SET.has(normalized) && !DISABLED_MAIN_TAB_SET.has(normalized));
@@ -119,7 +119,7 @@
             : vm.pluginsActiveId;
         const pluginsActiveId = typeof pluginsActiveIdSource === 'string' ? pluginsActiveIdSource.trim() : '';
         const snapshot = {
-            settingsTab: settingsTab === 'data' || settingsTab === 'about' ? settingsTab : 'general',
+            settingsTab: mainTabSource === 'docs' || settingsTab === 'data' || settingsTab === 'about' ? 'data' : 'general',
             mainTab: resolveSelectableMainTab(mainTab),
             configMode: configModeSet && configModeSet.has(configMode) ? configMode : 'codex',
             modelTestTarget: vm.modelTestTarget === 'pi' ? 'pi' : 'codex',
@@ -518,6 +518,8 @@
                 : '';
             const targetTab = resolveSwitchMainTabTarget(normalizedTab || tab);
             if (!targetTab) return;
+            // Keep saved Docs navigation and explicit links on the maintenance page.
+            if (normalizedTab === 'docs') this.settingsTab = 'data';
             canonicalizeWebUiRuntimeUrl();
             persistNavState(this, {
                 mainTab: targetTab,

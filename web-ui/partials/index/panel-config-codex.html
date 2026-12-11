@@ -21,7 +21,7 @@
                                     <button type="button" class="btn-mini docs-copy-btn" :disabled="!getInstallCommand('codex', 'install')" @click="copyInstallCommand(getInstallCommand('codex', 'install'))">{{ t('common.copy') }}</button>
                                 </div>
                             </div>
-                            <button type="button" class="btn-tool btn-tool-compact" @click="mainTab = 'docs'; setInstallCommandAction('install')">{{ t('cli.missing.openDocs') }}</button>
+                            <button type="button" class="btn-tool btn-tool-compact" @click="switchMainTab('docs'); setInstallCommandAction('install')">{{ t('cli.missing.openDocs') }}</button>
                         </div>
                     </div>
                 </template>
@@ -29,13 +29,13 @@
                 <section class="tool-config-write-card" :aria-label="t('toolConfig.codex.title')">
                     <div class="tool-config-write-copy">
                         <div class="tool-config-write-title">{{ t('toolConfig.codex.title') }}</div>
-                        <p class="tool-config-write-desc">{{ t('toolConfig.codex.desc') }}</p>
                     </div>
-                    <label class="settings-toggle-row tool-config-write-toggle">
+                    <label class="settings-toggle-row tool-config-write-toggle" :title="t('toolConfig.codex.desc')">
                         <input
                             type="checkbox"
                             autocomplete="off"
                             :checked="isToolConfigWriteAllowed('codex')"
+                            :aria-description="t('toolConfig.codex.desc')"
                             :disabled="toolConfigPermissionSaving.codex"
                             @change="setToolConfigPermission('codex', $event.target.checked)">
                         <span class="toggle-track">

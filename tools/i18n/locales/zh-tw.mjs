@@ -1491,7 +1491,7 @@ const zhTw = Object.freeze({
 
     // Settings panel
     'settings.tab.general': '通用',
-    'settings.tab.data': '資料',
+    'settings.tab.data': '維護',
     'settings.tabs.aria': '設定分類',
     'settings.tab.about': '關於',
     'settings.about.update': '軟體更新',

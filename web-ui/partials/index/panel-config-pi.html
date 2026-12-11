@@ -16,13 +16,13 @@
                 <section class="tool-config-write-card" :aria-label="t('toolConfig.pi.title')">
                     <div class="tool-config-write-copy">
                         <div class="tool-config-write-title">{{ t('toolConfig.pi.title') }}</div>
-                        <p class="tool-config-write-desc">{{ t('toolConfig.pi.desc') }}</p>
                     </div>
-                    <label class="settings-toggle-row tool-config-write-toggle">
+                    <label class="settings-toggle-row tool-config-write-toggle" :title="t('toolConfig.pi.desc')">
                         <input
                             type="checkbox"
                             autocomplete="off"
                             :checked="isToolConfigWriteAllowed('pi')"
+                            :aria-description="t('toolConfig.pi.desc')"
                             :disabled="toolConfigPermissionSaving.pi"
                             @change="setToolConfigPermission('pi', $event.target.checked)">
                         <span class="toggle-track"><span class="toggle-thumb"></span></span>

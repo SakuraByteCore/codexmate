@@ -551,11 +551,22 @@
     color: var(--color-text-primary);
 }
 
-.tool-config-write-desc {
-    margin: 4px 0 0;
-    color: var(--color-text-secondary);
-    font-size: 13px;
-    line-height: 1.45;
+.settings-toggle-row.tool-config-write-toggle input[type="checkbox"] {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.tool-config-write-toggle input:focus-visible + .toggle-track {
+    outline: 2px solid var(--color-brand-dark);
+    outline-offset: 3px;
 }
 
 .tool-config-write-toggle {

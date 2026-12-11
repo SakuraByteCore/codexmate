@@ -16,13 +16,13 @@
                     <section class="tool-config-write-card" :aria-label="t('toolConfig.kilocode.title')">
                         <div class="tool-config-write-copy">
                             <div class="tool-config-write-title">{{ t('toolConfig.kilocode.title') }}</div>
-                            <p class="tool-config-write-desc">{{ t('toolConfig.kilocode.desc') }}</p>
                         </div>
-                        <label class="settings-toggle-row tool-config-write-toggle">
+                        <label class="settings-toggle-row tool-config-write-toggle" :title="t('toolConfig.kilocode.desc')">
                             <input
                                 type="checkbox"
                                 autocomplete="off"
                                 :checked="isToolConfigWriteAllowed('kilocode')"
+                                :aria-description="t('toolConfig.kilocode.desc')"
                                 :disabled="toolConfigPermissionSaving.kilocode"
                                 @change="setToolConfigPermission('kilocode', $event.target.checked)">
                             <span class="toggle-track"><span class="toggle-thumb"></span></span>

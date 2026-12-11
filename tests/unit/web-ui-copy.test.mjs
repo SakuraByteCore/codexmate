@@ -77,3 +77,46 @@ test('project prompts omit the duplicate editing-path hint but retain path contr
     assert.match(html, /:title="agentsPath"[\s\S]*<code>\{\{ agentsPath \}\}<\/code>/);
     for (const [locale, dictionary] of Object.entries(DICT)) assert.ok(!Object.hasOwn(dictionary, 'prompts.project.detected'), locale);
 });
+
+test('configuration pages remove repeated prose but keep discoverable write consequences', () => {
+    for (const tool of ['codex', 'claude', 'openclaw', 'opencode', 'kilocode', 'pi']) {
+        const html = template(`panel-config-${tool}`);
+        assert.doesNotMatch(html, /<p class="tool-config-write-desc">/, tool);
+        assert.ok(html.includes(`:title="t('toolConfig.${tool}.desc')"`), tool);
+        assert.ok(html.includes(`:aria-description="t('toolConfig.${tool}.desc')"`), tool);
+        assert.ok(html.includes(`setToolConfigPermission('${tool}', $event.target.checked)`), tool);
+        assert.ok(html.includes(`toolConfig.${tool}.lockedDesc`), tool);
+    }
+});
+
+test('maintenance removes duplicate command annotations without removing controls or safety hints', () => {
+    const settings = template('panel-settings');
+    const docs = template('panel-docs');
+    assert.doesNotMatch(settings, /<p[^>]*>\{\{ t\('settings\.sharePrefix\.hint'\)/);
+    assert.match(settings, /:title="t\('settings\.sharePrefix\.hint'\)"/);
+    assert.match(settings, /:aria-description="t\('settings\.sharePrefix\.hint'\)"/);
+    assert.match(settings, /setShareCommandPrefix\(\$event\.target\.value\)/);
+    assert.doesNotMatch(docs, /docs-command-meta|docs-meta-pill|docs\.registryHintPrefix/);
+    assert.match(docs, /installRegistryPreset === 'custom' && !installRegistryPreview/);
+    assert.match(docs, /docs\.registryHintCustom/);
+    assert.match(docs, /copyInstallCommand\(target\.command\)/);
+    assert.match(docs, /target\.termuxCommand/);
+    assert.match(docs, /installTroubleshootingTips/);
+    assert.doesNotMatch(template('panel-config-openclaw'), /本页仅管理配置与工作区文件。/);
+});
+
+test('missing CLI installation links use the consolidated navigation entry', () => {
+    for (const tool of ['codex', 'claude']) {
+        const html = template(`panel-config-${tool}`);
+        assert.doesNotMatch(html, /mainTab = 'docs'/);
+        assert.match(html, /@click="switchMainTab\('docs'\); setInstallCommandAction\('install'\)"/);
+        assert.match(html, /cli\.missing\.subtitle/);
+        assert.match(html, /copyInstallCommand\(getInstallCommand/);
+    }
+});
+
+test('permission descriptions remain accessible to keyboard focus without changing other toggles', () => {
+    const styles = fs.readFileSync(new URL('../../web-ui/styles/controls-forms.css', import.meta.url), 'utf8');
+    assert.match(styles, /\.settings-toggle-row\.tool-config-write-toggle input\[type="checkbox"\] \{[\s\S]*?display: block;[\s\S]*?clip-path: inset\(50%\);/);
+    assert.match(styles, /\.tool-config-write-toggle input:focus-visible \+ \.toggle-track \{[\s\S]*?outline: 2px solid var\(--color-brand-dark\);/);
+});

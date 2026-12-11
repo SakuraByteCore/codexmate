@@ -14,7 +14,6 @@ function activeNavItem(browser: Browser, id: string) {
 
 const NAV_PANELS = [
     { id: 'dashboard', panel: 'panel-dashboard' },
-    { id: 'docs', panel: 'panel-docs' },
     { id: 'sessions', panel: 'panel-sessions' },
     { id: 'usage', panel: 'panel-usage' },
     { id: 'market', panel: 'panel-market' },

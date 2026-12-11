@@ -1594,7 +1594,7 @@ const vi = Object.freeze({
     'status.currentModel': 'Model hiện tại',
     'status.quickSwitchProvider': 'Chuyển nhanh nhà cung cấp',
     'settings.tab.general': 'Chung',
-    'settings.tab.data': 'Dữ liệu',
+    'settings.tab.data': 'Bảo trì',
     'settings.tabs.aria': 'Danh mục cài đặt',
     'settings.tab.about': 'Giới thiệu',
     'settings.about.update': 'Cập nhật phần mềm',

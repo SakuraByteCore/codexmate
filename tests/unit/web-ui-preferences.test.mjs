@@ -147,21 +147,23 @@ test('web UI preferences load from local backend without writing localStorage fa
     assert.deepStrictEqual(apiCalls.map((call) => call.action), ['get-web-ui-preferences']);
 });
 
-test('About is saved in navigation preferences and restored for a fresh settings view', async () => {
+test('legacy About selects maintenance and saves the shared navigation preference', async () => {
     const calls = [];
     const original = createContext(calls, createMemoryStorage());
     original.mainTab = 'settings';
     for (const tab of ['general', 'about', 'data', 'about']) {
         await original.onSettingsTabClick(tab);
-        assert.strictEqual(original.settingsTab, tab);
+        assert.strictEqual(original.settingsTab, tab === 'about' ? 'data' : tab);
     }
     await waitForApiCall(calls, 'set-web-ui-preferences');
     const saved = calls.findLast(call => call.action === 'set-web-ui-preferences')?.params.preferences;
-    assert.strictEqual(saved?.navigation.settingsTab, 'about');
+    assert.strictEqual(saved?.navigation.settingsTab, 'data');
     const fresh = createContext([], createMemoryStorage(), saved);
     await fresh.loadWebUiPreferences();
     assert.strictEqual(fresh.mainTab, 'settings');
-    assert.strictEqual(fresh.settingsTab, 'about');
+    assert.strictEqual(fresh.settingsTab, 'data');
+    fresh.applyWebUiPreferences({ navigation: { mainTab: 'settings', settingsTab: 'about' } });
+    assert.strictEqual(fresh.settingsTab, 'data');
     fresh.applyWebUiPreferences({ navigation: { mainTab: 'settings', settingsTab: 'unknown' } });
     assert.strictEqual(fresh.settingsTab, 'general');
 });
