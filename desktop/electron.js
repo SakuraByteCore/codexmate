@@ -65,11 +65,17 @@ function startBackend() {
         const timer = setTimeout(() => {
             finish(new Error(`后端启动超时（${START_TIMEOUT_MS / 1000}s）\n${stderrTail}`));
         }, START_TIMEOUT_MS);
+        child.stdout.setEncoding('utf8');
+        child.stderr.setEncoding('utf8');
         child.stdout.on('data', (chunk) => {
             if (settled) return;
-            stdoutBuf = (stdoutBuf + chunk.toString('utf8')).slice(-4096);
-            const match = stdoutBuf.match(BACKEND_URL_LINE_RE);
-            if (match) finish(null, match[1]);
+            // Pipe chunks can split UTF-8 and URLs; only complete lines are announcements.
+            const lines = (stdoutBuf + chunk).split('\n');
+            stdoutBuf = lines.pop().slice(-4096);
+            for (const line of lines) {
+                const match = line.match(BACKEND_URL_LINE_RE);
+                if (match) { finish(null, match[1]); break; }
+            }
         });
         child.stderr.on('data', (chunk) => {
             stderrTail = (stderrTail + chunk.toString('utf8')).slice(-2000);

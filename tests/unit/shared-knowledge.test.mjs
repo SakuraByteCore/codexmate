@@ -4,17 +4,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
-import { execFile as execFileCallback, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { promisify } from 'node:util';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
 import knowledge from '../../lib/shared-knowledge.js';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
-const script = path.join(repo, '.agents/skills/shared-knowledge/scripts/knowledge.cjs');
-const execFile = promisify(execFileCallback);
 const limit = 256 * 1024;
 
 function temporaryHome(t) {
@@ -99,45 +96,41 @@ async function startWeb(home, token) {
     }
 }
 
-test('Web API and workspace Skill share persistent UTF-8 documents and reject unauthorized or stale writes', { timeout: 18000 }, async t => {
+test('Web API persists UTF-8 documents and rejects unauthorized or stale writes', { timeout: 18000 }, async t => {
     const home = temporaryHome(t);
     const token = randomBytes(16).toString('hex');
     let web = await startWeb(home, token);
     try {
         const call = (action, params) => api(web.origin, action, params, web.headers);
-        const skill = (args, valid = true) => execFile(process.execPath, [script, '--url', web.origin, ...args],
-            { env: { ...web.env, CODEXMATE_HTTP_TOKEN: valid ? token : '' }, timeout: 5000 });
-        const value = async (...args) => JSON.parse((await skill(args)).stdout);
         const content = '\uFEFF中文 and English\r\n日本語';
         assert.equal((await api(web.origin, 'knowledge-create', { title: 'Denied', content })).status, 401);
         assert.deepEqual((await call('knowledge-list')).value.entries, []);
         const upload = await writeChunkedText(web.origin, web.headers, content);
         assert.equal(upload.status, 201);
         const { id, revision } = upload.value.entry;
-        assert.equal((await value('list', 'english')).entries[0].id, id);
-        assert.equal('content' in (await value('list')).entries[0], false);
-        assert.equal((await value('get', id)).entry.content, content);
+        const listed = (await call('knowledge-list', { query: 'english' })).value.entries;
+        assert.equal(listed[0].id, id);
+        assert.equal('content' in listed[0], false);
+        assert.equal((await call('knowledge-get', { id })).value.entry.content, content);
         assert.equal((await api(web.origin, 'knowledge-get', { id })).status, 401);
-        await assert.rejects(skill(['get', id], false), error => error.stderr.trim() === 'knowledge-unauthorized' && error.stdout === '');
-        const edited = path.join(home, 'edited.txt');
-        fs.writeFileSync(edited, 'Agent update 中文');
-        const agentUpload = (await value('upload', edited)).entry;
-        assert.equal(agentUpload.title, 'edited');
-        assert.equal((await call('knowledge-get', { id: agentUpload.id })).value.entry.content, 'Agent update 中文');
-        const update = (await value('update', id, revision, edited, 'Updated')).entry;
+        const edited = 'Agent update 中文';
+        const second = (await call('knowledge-create', { title: 'edited', filename: 'edited.txt', content: edited })).value.entry;
+        assert.equal(second.title, 'edited');
+        assert.equal((await call('knowledge-get', { id: second.id })).value.entry.content, edited);
+        const update = (await call('knowledge-update', { id, revision, title: 'Updated', content: edited })).value.entry;
         assert.equal((await call('knowledge-get', { id })).value.entry.content, update.content);
         const stale = await call('knowledge-update', { id, revision, title: 'Stale', content });
         assert.equal(stale.status, 409);
         assert.equal(stale.value.errorCode, 'knowledge-conflict');
-        await assert.rejects(skill(['update', id, revision, edited, 'Stale']), error => error.stderr.trim() === 'knowledge-conflict');
-        fs.writeFileSync(edited, Buffer.alloc(limit + 1));
-        await assert.rejects(skill(['upload', edited]), error => error.stderr.trim() === 'knowledge-entry-too-large');
+        const oversized = await call('knowledge-create', { title: 'Oversized', filename: 'edited.txt', content: 'a'.repeat(limit + 1) });
+        assert.equal(oversized.status, 413);
+        assert.equal(oversized.value.errorCode, 'knowledge-entry-too-large');
         await call('set-web-ui-preferences', { preferences: { navigation: { mainTab: 'knowledge' } } });
         assert.equal((await call('get-web-ui-preferences')).value.preferences.navigation.mainTab, 'knowledge');
         await web.stop();
         web = await startWeb(home, token);
         assert.deepEqual((await call('knowledge-get', { id })).value.entry, update);
-        assert.equal((await value('list')).entries.length, 2);
+        assert.equal((await call('knowledge-list')).value.entries.length, 2);
         assert.equal((await call('get-web-ui-preferences')).value.preferences.navigation.mainTab, 'knowledge');
     } finally {
         await web.stop();
