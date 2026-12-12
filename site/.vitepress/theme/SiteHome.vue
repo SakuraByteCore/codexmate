@@ -13,14 +13,14 @@ const WORKSPACE_SOURCE_ROW_STEP = 38;
         <h1 id="site-title">你的对话。<br>你的工具。<br><span>一个工作台。</span></h1>
         <p class="site-lead">本地查找、预览与导出 AI 编程会话。</p>
         <div class="site-actions">
-          <a class="site-button site-button-primary" :href="withBase('/guide/quick-start')">开始使用 <span aria-hidden="true">↗</span></a>
-          <a class="site-text-link" :href="withBase('/guide/sessions')">查看会话指南 <span aria-hidden="true">→</span></a>
+          <a class="site-button site-button-primary" :href="withBase('/guide/quick-start')">开始使用 <svg class="site-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg></a>
+          <a class="site-text-link" :href="withBase('/guide/sessions')">查看会话指南 <svg class="site-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></a>
         </div>
       </div>
       <div class="site-hero-art">
         <svg viewBox="0 0 580 564" role="img" aria-labelledby="workspace-art-title" xmlns="http://www.w3.org/2000/svg">
           <title id="workspace-art-title">Codex、Claude Code、Gemini CLI、CodeBuddy Code、WorkBuddy AI、Pi、OpenCode、Zed 的会话浏览与 Markdown 导出示意图</title>
-          <g fill="none" stroke="var(--site-ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <g fill="none" stroke="var(--site-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
             <path d="m504 73 5-13 5 13 13 5-13 5-5 13-5-13-13-5z" />
             <path d="M44 277c-9 3-13 11-9 17 4 6 12 7 17 2" />
             <rect data-region="workspace-window" x="65" y="105" width="488" height="418" rx="20" fill="var(--site-paper-soft)" />
@@ -62,7 +62,7 @@ const WORKSPACE_SOURCE_ROW_STEP = 38;
     <section class="site-section site-container site-start" aria-labelledby="site-start-title">
       <div class="site-section-copy">
         <h2 id="site-start-title">会话管理</h2>
-        <a class="site-text-link" :href="withBase('/guide/start-here')">认识 Codex Mate <span aria-hidden="true">→</span></a>
+        <a class="site-text-link" :href="withBase('/guide/start-here')">认识 Codex Mate <svg class="site-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></a>
       </div>
       <ol class="site-steps">
         <li><span class="site-step-number">01</span><h3>查找</h3></li>
@@ -74,25 +74,37 @@ const WORKSPACE_SOURCE_ROW_STEP = 38;
     <section id="features" class="site-section site-container" aria-labelledby="site-features-title">
       <div class="site-section-heading">
         <h2 id="site-features-title">功能</h2>
-        <a class="site-text-link" :href="withBase('/guide/capabilities')">查看全部能力 <span aria-hidden="true">→</span></a>
+        <a class="site-text-link" :href="withBase('/guide/capabilities')">查看全部能力 <svg class="site-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></a>
       </div>
       <div class="site-feature-list">
-        <a :href="withBase('/guide/web-ui')"><span class="site-feature-mark" aria-hidden="true">↔</span><h3>配置与模型</h3><span class="site-feature-arrow" aria-hidden="true">↗</span></a>
-        <a :href="withBase('/guide/sessions')"><span class="site-feature-mark" aria-hidden="true">⌕</span><h3>会话与用量</h3><span class="site-feature-arrow" aria-hidden="true">↗</span></a>
-        <a :href="withBase('/guide/skills-prompt')"><span class="site-feature-mark" aria-hidden="true">✳</span><h3>Skills 与提示词</h3><span class="site-feature-arrow" aria-hidden="true">↗</span></a>
-        <a :href="withBase('/guide/tasks')"><span class="site-feature-mark" aria-hidden="true">↳</span><h3>多步任务</h3><span class="site-feature-arrow" aria-hidden="true">↗</span></a>
+        <a :href="withBase('/guide/web-ui')">
+          <svg class="site-feature-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 10h22m-6-6 6 6-6 6M27 22H5m6-6-6 6 6 6" /></svg>
+          <h3>配置与模型</h3><svg class="site-arrow site-feature-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+        </a>
+        <a :href="withBase('/guide/sessions')">
+          <svg class="site-feature-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="14" cy="14" r="8" /><path d="m20 20 7 7" /></svg>
+          <h3>会话与用量</h3><svg class="site-arrow site-feature-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+        </a>
+        <a :href="withBase('/guide/skills-prompt')">
+          <svg class="site-feature-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="m16 3 3 9 9 4-9 4-3 9-3-9-9-4 9-4z" /></svg>
+          <h3>Skills 与提示词</h3><svg class="site-arrow site-feature-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+        </a>
+        <a :href="withBase('/guide/tasks')">
+          <svg class="site-feature-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 6v13q0 5 5 5h17m-6-6 6 6-6 6" /></svg>
+          <h3>多步任务</h3><svg class="site-arrow site-feature-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+        </a>
       </div>
     </section>
 
     <section class="site-local" aria-labelledby="site-local-title">
       <div class="site-container site-local-grid">
         <h2 id="site-local-title">本地运行</h2>
-        <div class="site-local-copy"><p>Codex Mate 不是模型。模型调用由配置的 Provider 处理；Markdown 导出用于阅读和归档，不代表跨工具恢复完整状态。</p><a class="site-text-link" :href="withBase('/guide/limits')">了解设计边界 <span aria-hidden="true">→</span></a></div>
+        <div class="site-local-copy"><p>Codex Mate 不是模型。模型调用由配置的 Provider 处理；Markdown 导出用于阅读和归档，不代表跨工具恢复完整状态。</p><a class="site-text-link" :href="withBase('/guide/limits')">了解设计边界 <svg class="site-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></a></div>
       </div>
     </section>
 
     <section class="site-section site-container site-install" aria-labelledby="site-install-title">
-      <div class="site-section-copy"><h2 id="site-install-title">安装与启动</h2><a class="site-button site-button-primary" :href="withBase('/guide/quick-start')">查看安装指南 <span aria-hidden="true">↗</span></a></div>
+      <div class="site-section-copy"><h2 id="site-install-title">安装与启动</h2><a class="site-button site-button-primary" :href="withBase('/guide/quick-start')">查看安装指南 <svg class="site-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg></a></div>
       <div class="site-install-command"><pre aria-label="安装与启动命令"><code>npm install -g codexmate
 codexmate run</code></pre><p>Windows · macOS · Linux · Node.js ≥ 14</p></div>
     </section>
