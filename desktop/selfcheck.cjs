@@ -58,19 +58,27 @@ const finish = (code, message) => {
 
 const guard = setTimeout(() => finish(1, 'FAIL: 后端启动超时'), 30000);
 
+child.stdout.setEncoding('utf8');
 child.stdout.on('data', (chunk) => {
-    stdoutBuf += chunk.toString('utf8');
-    const match = stdoutBuf.match(URL_LINE_RE);
-    if (!match) return;
-    clearTimeout(guard);
-    const url = match[1];
-    const portOk = url.includes(`:${TEST_PORT}`);
-    fetchOk(url).then((ok) => {
-        const passed = portOk && ok;
-        finish(passed ? 0 : 1, passed
-            ? `PASS: 契约命中 -> ${url} (HTTP 探测通过)`
-            : `FAIL: url=${url} portMatch=${portOk} httpOk=${ok}`);
-    }).catch((err) => finish(1, `FAIL: HTTP 探测失败 ${err.message}`));
+    if (done) return;
+    // Match the desktop consumer: decode UTF-8 and wait for a whole URL line.
+    const lines = (stdoutBuf + chunk).split('\n');
+    stdoutBuf = lines.pop().slice(-4096);
+    for (const line of lines) {
+        const match = line.match(URL_LINE_RE);
+        if (!match) continue;
+        clearTimeout(guard);
+        const url = match[1];
+        const displayUrl = url.split('?')[0];
+        const portOk = url.includes(`:${TEST_PORT}`);
+        fetchOk(url).then((ok) => {
+            const passed = portOk && ok;
+            finish(passed ? 0 : 1, passed
+                ? `PASS: 契约命中 -> ${displayUrl} (HTTP 探测通过)`
+                : `FAIL: url=${displayUrl} portMatch=${portOk} httpOk=${ok}`);
+        }).catch((err) => finish(1, `FAIL: HTTP 探测失败 ${err.message}`));
+        return;
+    }
 });
 
 child.stderr.on('data', (chunk) => {
