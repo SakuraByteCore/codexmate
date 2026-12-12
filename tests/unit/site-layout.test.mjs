@@ -54,7 +54,8 @@ test('site theme retains dark mode, responsive layout and readable document cont
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(css, /\.site-home a:focus-visible/);
   assert.match(css, /button\.copy \{ width: 44px; height: 44px/);
-  assert.doesNotMatch(css, /book-nav-bottom|VPFeatures|box-shadow|background-clip/);
+  assert.doesNotMatch(css, /book-nav-bottom|VPFeatures|background-clip/);
+  postcss.parse(css).walkDecls('box-shadow', declaration => assert.equal(declaration.value, 'none'));
 });
 
 test('local boundary guidance stays readable on the deeper paper tone', () => {
@@ -125,4 +126,44 @@ test('workspace illustration draws all sources and keeps rows and export inside 
     assert.ok(row.x >= window.x && row.x + row.width <= window.x + window.width, source);
     assert.ok(top >= window.y && top + row.height <= window.y + window.height, source);
   }
+});
+
+test('site shares reference typography, ink actions and locally hosted font across pages', () => {
+  const css = postcss.parse(read('site/.vitepress/theme/style.css'));
+  const declarations = selector => new Map(css.nodes.find(node => node.selector === selector).nodes.map(node => [node.prop, node.value]));
+  const root = declarations(':root');
+  const hero = declarations('.site-hero h1');
+  const section = declarations('.site-home h2');
+  const action = declarations('.site-button');
+  const primary = declarations('.site-button-primary');
+  const face = css.nodes.find(node => node.type === 'atrule' && node.name === 'font-face');
+  const font = new Map(face.nodes.map(node => [node.prop, node.value]));
+  assert.match(root.get('--vp-font-family-base'), /^'Nunito Variable', ui-rounded, system-ui/);
+  assert.equal(root.get('--vp-nav-height'), '84px');
+  assert.equal(root.get('--vp-c-default-soft'), 'var(--site-paper-soft)');
+  assert.equal(root.get('--vp-code-bg'), 'var(--site-paper-soft)');
+  assert.equal(hero.get('font-size'), '60px');
+  assert.equal(hero.get('line-height'), '66px');
+  assert.equal(section.get('font-size'), '36px');
+  assert.equal(section.get('line-height'), '40px');
+  assert.equal(action.get('font-weight'), '800');
+  assert.equal(action.get('min-height'), '54px');
+  assert.equal(action.get('border'), '3px solid transparent');
+  assert.equal(primary.get('background'), 'var(--site-ink)');
+  assert.equal(font.get('font-family'), "'Nunito Variable'");
+  assert.equal(font.get('font-weight'), '200 1000');
+  assert.match(font.get('src'), /nunito-latin-variable\.woff2/);
+  const bytes = fs.readFileSync(new URL('../../site/public/fonts/nunito-latin-variable.woff2', import.meta.url));
+  assert.equal(bytes.toString('ascii', 0, 4), 'wOF2');
+  assert.equal(bytes.readUInt32BE(8), bytes.length);
+  assert.match(read('site/public/fonts/OFL.txt'), /SIL OPEN FONT LICENSE Version 1\.1/);
+  assert.match(read('site/.vitepress/config.js'), /href: `\$\{base\}fonts\/nunito-latin-variable\.woff2`/);
+  const home = read('site/.vitepress/theme/SiteHome.vue');
+  assert.doesNotMatch(home, /[↗→↔⌕✳↳]/);
+  assert.equal((home.match(/<svg class="site-feature-mark"/g) || []).length, 4);
+  assert.equal((home.match(/<svg class="site-arrow(?: site-feature-arrow)?"/g) || []).length, 10);
+  for (const icon of home.matchAll(/<svg class="site-(?:arrow|feature-mark)[^"]*"[^>]*>/g)) {
+    assert.match(icon[0], /aria-hidden="true"/);
+  }
+  assert.match(read('site/.vitepress/theme/Layout.vue'), /返回首页 <svg class="site-arrow"/);
 });

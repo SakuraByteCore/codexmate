@@ -8,6 +8,9 @@ export default {
   srcExclude: ['guide/architecture.md'],
   lang: 'zh-CN',
   lastUpdated: true,
+  head: [
+    ['link', { rel: 'preload', href: `${base}fonts/nunito-latin-variable.woff2`, as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }]
+  ],
   themeConfig: {
     nav: [
       { text: '功能', link: '/#features' },
