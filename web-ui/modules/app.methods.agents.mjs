@@ -425,7 +425,8 @@ export function createAgentsMethods(options = {}) {
             if (typeof this.flushWebUiPreferences === 'function') {
                 this.flushWebUiPreferences();
             }
-            if (!this.hasPendingAgentsDraft()) {
+            const pendingCodex = typeof this.hasPendingCodexDraft === 'function' && this.hasPendingCodexDraft();
+            if (!this.hasPendingAgentsDraft() && !pendingCodex) {
                 return;
             }
             if (event && typeof event.preventDefault === 'function') {

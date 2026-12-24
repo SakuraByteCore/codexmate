@@ -1,5 +1,5 @@
 const { isValidHttpUrl, normalizeBaseUrl } = require('../lib/cli-utils');
-const { buildModelProbeSpecs } = require('../lib/cli-models-utils');
+const { buildModelProbeSpecs, isModelProbePayload } = require('../lib/cli-models-utils');
 const { probeJsonPost } = require('../lib/cli-network-utils');
 
 const DEFAULT_TIMEOUT_MS = 6000;
@@ -25,6 +25,8 @@ function buildRemoteHealthMessage(issueCode, statusCode, detail) {
     if (issueCode === 'remote-model-probe-error') {
         return detail || '远程模型接口返回错误，请检查模型名与账号权限';
     }
+
+    if (issueCode === 'remote-model-probe-invalid-response') return detail;
 
     if (issueCode === 'remote-model-probe-http-error' && statusCode) {
         return `远程模型探测返回 HTTP ${statusCode}，请检查 endpoint 与模型`;
@@ -168,6 +170,12 @@ async function runRemoteHealthCheck(providerName, provider, modelName, options =
                 code: 'remote-model-probe-error',
                 message: `模型可用性探测失败：${payloadError}`,
                 suggestion: '检查模型名与权限'
+            });
+        } else if (!isModelProbePayload(payload)) {
+            issues.push({
+                code: 'remote-model-probe-invalid-response',
+                message: '模型接口未返回有效模型响应（可能是 HTML、目录或无效 JSON）',
+                suggestion: '检查 endpoint 与模型接口路径'
             });
         }
     }

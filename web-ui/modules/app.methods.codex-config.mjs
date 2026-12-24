@@ -51,7 +51,6 @@ export function createCodexConfigMethods(options = {}) {
         api,
         defaultModelContextWindow = 190000,
         defaultModelAutoCompactTokenLimit = 185000,
-        getProviderConfigModeMeta
     } = options;
 
     return {
@@ -127,7 +126,9 @@ export function createCodexConfigMethods(options = {}) {
             const previousModel = this.currentModel;
             const previousModels = Array.isArray(this.models) ? [...this.models] : [];
             const previousModelsSource = this.modelsSource;
+            const previousModelsWarning = this.codexModelsWarning;
             const previousModelsHasCurrent = this.modelsHasCurrent;
+            const previousMemories = { ...this.currentModels };
             // 切走前把上一个 provider 的 model 落到内存字典，避免切回时显示抖动。
             if (previousProvider && typeof previousModel === 'string' && previousModel.trim() && previousModel !== '未设置') {
                 if (!this.currentModels || typeof this.currentModels !== 'object') this.currentModels = {};
@@ -149,7 +150,7 @@ export function createCodexConfigMethods(options = {}) {
             // 1) 先启动 models 拉取（静默）
             // 2) 给一个很短的窗口等待它完成，以便能立即选到第一个模型
             // 3) 无论 models 是否成功，先应用 provider 切换
-            // 4) models 后续若补齐并发现当前 model 不在列表，则自动切到首个 model 并再应用一次
+            // 4) 迟到的 models 只补充候选项，不替换已经应用或编辑的模型
             const modelsTask = this.loadModelsForProvider(name, { silentError: true })
                 .catch(() => {});
 
@@ -164,26 +165,23 @@ export function createCodexConfigMethods(options = {}) {
                 this.modelsHasCurrent = true;
             }
 
-            if (getProviderConfigModeMeta(this.configMode)) {
-                await this.waitForCodexApplyIdle();
-                await this.applyCodexConfigDirect({ silent: true });
+            // This operation belongs to Codex even if navigation changes while it runs.
+            await this.waitForCodexApplyIdle();
+            const result = await this.applyCodexConfigDirect({ silent: true });
+            if (result && (result.canceled || result.error || result.success === false)) {
+                this.currentProvider = previousProvider;
+                this.currentModel = previousModel;
+                this.currentModels = previousMemories;
+                this.models = previousModels;
+                this.modelsSource = previousModelsSource;
+                this.codexModelsWarning = previousModelsWarning;
+                this.modelsHasCurrent = previousModelsHasCurrent;
+                this.codexModelsRequestSeq = (Number(this.codexModelsRequestSeq) || 0) + 1;
+                this.codexModelsLoading = false;
+                return result;
             }
 
-            await modelsTask;
-
-            if (this.currentProvider === name) {
-                if (!dictModel
-                    && this.modelsSource === 'remote'
-                    && this.models.length > 0
-                    && !this.models.includes(this.currentModel)) {
-                    this.currentModel = this.models[0];
-                    this.modelsHasCurrent = true;
-                    if (getProviderConfigModeMeta(this.configMode)) {
-                        await this.waitForCodexApplyIdle();
-                        await this.applyCodexConfigDirect({ silent: true });
-                    }
-                }
-            }
+            // Late model lists only complete options; never replace an applied or edited model.
 
             if (typeof this.loadLocalBridgeExcluded === 'function') {
                 this.loadLocalBridgeExcluded();
@@ -192,7 +190,7 @@ export function createCodexConfigMethods(options = {}) {
 
         async switchProvider(name) {
             const target = String(name || '').trim();
-            if (!target) {
+            if (!target || target === 'local') {
                 return;
             }
             if (target === String(this.providerSwitchDisplayTarget || '').trim()) {
@@ -251,13 +249,8 @@ export function createCodexConfigMethods(options = {}) {
 
         sanitizePositiveIntegerDraft(field) {
             if (!field || typeof this[field] === 'undefined') return;
-            const current = typeof this[field] === 'string'
-                ? this[field]
-                : String(this[field] || '');
-            const sanitized = current.replace(/[^\d]/g, '');
-            if (sanitized !== current) {
-                this[field] = sanitized;
-            }
+            // 保留完整草稿，在 blur/保存时拒绝非法值，不把负数、小数或指数改成另一个整数。
+            return this.normalizePositiveIntegerInput(this[field], field);
         },
 
         normalizePositiveIntegerInput(value, label, fallback = '') {
@@ -790,6 +783,7 @@ export function createCodexConfigMethods(options = {}) {
                     template = `${template.trimEnd()}\n\n${appendBlock}\n`;
                 }
                 this.configTemplateContent = template;
+                this.configTemplateOriginalContent = template;
                 this.configTemplateContext = 'codex';
                 this.showConfigTemplateModal = true;
             } catch (e) {
@@ -797,109 +791,95 @@ export function createCodexConfigMethods(options = {}) {
             }
         },
 
+        hasPendingCodexDraft() {
+            if (this.codexApplying || this.providerSwitchInProgress || this._pendingCodexApplyOptions
+                || this.configChangeBusy || this.configChangeApplying || this.configChangePreview) return true;
+            if (this.showConfigTemplateModal && this.configTemplateContext === 'codex'
+                && (this.configTemplateApplying || this.configTemplateDiffLoading || this.configTemplateDiffVisible
+                    || this.configTemplateContent !== this.configTemplateOriginalContent)) return true;
+            return !!this.codexCommittedSelection && Object.entries(this.codexCommittedSelection)
+                .some(([key, value]) => String(this[key] == null ? '' : this[key]) !== String(value == null ? '' : value));
+        },
+
         async applyCodexConfigDirect(options = {}) {
-            if (this.codexApplying) {
-                this._pendingCodexApplyOptions = {
-                    ...(this._pendingCodexApplyOptions || {}),
-                    ...options
-                };
-                return;
-            }
-
-            const provider = (this.currentProvider || '').trim();
-            const model = (this.currentModel || '').trim();
+            options = {
+                provider: this.currentProvider, model: this.currentModel,
+                serviceTier: this.serviceTier, reasoningEffort: this.modelReasoningEffort,
+                modelContextWindow: this.modelContextWindowInput,
+                modelAutoCompactTokenLimit: this.modelAutoCompactTokenLimitInput,
+                ...options
+            };
+            const provider = String(options.provider || '').trim();
+            const model = String(options.model || '').trim();
             if (!provider || !model) {
-                this.showMessage('请选择提供商和模型', 'error');
-                return;
+                const error = '请选择提供商和模型';
+                this.showMessage(error, 'error');
+                return { success: false, error };
             }
-
             const modelContextWindow = this.normalizePositiveIntegerInput(
                 options.modelContextWindow !== undefined ? options.modelContextWindow : this.modelContextWindowInput,
-                'model_context_window',
-                defaultModelContextWindow
+                'model_context_window', defaultModelContextWindow
             );
-            if (!modelContextWindow.ok) {
-                this.showMessage(modelContextWindow.error, 'error');
-                return;
-            }
             const modelAutoCompactTokenLimit = this.normalizePositiveIntegerInput(
-                options.modelAutoCompactTokenLimit !== undefined
-                    ? options.modelAutoCompactTokenLimit
-                    : this.modelAutoCompactTokenLimitInput,
-                'model_auto_compact_token_limit',
-                defaultModelAutoCompactTokenLimit
+                options.modelAutoCompactTokenLimit !== undefined ? options.modelAutoCompactTokenLimit : this.modelAutoCompactTokenLimitInput,
+                'model_auto_compact_token_limit', defaultModelAutoCompactTokenLimit
             );
-            if (!modelAutoCompactTokenLimit.ok) {
-                this.showMessage(modelAutoCompactTokenLimit.error, 'error');
-                return;
+            if (!modelContextWindow.ok || !modelAutoCompactTokenLimit.ok) {
+                const error = modelContextWindow.error || modelAutoCompactTokenLimit.error;
+                this.showMessage(error, 'error');
+                return { success: false, error };
             }
             this.modelContextWindowInput = modelContextWindow.text;
             this.modelAutoCompactTokenLimitInput = modelAutoCompactTokenLimit.text;
-
-            const _codexKey = `${provider}|${model}|${this.serviceTier || ""}|${this.modelReasoningEffort || ""}|${modelContextWindow.value}|${modelAutoCompactTokenLimit.value}`;
-
+            const appliedKey = `${provider}|${model}|${options.serviceTier || ''}|${options.reasoningEffort || ''}|${modelContextWindow.value}|${modelAutoCompactTokenLimit.value}`;
+            if (this.codexApplying) {
+                this._pendingCodexApplyOptions = this._activeCodexApplyKey === appliedKey ? null
+                    : { ...(this._pendingCodexApplyOptions || {}), ...options };
+                return;
+            }
+            const committed = this.codexCommittedSelection;
+            const committedKey = committed && [committed.currentProvider, committed.currentModel, committed.serviceTier || '',
+                committed.modelReasoningEffort || '', committed.modelContextWindowInput, committed.modelAutoCompactTokenLimitInput].join('|');
+            if (committedKey === appliedKey) return { success: true, refreshed: true, unchanged: true };
+            this._activeCodexApplyKey = appliedKey;
             this.codexApplying = true;
             try {
-                const tplRes = await api('get-config-template', {
-                    provider,
-                    model,
-                    serviceTier: this.serviceTier,
-                    reasoningEffort: this.modelReasoningEffort,
-                    modelContextWindow: modelContextWindow.value,
-                    modelAutoCompactTokenLimit: modelAutoCompactTokenLimit.value
+                const template = await api('get-config-template', {
+                    provider, model, serviceTier: options.serviceTier, reasoningEffort: options.reasoningEffort,
+                    modelContextWindow: modelContextWindow.value, modelAutoCompactTokenLimit: modelAutoCompactTokenLimit.value
                 });
-                if (tplRes.error) {
-                    this.showMessage(
-                        (typeof tplRes.error === 'string' && tplRes.error.trim())
-                        || (typeof tplRes.message === 'string' && tplRes.message.trim())
-                        || (typeof tplRes.detail === 'string' && tplRes.detail.trim())
-                        || '获取模板失败',
-                        'error'
-                    );
-                    return;
+                if (hasResponseError(template)) {
+                    this.showMessage(getResponseMessage(template, '获取模板失败'), 'error');
+                    return { ...template, success: false };
                 }
-
-                const applyRes = await api('apply-config-template', {
-                    template: tplRes.template
-                });
-                if (applyRes && applyRes.canceled) return;
-                if (applyRes.error) {
-                    this.showMessage(
-                        (typeof applyRes.error === 'string' && applyRes.error.trim())
-                        || (typeof applyRes.message === 'string' && applyRes.message.trim())
-                        || (typeof applyRes.detail === 'string' && applyRes.detail.trim())
-                        || '应用模板失败',
-                        'error'
-                    );
-                    return;
+                const result = await api('apply-config-template', { template: template.template });
+                if (result && result.canceled) return result;
+                if (hasResponseError(result) || result.success === false) {
+                    this.showMessage(getResponseMessage(result, '应用模板失败'), 'error');
+                    return { ...result, success: false };
                 }
-
-                if (options.silent !== true) {
-                    if (this._lastAppliedCodexKey !== _codexKey) {
-                        this.showMessage('配置已应用', 'success');
-                        this._lastAppliedCodexKey = _codexKey;
-                    }
-                } else {
-                    this._lastAppliedCodexKey = _codexKey;
-                }
-
-                const refreshOptions = options.silent === true
-                    ? { preserveLoading: true }
-                    : {};
+                const shouldNotify = options.silent !== true && this._lastAppliedCodexKey !== appliedKey;
+                this._lastAppliedCodexKey = appliedKey;
+                let refreshed = false;
                 try {
-                    await this.loadAll(refreshOptions);
-                } catch (_) {
+                    refreshed = await this.loadAll(options.silent === true ? { preserveLoading: true } : {}) === true;
+                } catch (_) {}
+                if (!refreshed) {
                     this.showMessage('配置已应用，但界面刷新失败，请手动刷新', 'error');
+                } else if (shouldNotify) {
+                    this.showMessage('配置已应用', 'success');
                 }
-            } catch (e) {
-                this.showMessage('应用失败', 'error');
+                return { ...result, success: true, refreshed, refreshFailed: !refreshed };
+            } catch (_) {
+                const error = '应用失败';
+                this.showMessage(error, 'error');
+                return { success: false, error };
             } finally {
                 this.codexApplying = false;
-                const pendingOptions = this._pendingCodexApplyOptions;
+                this._activeCodexApplyKey = '';
+                const pending = this._pendingCodexApplyOptions;
                 this._pendingCodexApplyOptions = null;
-                if (pendingOptions) {
-                    await this.applyCodexConfigDirect(pendingOptions);
-                }
+                if (pending) await this.applyCodexConfigDirect(pending);
             }
         },
 
@@ -910,6 +890,7 @@ export function createCodexConfigMethods(options = {}) {
             }
             this.showConfigTemplateModal = false;
             this.configTemplateContent = '';
+            this.configTemplateOriginalContent = '';
             this.resetConfigTemplateDiffState();
         },
 
@@ -1061,13 +1042,11 @@ export function createCodexConfigMethods(options = {}) {
                         this.showMessage(res.error, 'error');
                         return;
                     }
-                    this.showMessage(this.t('toast.template.applied'), 'success');
                     this.closeConfigTemplateModal({ force: true });
-                    try {
-                        await this.loadAll();
-                    } catch (_) {
-                        this.showMessage(this.t('toast.template.appliedButRefreshFail'), 'error');
-                    }
+                    let refreshed = false;
+                    try { refreshed = await this.loadAll() === true; } catch (_) {}
+                    this.showMessage(this.t(refreshed ? 'toast.template.applied' : 'toast.template.appliedButRefreshFail'), refreshed ? 'success' : 'error');
+                    return { ...res, success: true, refreshed, refreshFailed: !refreshed };
                 } catch (e) {
                     this.showMessage(this.t('toast.template.applyFail'), 'error');
                 } finally {
@@ -1076,14 +1055,12 @@ export function createCodexConfigMethods(options = {}) {
             };
 
             if (this._configChangeApiHandler) {
-                await performApply();
-                return;
+                return performApply();
             }
 
             // One-step mode: apply immediately unless user explicitly entered the diff preview state.
             if (!shouldUseTwoStepConfirm && !this.configTemplateDiffVisible) {
-                await performApply();
-                return;
+                return performApply();
             }
 
             if (!this.configTemplateDiffVisible) {
@@ -1107,7 +1084,7 @@ export function createCodexConfigMethods(options = {}) {
                 return;
             }
 
-            await performApply();
+            return performApply();
         }
     };
 }

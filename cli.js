@@ -63,6 +63,7 @@ const {
     buildApiProbeUrlCandidates,
     buildModelProbeSpec,
     buildModelProbeSpecs,
+    isModelProbePayload,
     extractModelResponseText,
     normalizeWireApi,
     getSupplementalModelsForBaseUrl,
@@ -2996,7 +2997,7 @@ function readModelsCacheEntry(cacheKey) {
 
 function writeModelsCacheEntry(cacheKey, result) {
     if (!cacheKey) return;
-    const isNegative = !!(result && (result.error || result.unlimited));
+    const isNegative = !!(result && (result.error || result.remoteError || result.unlimited));
     const ttl = isNegative ? MODELS_NEGATIVE_CACHE_TTL_MS : MODELS_CACHE_TTL_MS;
     const entry = {
         result,
@@ -3028,7 +3029,8 @@ async function fetchModelsFromBaseUrl(baseUrl, apiKey) {
             ? {
                 models: mergedModels,
                 unlimited: false,
-                source: (result && result.error) ? 'catalog' : (result && result.source ? result.source : 'catalog')
+                source: (result && result.error) || !(result && result.models && result.models.length) ? 'catalog' : (result.source || 'remote'),
+                remoteError: result && result.error || ''
             }
             : result;
         writeModelsCacheEntry(cacheKey, finalResult);
@@ -3158,7 +3160,7 @@ async function fetchProviderModels(providerName, overrides = {}) {
     const res = await fetchModelsFromBaseUrl(baseUrl, apiKey);
     if (res.unlimited) return { models: [], provider: targetProvider, unlimited: true };
     if (res.error) return { error: res.error };
-    return { models: res.models || [], provider: targetProvider, unlimited: false };
+    return { ...res, models: res.models || [], provider: targetProvider, unlimited: false };
 }
 
 // buildAgentsDiff keeps the metaOnly optimization inside cli/agents-files.js.
@@ -3396,31 +3398,64 @@ function hasConfigLoadError(result) {
         && (result.errorType === 'parse' || result.errorType === 'read'));
 }
 
+function replaceTopLevelConfigField(template, key, value) {
+    const hasBom = template.charCodeAt(0) === 0xFEFF;
+    let content = hasBom ? template.slice(1) : template;
+    const lineEnding = content.includes('\r\n') ? '\r\n' : '\n';
+    const statements = [];
+    let start = 0, end = content.length, quote = '', multiline = false, depth = 0, comment = false;
+    for (let i = 0; i < content.length; i++) {
+        const char = content[i];
+        if (comment) {
+            if (char !== '\n') continue;
+            comment = false;
+        } else if (quote) {
+            if (quote === '"' && char === '\\') { i++; continue; }
+            if (multiline && content.slice(i, i + 3) === quote.repeat(3)) {
+                while (content[i + 3] === quote) i++;
+                quote = ''; multiline = false; i += 2;
+            } else if (!multiline && char === quote) quote = '';
+            continue;
+        } else {
+            if (char === '[' && depth === 0 && !content.slice(start, i).trim()) { end = start; break; }
+            if (char === '"' || char === "'") {
+                quote = char;
+                multiline = content.slice(i, i + 3) === char.repeat(3);
+                if (multiline) i += 2;
+                continue;
+            }
+            if (char === '#') comment = true;
+            if (char === '[' || char === '{') depth++;
+            if (char === ']' || char === '}') depth--;
+        }
+        if (char === '\n' && depth === 0) {
+            statements.push({ start, end: i + 1 });
+            start = i + 1;
+        }
+    }
+    if (start < end) statements.push({ start, end });
+    const keyPattern = new RegExp(`^[\\t ]*(?:${key}|"${key}"|'${key}')[\\t ]*=`);
+    for (const statement of statements.reverse()) {
+        if (keyPattern.test(content.slice(statement.start, statement.end))) {
+            content = content.slice(0, statement.start) + content.slice(statement.end);
+        }
+    }
+    if (value !== null) content = `${key} = ${value}${lineEnding}${content}`;
+    return `${hasBom ? '\uFEFF' : ''}${content}`;
+}
+
 function normalizeTopLevelConfigWithTemplate(template, selectedProvider, selectedModel) {
     let content = typeof template === 'string' ? template : '';
     if (!content.trim()) {
         throw new Error('模板内容为空');
     }
 
-    const provider = typeof selectedProvider === 'string' ? selectedProvider.trim() : '';
-    const model = typeof selectedModel === 'string' ? selectedModel.trim() : '';
+    const provider = typeof selectedProvider === 'string' ? escapeTomlBasicString(selectedProvider.trim()) : '';
+    const model = typeof selectedModel === 'string' ? escapeTomlBasicString(selectedModel.trim())
+        .replace(/[\u0000-\u001f\u007f]/g, char => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`) : '';
 
-    if (provider) {
-        if (/^\s*model_provider\s*=.*$/m.test(content)) {
-            content = content.replace(/^\s*model_provider\s*=.*$/m, `model_provider = "${provider}"`);
-        } else {
-            content = `model_provider = "${provider}"\n` + content;
-        }
-    }
-
-    if (model) {
-        if (/^\s*model\s*=.*$/m.test(content)) {
-            content = content.replace(/^\s*model\s*=.*$/m, `model = "${model}"`);
-        } else {
-            content = `model = "${model}"\n` + content;
-        }
-    }
-
+    if (provider) content = replaceTopLevelConfigField(content, 'model_provider', `"${provider}"`);
+    if (model) content = replaceTopLevelConfigField(content, 'model', `"${model}"`);
     return content;
 }
 
@@ -3431,13 +3466,7 @@ function applyServiceTierToTemplate(template, serviceTier) {
         return content;
     }
 
-    content = content.replace(/^\s*service_tier\s*=\s*["'][^"']*["']\s*\n?/gmi, '');
-    if (tier !== 'fast') {
-        return content;
-    }
-
-    content = content.replace(/^\s*\n*/, '');
-    return `service_tier = "fast"\n${content}`;
+    return replaceTopLevelConfigField(content, 'service_tier', tier === 'fast' ? '"fast"' : null);
 }
 
 function applyReasoningEffortToTemplate(template, reasoningEffort) {
@@ -3447,12 +3476,8 @@ function applyReasoningEffortToTemplate(template, reasoningEffort) {
         return content;
     }
 
-    content = content.replace(/^\s*model_reasoning_effort\s*=\s*["'][^"']*["']\s*\n?/gmi, '');
-    if (effort === 'high' || effort === 'xhigh') {
-        content = content.replace(/^\s*\n*/, '');
-        return `model_reasoning_effort = "${effort}"\n${content}`;
-    }
-    return content;
+    return replaceTopLevelConfigField(content, 'model_reasoning_effort',
+        ['low', 'high', 'xhigh'].includes(effort) ? `"${effort}"` : null);
 }
 
 function normalizePositiveIntegerParam(value) {
@@ -3482,16 +3507,7 @@ function applyPositiveIntegerConfigToTemplate(template, key, value) {
         return content;
     }
 
-    const hasBom = content.charCodeAt(0) === 0xFEFF;
-    const lineEnding = content.includes('\r\n') ? '\r\n' : '\n';
-    if (hasBom) {
-        content = content.slice(1);
-    }
-    const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const pattern = new RegExp(`^\\s*${escapedKey}\\s*=\\s*[^\\n]*\\n?`, 'gmi');
-    content = content.replace(pattern, '');
-    content = content.replace(new RegExp(`^(?:[\\t ]*${lineEnding})+`), '');
-    return `${hasBom ? '\uFEFF' : ''}${key} = ${normalized}${lineEnding}${content}`;
+    return replaceTopLevelConfigField(content, key, String(normalized));
 }
 
 function getConfigTemplate(params = {}) {
@@ -3895,7 +3911,7 @@ function updateProviderInConfig(params = {}) {
     const key = params.key !== undefined && params.key !== null
         ? String(params.key).trim()
         : undefined;
-    const useTransform = !!params.useTransform;
+    const useTransform = typeof params.useTransform === 'boolean' ? params.useTransform : undefined;
     const hasOpenaiBridgeMaxRetries = params.openaiBridgeMaxRetries !== undefined || params.maxRetries !== undefined;
     const openaiBridgeMaxRetries = normalizeOpenaiBridgeMaxRetries(params.openaiBridgeMaxRetries ?? params.maxRetries);
     const allowManaged = !!params.allowManaged;
@@ -11113,12 +11129,7 @@ function resolveSpeedTestTarget(params) {
             if (!spec || !spec.url) continue;
             candidates.push({ method: 'POST', url: spec.url, body: spec.body });
         }
-        for (const url of buildApiProbeUrlCandidates(provider.base_url, 'models')) {
-            candidates.push({ method: 'GET', url });
-        }
-        if (candidates.length === 0) {
-            candidates.push({ method: 'GET', url: provider.base_url });
-        }
+        if (candidates.length === 0) return { error: 'Provider missing model probe' };
 
         return {
             kind: 'provider',
@@ -11150,12 +11161,19 @@ function runSpeedTest(targetUrl, apiKey, options = {}) {
             headers: options.headers && typeof options.headers === 'object' ? options.headers : null,
             timeoutMs,
             maxBytes: 256 * 1024
-        }).then((result) => ({
-            ok: !!result.ok,
-            status: Number.isFinite(result.status) ? result.status : 0,
-            durationMs: Number.isFinite(result.durationMs) ? result.durationMs : 0,
-            error: result.ok ? '' : (result.error || '')
-        }));
+        }).then((result) => {
+            let payload = null;
+            try { payload = JSON.parse(result.body || ''); } catch (_) {}
+            const status = Number.isFinite(result.status) ? result.status : 0;
+            const validHttp = status >= 200 && status < 300;
+            const validPayload = isModelProbePayload(payload);
+            return {
+                ok: !!result.ok && validHttp && validPayload, probe: 'model', status,
+                durationMs: Number.isFinite(result.durationMs) ? result.durationMs : 0,
+                error: !result.ok ? (result.error || 'Request failed')
+                    : !validHttp ? `Request failed: ${status}` : !validPayload ? 'Invalid model response' : ''
+            };
+        });
     }
     return probeUrl(targetUrl, {
         apiKey,
@@ -11164,7 +11182,7 @@ function runSpeedTest(targetUrl, apiKey, options = {}) {
         timeoutMs,
         maxBytes: 256 * 1024
     }).then((result) => ({
-        ok: !!result.ok,
+        ok: !!result.ok && result.status >= 200 && result.status < 300, probe: 'connectivity',
         status: Number.isFinite(result.status) ? result.status : 0,
         durationMs: Number.isFinite(result.durationMs) ? result.durationMs : 0,
         error: result.ok ? '' : (result.error || '')
@@ -11842,7 +11860,7 @@ function cmdDelete(name, silent = false) {
 // 更新提供商
 function cmdUpdate(name, baseUrl, apiKey, silent = false, options = {}) {
     const allowManaged = !!(options && options.allowManaged);
-    const forceUseTransform = !!(options && options.useTransform);
+    const transformSelection = options && options.useTransform;
     const hasOpenaiBridgeMaxRetries = options && Object.prototype.hasOwnProperty.call(options, 'openaiBridgeMaxRetries');
     const openaiBridgeMaxRetries = normalizeOpenaiBridgeMaxRetries(options && options.openaiBridgeMaxRetries);
     const normalizedBaseUrl = baseUrl === undefined ? undefined : normalizeBaseUrl(baseUrl);
@@ -11864,14 +11882,9 @@ function cmdUpdate(name, baseUrl, apiKey, silent = false, options = {}) {
 
     const content = fs.readFileSync(CONFIG_FILE, 'utf-8');
     const providerConfig = config.model_providers[name];
-    const isTransformProvider = (() => {
-        if (forceUseTransform) return true;
-        if (!providerConfig || typeof providerConfig !== 'object') return false;
-        const bridge = typeof providerConfig.codexmate_bridge === 'string' ? providerConfig.codexmate_bridge.trim() : '';
-        if (bridge === 'openai') return true;
-        const url = typeof providerConfig.base_url === 'string' ? providerConfig.base_url : '';
-        return url.includes('/bridge/openai/');
-    })();
+    const wasTransformProvider = providerConfig.codexmate_bridge === 'openai'
+        || String(providerConfig.base_url || '').includes('/bridge/openai/');
+    const isTransformProvider = typeof transformSelection === 'boolean' ? transformSelection : wasTransformProvider;
     const providerSegments = providerConfig && Array.isArray(providerConfig.__codexmate_legacy_segments)
         ? providerConfig.__codexmate_legacy_segments
         : null;
@@ -12076,14 +12089,13 @@ function cmdUpdate(name, baseUrl, apiKey, silent = false, options = {}) {
             const settings = readOpenaiBridgeSettings(OPENAI_BRIDGE_SETTINGS_FILE);
             const existing = settings && settings.providers ? settings.providers[name] : null;
             const existingBaseUrl = existing && typeof existing.baseUrl === 'string' ? existing.baseUrl : '';
-            const existingApiKey = existing && typeof existing.apiKey === 'string' ? existing.apiKey : '';
+            const existingApiKey = !wasTransformProvider ? (providerConfig.preferred_auth_method || '')
+                : (existing && typeof existing.apiKey === 'string' ? existing.apiKey : '');
 
             const upstreamBaseUrl = normalizedBaseUrl !== undefined
                 ? normalizedBaseUrl
-                : normalizeBaseUrl(existingBaseUrl || '');
-            const upstreamApiKey = apiKey !== undefined && apiKey !== ''
-                ? apiKey
-                : existingApiKey;
+                : normalizeBaseUrl((wasTransformProvider ? existingBaseUrl : providerConfig.base_url) || '');
+            const upstreamApiKey = apiKey !== undefined ? apiKey : existingApiKey;
 
             if (upstreamBaseUrl) {
                 const saveRes = upsertOpenaiBridgeProvider(OPENAI_BRIDGE_SETTINGS_FILE, name, upstreamBaseUrl, upstreamApiKey, undefined, {
@@ -12109,12 +12121,27 @@ function cmdUpdate(name, baseUrl, apiKey, silent = false, options = {}) {
                 updatedBlock = replaceTomlNumberField(updatedBlock, 'codexmate_bridge_max_retries', openaiBridgeMaxRetries);
             }
         } else {
-            if (normalizedBaseUrl) {
-                updatedBlock = replaceTomlStringField(updatedBlock, 'base_url', normalizedBaseUrl);
+            let directBaseUrl = normalizedBaseUrl;
+            let directKey = apiKey;
+            if (wasTransformProvider) {
+                const settings = readOpenaiBridgeSettings(OPENAI_BRIDGE_SETTINGS_FILE);
+                const upstream = settings.providers && settings.providers[name];
+                if (directBaseUrl === undefined) {
+                    if (!upstream || !isValidHttpUrl(upstream.baseUrl)) throw new Error('转换配置缺少上游地址，请填写 API Endpoint');
+                    directBaseUrl = normalizeBaseUrl(upstream.baseUrl);
+                }
+                if (directKey === undefined) {
+                    if (!upstream) throw new Error('转换配置缺少上游密钥，请填写 API Key');
+                    directKey = upstream.apiKey || '';
+                }
+                const multilineRanges = collectTomlMultilineStringRanges(updatedBlock);
+                updatedBlock = updatedBlock.replace(/^[\t ]*codexmate_bridge(?:_max_retries)?[\t ]*=[^\r\n]*(?:\r?\n|$)/gm,
+                    (line, offset) => isIndexInRanges(offset, multilineRanges) ? line : '');
             }
-            if (apiKey !== undefined) {
-                updatedBlock = replaceTomlStringField(updatedBlock, 'preferred_auth_method', apiKey);
-                updatedBlock = replaceTomlStringField(updatedBlock, 'experimental_bearer_token', apiKey);
+            if (directBaseUrl !== undefined) updatedBlock = replaceTomlStringField(updatedBlock, 'base_url', directBaseUrl);
+            if (directKey !== undefined) {
+                updatedBlock = replaceTomlStringField(updatedBlock, 'preferred_auth_method', directKey);
+                updatedBlock = replaceTomlStringField(updatedBlock, 'experimental_bearer_token', directKey);
             }
         }
 
@@ -14749,7 +14776,7 @@ function createWebServer({ htmlPath, assetsDir, webDir, host, port, openBrowser 
                                     } else if (res.unlimited) {
                                         result = { models: [], source: 'remote', provider: res.provider || '', unlimited: true };
                                     } else {
-                                        result = { models: res.models || [], source: 'remote', provider: res.provider || '' };
+                                        result = { ...res, models: res.models || [], source: res.source || 'remote', provider: res.provider || '' };
                                     }
                                 }
                             }
@@ -14781,7 +14808,7 @@ function createWebServer({ htmlPath, assetsDir, webDir, host, port, openBrowser 
                                     } else if (res.unlimited) {
                                         result = { models: [], source: 'remote', unlimited: true };
                                     } else {
-                                        result = { models: res.models || [], source: 'remote' };
+                                        result = { ...res, models: res.models || [], source: res.source || 'remote' };
                                     }
                                 }
                             }
@@ -15070,6 +15097,7 @@ function createWebServer({ htmlPath, assetsDir, webDir, host, port, openBrowser 
                                 }
                                 result = {
                                     ok: !!(finalResult && finalResult.ok),
+                                    probe: finalResult && finalResult.probe || '',
                                     status: Number.isFinite(finalResult && finalResult.status) ? finalResult.status : 0,
                                     durationMs: Number.isFinite(finalResult && finalResult.durationMs) ? finalResult.durationMs : 0,
                                     error: finalResult && finalResult.ok ? '' : (finalResult && finalResult.error ? finalResult.error : ''),
@@ -17442,7 +17470,7 @@ function createMcpTools(options = {}) {
             if (res.unlimited) {
                 return { models: [], source: 'remote', provider: res.provider || '', unlimited: true };
             }
-            return { models: res.models || [], source: 'remote', provider: res.provider || '' };
+            return { ...res, models: res.models || [], source: res.source || 'remote', provider: res.provider || '' };
         }
     });
 

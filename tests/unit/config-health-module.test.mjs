@@ -26,7 +26,7 @@ test('runRemoteHealthCheck returns ai-healthcheck style success summary on 200',
             ok: true,
             status: 200,
             durationMs: 12,
-            body: '{"id":"resp_1"}'
+            body: '{"id":"resp_1","object":"response","output":[]}'
         })
     });
 
@@ -77,7 +77,7 @@ test('runRemoteHealthCheck falls back to a direct responses path when base_url a
                     ok: true,
                     status: 200,
                     durationMs: 6,
-                    body: '{"id":"resp_ok"}'
+                    body: '{"id":"resp_ok","object":"response","output":[]}'
                 };
             }
             return {
@@ -144,7 +144,7 @@ test('buildConfigHealthReport includes remote-health-check result when remote mo
             ok: true,
             status: 200,
             durationMs: 5,
-            body: '{"ok":true}'
+            body: '{"id":"resp_report","object":"response","output":[]}'
         })
     });
 

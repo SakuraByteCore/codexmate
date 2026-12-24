@@ -266,6 +266,7 @@ test('updateProvider keeps existing key when edit key input is blank', async () 
         action: 'update-provider',
         params: {
             name: 'alpha',
+            useTransform: false,
             url: 'https://api.example.com/v1'
         }
     }]);
@@ -299,6 +300,7 @@ test('updateProvider sends explicit key when user enters a new key', async () =>
         action: 'update-provider',
         params: {
             name: 'alpha',
+            useTransform: false,
             url: 'https://api.example.com/v1',
             key: 'sk-new'
         }

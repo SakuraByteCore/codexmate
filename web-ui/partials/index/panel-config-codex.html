@@ -81,6 +81,7 @@
                     </datalist>
                     <div class="config-template-hint" v-if="modelsSource === 'unlimited'">{{ t('config.models.unlimited') }}</div>
                     <div class="config-template-hint" v-if="modelsSource === 'error'">{{ t('config.models.error') }}</div>
+                    <div class="config-template-hint" role="status" v-if="codexModelsWarning">{{ codexModelsWarning }} ({{ modelsSource }})</div>
                     <div class="config-template-hint" v-if="modelsSource === 'remote' && !modelsHasCurrent">{{ isCodexConfigMode ? t('config.models.notInList.codex') : t('config.models.notInList.other') }}</div>
                     <div class="config-template-hint" v-if="isCodexConfigMode">{{ t('config.template.editFirst') }}</div>
                     <div class="config-template-hint" v-else-if="activeProviderBridgeHint">{{ t('config.template.bridgeCodexOnly', { hint: activeProviderBridgeHint }) }}</div>

@@ -594,7 +594,7 @@
                             class="provider-fast-switch-select"
                             :value="displayCurrentProvider"
                             @change="quickSwitchProvider($event.target.value)">
-                            <option v-for="provider in displayProvidersList" :key="'quick-switch-' + provider.name" :value="provider.name">
+                            <option v-for="provider in displayProvidersList" :key="'quick-switch-' + provider.name" :value="provider.name" :disabled="provider.name === 'local' && isLocalProviderDisabled">
                                 {{ provider.name }}
                             </option>
                         </select>

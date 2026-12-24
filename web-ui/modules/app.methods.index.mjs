@@ -44,7 +44,6 @@ import { createWebUiPreferencesMethods } from './app.methods.web-ui-preferences.
 import { createThemeMethods } from './app.methods.theme.mjs';
 import {
     CONFIG_MODE_SET,
-    getProviderConfigModeMeta
 } from './config-mode.computed.mjs';
 import {
     loadActiveSessionDetail as loadActiveSessionDetailHelper,
@@ -88,7 +87,6 @@ export function createAppMethods() {
             api,
             defaultModelContextWindow: DEFAULT_MODEL_CONTEXT_WINDOW,
             defaultModelAutoCompactTokenLimit: DEFAULT_MODEL_AUTO_COMPACT_TOKEN_LIMIT,
-            getProviderConfigModeMeta
         }),
         ...createSkillsMethods({ api }),
         ...createPluginsMethods(),

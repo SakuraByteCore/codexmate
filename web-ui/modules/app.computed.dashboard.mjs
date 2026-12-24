@@ -222,7 +222,7 @@ export function createDashboardComputed() {
             if (this.codexModelsLoading || this.claudeModelsLoading) {
                 return this.t('dashboard.modelStatus.loading');
             }
-            if (this.modelsSource === 'error' || this.claudeModelsSource === 'error') {
+            if (this.codexModelsWarning || this.modelsSource === 'error' || this.claudeModelsSource === 'error') {
                 return this.t('dashboard.modelStatus.error');
             }
             return this.t('dashboard.modelStatus.ok');

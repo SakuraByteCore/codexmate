@@ -78,6 +78,7 @@ test('applyConfigTemplate force closes the modal after a successful apply', asyn
         },
         async loadAll() {
             loadAllCalls += 1;
+            return true;
         }
     };
 
@@ -145,9 +146,6 @@ test('applyConfigTemplate keeps the successful apply result when only the refres
     assert.strictEqual(context.configTemplateContent, '');
     assert.strictEqual(context.configTemplateApplying, false);
     assert.deepStrictEqual(context.shownMessages, [{
-        message: '模板已应用',
-        type: 'success'
-    }, {
         message: '模板已应用，但界面刷新失败，请手动刷新',
         type: 'error'
     }]);
@@ -190,7 +188,7 @@ test('applyConfigTemplate applies immediately when diff confirm is disabled', as
         showMessage(message, type) {
             this.shownMessages.push({ message, type });
         },
-        async loadAll() {}
+        async loadAll() { return true; }
     };
 
     await methods.applyConfigTemplate.call(context);
@@ -817,9 +815,6 @@ test('applyCodexConfigDirect keeps the successful apply result when only the ref
     assert.strictEqual(context.codexApplying, false);
     assert.deepStrictEqual(apiCalls, ['get-config-template', 'apply-config-template']);
     assert.deepStrictEqual(context.shownMessages, [{
-        message: '配置已应用',
-        type: 'success'
-    }, {
         message: '配置已应用，但界面刷新失败，请手动刷新',
         type: 'error'
     }]);

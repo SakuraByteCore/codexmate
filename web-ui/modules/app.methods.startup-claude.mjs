@@ -93,7 +93,7 @@ export function createStartupClaudeMethods(options = {}) {
                         const tier = typeof statusRes.serviceTier === 'string'
                             ? statusRes.serviceTier.trim().toLowerCase()
                             : '';
-                        this.serviceTier = tier === 'fast' ? 'fast' : (tier ? 'standard' : 'fast');
+                        this.serviceTier = tier === 'fast' ? 'fast' : 'standard';
                     }
                     {
                         const effort = typeof statusRes.modelReasoningEffort === 'string'
@@ -103,11 +103,15 @@ export function createStartupClaudeMethods(options = {}) {
                         this.modelReasoningEffort = allowedReasoningEfforts.has(effort) ? effort : 'medium';
                     }
                     {
+                        this.codexCommittedSelection = { currentProvider: this.currentProvider, currentModel: this.currentModel,
+                            serviceTier: this.serviceTier, modelReasoningEffort: this.modelReasoningEffort };
                         const contextWindow = this.normalizePositiveIntegerInput(
                             statusRes.modelContextWindow,
                             'model_context_window',
                             defaultModelContextWindow
                         );
+                        this.codexCommittedSelection.modelContextWindowInput = contextWindow.ok && contextWindow.text
+                            ? contextWindow.text : String(defaultModelContextWindow);
                         if (this.editingCodexBudgetField !== 'modelContextWindowInput') {
                             this.modelContextWindowInput = contextWindow.ok && contextWindow.text
                                 ? contextWindow.text
@@ -120,6 +124,8 @@ export function createStartupClaudeMethods(options = {}) {
                             'model_auto_compact_token_limit',
                             defaultModelAutoCompactTokenLimit
                         );
+                        this.codexCommittedSelection.modelAutoCompactTokenLimitInput = autoCompactTokenLimit.ok && autoCompactTokenLimit.text
+                            ? autoCompactTokenLimit.text : String(defaultModelAutoCompactTokenLimit);
                         if (this.editingCodexBudgetField !== 'modelAutoCompactTokenLimitInput') {
                             this.modelAutoCompactTokenLimitInput = autoCompactTokenLimit.ok && autoCompactTokenLimit.text
                                 ? autoCompactTokenLimit.text
@@ -182,6 +188,7 @@ export function createStartupClaudeMethods(options = {}) {
             const requestSeq = (Number(this.codexModelsRequestSeq) || 0) + 1;
             this.codexModelsRequestSeq = requestSeq;
             this.codexModelsLoading = true;
+            this.codexModelsWarning = '';
             if (!targetProvider) {
                 this.models = [];
                 this.modelsSource = 'unlimited';
@@ -214,6 +221,7 @@ export function createStartupClaudeMethods(options = {}) {
                 const list = Array.isArray(res.models) ? res.models : [];
                 this.models = list;
                 this.modelsSource = res.source || 'remote';
+                this.codexModelsWarning = res.remoteError || '';
                 this.modelsHasCurrent = !!this.currentModel && list.includes(this.currentModel);
             } catch (_) {
                 if (!isLatestRequest()) {

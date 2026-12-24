@@ -301,7 +301,14 @@ export function createProvidersMethods(options = {}) {
 
                 if (res.switched && res.provider) {
                     this.currentProvider = res.provider;
-                    if (res.model) this.currentModel = res.model;
+                    this.currentModel = res.model || '';
+                    if (res.model) this.currentModels[res.provider] = res.model;
+                    this.models = [];
+                    this.codexModelsWarning = '';
+                    if (this.codexCommittedSelection) this.codexCommittedSelection = {
+                        ...this.codexCommittedSelection, currentProvider: res.provider, currentModel: res.model || ''
+                    };
+                    await this.loadModelsForProvider(res.provider);
                     // 更新 current 标记
                     this.providersList = this.providersList.map(p => ({
                         ...p,
@@ -370,9 +377,10 @@ export function createProvidersMethods(options = {}) {
                 const url = String(provider.url || '');
                 return url.includes('/bridge/openai/');
             })();
+            const initialUrl = normalizeProviderUrl(isTransformProvider && provider.upstreamUrl ? provider.upstreamUrl : (provider.url || ''));
             this.editingProvider = {
                 name: provider.name,
-                url: normalizeProviderUrl(provider.url || ''),
+                url: initialUrl,
                 key: maskKeyForEdit(provider.key || ''),
                 readOnly: !!provider.readOnly,
                 nonEditable: typeof provider.nonEditable === 'boolean'
@@ -382,6 +390,7 @@ export function createProvidersMethods(options = {}) {
             };
             this._editProviderOriginalKey = '';
             this._editProviderRealKeyLoaded = false;
+            this._editProviderInitialKey = this.editingProvider.key;
             this.showEditProviderKey = false;
             this.showEditModal = true;
 
@@ -417,6 +426,7 @@ export function createProvidersMethods(options = {}) {
                         && res && !res.error
                         && typeof res.baseUrl === 'string'
                         && res.baseUrl.trim()
+                        && this.editingProvider.url === initialUrl
                     ) {
                         this.editingProvider.url = normalizeProviderUrl(res.baseUrl);
                     }
@@ -438,17 +448,11 @@ export function createProvidersMethods(options = {}) {
                 return this.showMessage(validation.errors.name || validation.errors.url || this.t('toast.provider.urlRequired'), 'error');
             }
 
-            const params = { name: validation.name, url: validation.url };
-            if (this.editingProvider && this.editingProvider.useTransform) {
-                params.useTransform = true;
-            }
-            if (this._editProviderRealKeyLoaded) {
-                const currentKey = typeof this.editingProvider.key === 'string' ? this.editingProvider.key : '';
-                const originalKey = typeof this._editProviderOriginalKey === 'string' ? this._editProviderOriginalKey : '';
-                if (currentKey !== originalKey) {
-                    params.key = currentKey;
-                }
-            }
+            const params = { name: validation.name, url: validation.url, useTransform: !!this.editingProvider.useTransform };
+            const originalKey = this._editProviderRealKeyLoaded
+                ? this._editProviderOriginalKey : this._editProviderInitialKey;
+            const currentKey = typeof this.editingProvider.key === 'string' ? this.editingProvider.key : '';
+            if (currentKey !== (originalKey || '')) params.key = currentKey;
             try {
                 const res = await api('update-provider', params);
                 if (res && res.canceled) return;
@@ -457,6 +461,8 @@ export function createProvidersMethods(options = {}) {
                     return;
                 }
 
+                const previous = this.providersList.find(provider => provider.name === validation.name);
+                const modeChanged = !!(previous && (previous.codexmate_bridge === 'openai' || /\/bridge\/openai\//.test(previous.url || ''))) !== params.useTransform;
                 // 本地更新：更新列表中对应 provider 的 url 和 key
                 this.providersList = this.providersList.map(p => {
                     if (p.name === validation.name) {
@@ -466,12 +472,17 @@ export function createProvidersMethods(options = {}) {
                             url: validation.url,
                             key: keyUpdated ? maskKeyLocal(params.key) : p.key,
                             hasKey: keyUpdated ? !!params.key : p.hasKey,
-                            codexmate_bridge: params.useTransform ? 'openai' : p.codexmate_bridge,
+                            codexmate_bridge: params.useTransform ? 'openai' : '',
+                            upstreamUrl: params.useTransform ? validation.url : '',
                         };
                     }
                     return p;
                 });
 
+                if (modeChanged) {
+                    const list = await api('list');
+                    if (!list.error && Array.isArray(list.providers)) this.providersList = list.providers;
+                }
                 this.closeEditModal();
                 this.showMessage(this.t('toast.operation.success'), 'success');
             } catch (e) {
@@ -484,6 +495,7 @@ export function createProvidersMethods(options = {}) {
             this.showEditProviderKey = false;
             this._editProviderOriginalKey = '';
             this._editProviderRealKeyLoaded = false;
+            this._editProviderInitialKey = '';
             this.editingProvider = { name: '', url: '', key: '', readOnly: false, nonEditable: false, useTransform: false };
         },
 
@@ -607,30 +619,42 @@ export function createProvidersMethods(options = {}) {
         },
 
         async loadLocalBridgeExcluded() {
-            try {
-                const res = await api('local-bridge-get-excluded');
-                if (res && Array.isArray(res.excludedProviders)) {
-                    this.localBridgeExcluded = res.excludedProviders;
-                }
-            } catch (e) { /* ignore */ }
+            if (this._localBridgeExcludedLoad) return this._localBridgeExcludedLoad;
+            const revision = Number(this._localBridgeExcludedRevision) || 0;
+            const loading = (async () => {
+                try {
+                    const res = await api('local-bridge-get-excluded');
+                    if (res && !res.error && Array.isArray(res.excludedProviders)
+                        && revision === (Number(this._localBridgeExcludedRevision) || 0)) {
+                        this.localBridgeExcluded = res.excludedProviders;
+                    }
+                } catch (_) {}
+            })();
+            this._localBridgeExcludedLoad = loading;
+            try { return await loading; } finally { this._localBridgeExcludedLoad = null; }
         },
 
         async toggleLocalBridgeExcluded(providerName) {
             const name = String(providerName || '').trim();
             if (!name) return;
-            const idx = this.localBridgeExcluded.indexOf(name);
-            const next = [...this.localBridgeExcluded];
-            if (idx >= 0) {
-                next.splice(idx, 1);
-            } else {
-                next.push(name);
-            }
-            try {
-                const res = await api('local-bridge-set-excluded', { names: next });
-                if (res && !res.error) {
-                    this.localBridgeExcluded = next;
+            const previous = Promise.all([this._localBridgeExcludedQueue, this._localBridgeExcludedLoad]);
+            this._localBridgeExcludedQueue = previous.then(async () => {
+                const next = this.localBridgeExcluded.includes(name)
+                    ? this.localBridgeExcluded.filter(item => item !== name) : [...this.localBridgeExcluded, name];
+                try {
+                    const res = await api('local-bridge-set-excluded', { names: next });
+                    if (res && res.canceled) return;
+                    if (!res || res.error || res.success === false) {
+                        this.showMessage(res && res.error || this.t('toast.operation.fail'), 'error');
+                        return;
+                    }
+                    this._localBridgeExcludedRevision = (Number(this._localBridgeExcludedRevision) || 0) + 1;
+                    this.localBridgeExcluded = Array.isArray(res.excludedProviders) ? res.excludedProviders : next;
+                } catch (e) {
+                    this.showMessage(this.t('toast.operation.fail'), 'error');
                 }
-            } catch (e) { /* ignore */ }
+            });
+            return this._localBridgeExcludedQueue;
         },
 
         isLocalBridgeExcluded(providerName) {
