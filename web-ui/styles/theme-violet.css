@@ -478,6 +478,9 @@
     border:1px solid color-mix(in oklch, var(--color-border) 10%, transparent);
     box-shadow:none;
 }
+[data-theme="violet"] #panel-settings .settings-card {
+    box-shadow:none;
+}
 [data-theme="violet"] .settings-card:hover {
     box-shadow:none;
     border-color:color-mix(in oklch, var(--color-border) 15%, transparent);
@@ -1614,6 +1617,74 @@
 [data-theme="violet"] #panel-sessions .session-source-pill-dot {
     box-shadow:none;
 }
+[data-theme="violet"] :root .side-rail {
+    box-shadow:none;
+}
+[data-theme="violet"] :root .brand-logo {
+    box-shadow:none;
+}
+[data-theme="violet"] :root .brand-kicker {
+    -webkit-text-fill-color:var(--color-text-primary);
+}
+[data-theme="violet"] :root .side-item {
+    box-shadow:none;
+}
+[data-theme="violet"] :root .side-item:is(.active,
+[data-theme="violet"] .nav-intent-active):not(.nav-intent-inactive) {
+    box-shadow:none;
+}
+[data-theme="violet"] :root .side-update-notice,
+[data-theme="violet"] :root .side-rail-action {
+    box-shadow:none;
+}
+[data-theme="violet"] :root .selector-section {
+    box-shadow:none;
+}
+[data-theme="violet"] :root .doctor-card {
+    box-shadow:none;
+}
+[data-theme="violet"] :root .card,
+[data-theme="violet"] :root .settings-card,
+[data-theme="violet"] :root .session-item {
+    box-shadow:none;
+}
+[data-theme="violet"] :root .card:hover,
+[data-theme="violet"] :root .settings-card:hover,
+[data-theme="violet"] :root .session-item:hover {
+    box-shadow:none;
+}
+[data-theme="violet"] :root .card-icon {
+    box-shadow:none;
+}
+[data-theme="violet"] :root .card.active .card-icon {
+    box-shadow:none;
+}
+[data-theme="violet"] :root :is(.btn,
+[data-theme="violet"] .btn-tool,
+[data-theme="violet"] .btn-tool-compact,
+[data-theme="violet"] .btn-add,
+[data-theme="violet"] .btn-icon) {
+    box-shadow:none;
+}
+[data-theme="violet"] :root :is(.btn-confirm,
+[data-theme="violet"] .btn-confirm-mini) {
+    box-shadow:none;
+}
+[data-theme="violet"] :root button:disabled {
+    box-shadow:none;
+}
+[data-theme="violet"] :root :is(.form-input,
+[data-theme="violet"] .model-select,
+[data-theme="violet"] .provider-fast-switch-select,
+[data-theme="violet"] .session-path-select) {
+    box-shadow:none;
+}
+[data-theme="violet"] :root .form-input:focus {
+    box-shadow:none;
+}
+[data-theme="violet"] :root .modal {
+    box-shadow:none;
+}
 
 @supports (-webkit-background-clip: text) or (background-clip: text) {
 [data-theme="violet"] .brand-kicker {
@@ -1643,6 +1714,16 @@
 [data-theme="violet"] .main-panel-topbar {
     background-color:color-mix(in oklch, var(--color-surface-alt) 96%, transparent);
 }
+[data-theme="violet"] :root .mobile-brand-bar {
+    box-shadow:none;
+}
+[data-theme="violet"] :root .top-tabs {
+    box-shadow:none;
+}
+[data-theme="violet"] :root .top-tab:is(.active,
+[data-theme="violet"] .nav-intent-active):not(.nav-intent-inactive) {
+    box-shadow:none;
+}
 }
 
 @media (max-width: 540px) {
@@ -1657,6 +1738,15 @@
 }
 [data-theme="violet"] .main-panel-topbar {
     background-color:color-mix(in oklch, var(--color-surface-alt) 96%, transparent);
+}
+}
+
+@media (hover: hover) and (pointer: fine) {
+[data-theme="violet"] :root :is(.btn-tool,
+[data-theme="violet"] .btn-tool-compact,
+[data-theme="violet"] .btn-icon,
+[data-theme="violet"] .btn-add):not(:disabled):hover {
+    box-shadow:none;
 }
 }
 

@@ -1,0 +1,274 @@
+/* Shared material layer follows generated theme skins so every theme uses
+   the same geometry and semantic tokens instead of mirrored literal colors. */
+:root {
+    --side-rail-width: 224px;
+    --side-rail-collapsed-width: 224px;
+    --workspace-padding: 32px;
+    --shadow-subtle: none;
+    --shadow-card: none;
+    --shadow-card-hover: none;
+}
+
+:root[data-theme] {
+    --shadow-subtle: none;
+    --shadow-card: none;
+    --shadow-card-hover: none;
+}
+
+:root body {
+    background: var(--color-bg);
+    font-optical-sizing: auto;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root body::before,
+:root body::after {
+    content: none;
+}
+
+:root .container { min-height: 100dvh; }
+:root .app-shell { height: 100dvh; min-height: 100dvh; }
+
+:root .side-rail {
+    min-height: 0;
+    height: 100dvh;
+    padding: 24px 12px 0;
+    border-color: var(--color-border-soft);
+    background: color-mix(in srgb, var(--color-surface-alt) 86%, transparent);
+    box-shadow: none;
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    transition: none;
+}
+
+:root .brand-block { gap: 8px; padding: 0 8px 24px; }
+:root .brand-head { gap: 10px; }
+:root .brand-logo { width: 28px; height: 28px; box-shadow: none; }
+:root .brand-kicker {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-text-primary);
+    background: none;
+    -webkit-text-fill-color: currentColor;
+}
+
+:root .side-section { gap: 2px; padding: 0 0 16px; }
+:root .side-section-title {
+    padding: 0 12px 8px;
+    color: var(--color-text-muted);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+}
+
+:root .side-item {
+    min-height: 44px;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--color-text-secondary);
+    background: transparent;
+    box-shadow: none;
+}
+
+:root .side-item-icon { width: 18px; height: 18px; color: var(--color-brand-dark); }
+:root .side-item-title { font-size: 13px; line-height: 1.4; font-weight: 500; }
+:root .side-item:is(.active, .nav-intent-active):not(.nav-intent-inactive) {
+    color: var(--color-text-primary);
+    background: var(--color-brand-light);
+    box-shadow: none;
+}
+:root .side-item:is(.active, .nav-intent-active):not(.nav-intent-inactive) .side-item-title { font-weight: 600; }
+:root .side-item::before { content: none; }
+:root .side-item.side-item-ghost { min-height: 0; height: 4px; padding: 0; }
+:root .side-item.nav-intent-inactive { background: transparent; }
+:root .side-item.side-item-disabled { color: var(--color-text-muted); background: transparent; }
+:root .side-update-notice,
+:root .side-rail-action { background: transparent; border-color: transparent; box-shadow: none; }
+
+:root .main-panel {
+    --panel-top-gap: 24px;
+    height: 100dvh;
+    padding: 0 var(--workspace-padding) 32px;
+    background: var(--color-bg);
+    overscroll-behavior-y: contain;
+}
+
+:root .main-panel-topbar {
+    gap: 16px;
+    margin: 0 calc(-1 * var(--workspace-padding)) 24px;
+    padding: 0 var(--workspace-padding) 12px;
+    background: color-mix(in srgb, var(--color-bg) 92%, transparent);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+
+:root .panel-header-refined { padding: 28px 0 0; border: 0; }
+:root .panel-kicker {
+    font-size: 28px;
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+    text-transform: none;
+    color: var(--color-text-primary);
+}
+
+:root .mode-content { animation: none; }
+:root .selector-section {
+    padding: 20px;
+    margin-bottom: 20px;
+    background: var(--color-surface);
+    border-color: var(--color-border-soft);
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+}
+:root .selector-header { margin-bottom: 8px; gap: 12px; }
+:root .selector-title { font-size: 13px; font-weight: 600; letter-spacing: 0; color: var(--color-text-secondary); opacity: 1; }
+:root .workflow-panel.selector-section { padding: 24px; gap: 16px; }
+:root .workflow-title { font-size: 20px; letter-spacing: -0.02em; }
+:root .doctor-status-chip { background: var(--color-surface-alt); }
+:root .doctor-card {
+    padding: 20px;
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    border-color: var(--color-border-soft);
+    box-shadow: none;
+}
+
+:root .card,
+:root .settings-card,
+:root .session-item {
+    background: var(--color-surface);
+    border-color: var(--color-border-soft);
+    box-shadow: none;
+    transition: background-color 160ms var(--ease-smooth), border-color 160ms var(--ease-smooth);
+}
+:root .card::before { content: none; }
+:root .card:hover,
+:root .settings-card:hover,
+:root .session-item:hover { box-shadow: none; transform: none; border-color: var(--color-border-strong); }
+:root .card.active,
+:root .session-item.active { background: var(--color-brand-light); border-color: var(--color-brand); }
+:root .settings-card { padding: 20px; border-radius: var(--radius-lg); }
+:root .card-icon { background: var(--color-surface-alt); color: var(--color-brand-dark); box-shadow: none; }
+:root .card.active .card-icon { background: var(--color-brand-light); box-shadow: none; transform: none; }
+
+:root :is(.btn, .btn-tool, .btn-tool-compact, .btn-add, .btn-icon) {
+    background: var(--color-surface);
+    border-color: var(--color-border);
+    color: var(--color-text-secondary);
+    border-radius: var(--radius-sm);
+    box-shadow: none;
+    transition: background-color 160ms var(--ease-smooth), color 160ms var(--ease-smooth), transform 120ms var(--ease-smooth);
+}
+:root :is(.btn-confirm, .btn-confirm-mini) {
+    background: var(--color-accent-fill);
+    color: var(--color-text-on-accent);
+    border-color: transparent;
+    box-shadow: none;
+}
+:root .btn-confirm.secondary { background: var(--color-success-fill); }
+:root .btn-confirm.btn-danger { background: var(--color-error-fill); }
+:root .btn-cancel { background: var(--color-surface-alt); color: var(--color-text-primary); }
+:root .btn-add { min-height: 44px; border-style: solid; color: var(--color-brand-dark); }
+:root .btn-add:hover .icon { transform: none; }
+
+:root :is(button, a, summary, [role="button"]) { touch-action: manipulation; }
+:root button { user-select: none; }
+:root button:not(:disabled):active { filter: brightness(0.94); }
+:root :is(.btn, .btn-tool, .btn-icon):not(:disabled):active { transform: scale(0.98); }
+:root :is(button, input, select, textarea, a, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+}
+:root :is(.side-item, .top-tab):focus-visible { outline-offset: -3px; }
+:root button:disabled { box-shadow: none; transform: none; }
+
+:root :is(.form-input, .model-select, .provider-fast-switch-select, .session-path-select) {
+    background-color: var(--color-surface);
+    color: var(--color-text-primary);
+    border-color: var(--color-border);
+    border-radius: var(--radius-sm);
+    box-shadow: none;
+}
+:root .form-input[readonly] { background: var(--color-surface-alt); color: var(--color-text-secondary); cursor: text; }
+:root .form-input:disabled { background: var(--color-surface-alt); color: var(--color-text-muted); }
+:root .form-input:focus { box-shadow: var(--shadow-input-focus); border-color: var(--color-brand); }
+
+:root .modal-overlay { background: color-mix(in srgb, var(--color-text-primary) 28%, transparent); backdrop-filter: blur(4px); }
+:root .modal {
+    background: var(--color-surface-elevated);
+    border-color: var(--color-border-soft);
+    border-radius: var(--radius-xl);
+    max-height: 90dvh;
+    box-shadow: var(--shadow-modal);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    :root .side-item:where(:hover:not(.active):not(.nav-intent-active):not(.side-item-disabled)) { background: var(--color-surface-chip); }
+    :root :is(.btn-tool, .btn-tool-compact, .btn-icon, .btn-add):not(:disabled):hover { background: var(--color-surface-alt); color: var(--color-brand-dark); transform: none; box-shadow: none; }
+}
+
+@media (pointer: coarse) {
+    :root :is(input, textarea, select) { font-size: 16px; }
+    :root :is(.btn, .btn-tool, .btn-tool-compact, .btn-icon) { min-width: 44px; min-height: 44px; }
+}
+
+@media (max-width: 1000px) and (min-width: 721px) {
+    :root { --workspace-padding: 24px; --side-rail-collapsed-width: 200px; }
+}
+
+@media (max-width: 720px) {
+    :root { --workspace-padding: 16px; }
+    :root .container { height: 100dvh; min-height: 100dvh; }
+    :root .app-shell, :root body.force-compact .app-shell { height: auto; min-height: 0; overflow: hidden; gap: 0; }
+    :root .main-panel, :root body.force-compact .main-panel { height: 100%; min-height: 0; padding: 0 16px calc(24px + env(safe-area-inset-bottom)); overflow-x: hidden; overflow-y: auto; }
+    :root .mobile-brand-bar {
+        padding: calc(12px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
+        background: var(--color-bg);
+        border-color: var(--color-border-soft);
+        box-shadow: none;
+    }
+    :root .top-tabs {
+        min-height: 52px;
+        padding: 4px 12px;
+        gap: 4px;
+        background: color-mix(in srgb, var(--color-bg) 92%, transparent);
+        border-color: var(--color-border-soft);
+        box-shadow: none;
+        backdrop-filter: blur(20px);
+    }
+    :root .top-tab { min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 0; background: transparent; color: var(--color-text-secondary); }
+    :root .top-tab:is(.active, .nav-intent-active):not(.nav-intent-inactive) { background: var(--color-brand-light); color: var(--color-brand-dark); box-shadow: none; }
+    :root .main-panel-topbar { position: static; margin: 0 0 20px; padding: 0; background: transparent; backdrop-filter: none; }
+    :root .panel-header-refined { padding-top: 24px; }
+    :root .panel-kicker { font-size: 24px; }
+    :root .selector-section { padding: 16px; margin-bottom: 16px; }
+    :root .workflow-panel.selector-section { padding: 20px; }
+    :root .settings-card { padding: 16px; }
+    :root .selector-header { flex-wrap: wrap; }
+    :root .selector-actions { max-width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root *, :root *::before, :root *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    :root :is(.side-rail, .main-panel-topbar, .top-tabs) { background: var(--color-bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+    :root .modal-overlay { backdrop-filter: none; }
+}
+
+@media (prefers-contrast: more) {
+    :root :is(.card, .selector-section, .settings-card, .session-item, .modal) { border-color: var(--color-border-strong); }
+}
+
+@media (forced-colors: active) {
+    :root :is(.side-item.active, .top-tab.active, .segment.active, .segmented-option.active) { outline: 2px solid Highlight; outline-offset: -3px; }
+    :root :is(button, input, select, textarea, a, summary, [tabindex]):focus-visible { outline: 2px solid Highlight; }
+}
